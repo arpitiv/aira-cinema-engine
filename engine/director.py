@@ -1,17 +1,23 @@
 """
-AIRA Cinema Engine v1.0 — Universal Gemini Storyboard Director
+AIRA Cinema Engine v1.0.1 — Universal Gemini Storyboard Director
 Turns ANY topic + preset into a strict, production-ready storyboard.json
-containing 4-5 high-retention scenes (hook_3d, math_terminal, book_reveal,
-chart_crash, dossier_bars, golden_rule) + full Written Deep-Dive Analysis.
+containing 4-5 high-retention scenes + full Written Deep-Dive Analysis.
 """
 
 import json
 import os
 import re
+import urllib.error
 import urllib.request
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
-MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash",
+]
 
 SYSTEM_PROMPT = """You are an elite documentary & motion-graphics director (Vox / MagnatesMedia / Headway style).
 Return ONLY valid raw JSON (no markdown fences, no commentary) matching this exact schema:
@@ -99,6 +105,48 @@ def _extract_json(raw: str) -> Dict:
     return json.loads(cleaned[start : end + 1])
 
 
+def _discover_available_models(key: str) -> List[str]:
+    url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=50"
+    req = urllib.request.Request(
+        url,
+        headers={"x-goog-api-key": key, "User-Agent": "AIRA-Cinema-Engine/1.0"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        found = []
+        for m in data.get("models", []):
+            name = m.get("name", "").replace("models/", "")
+            if "generateContent" not in m.get("supportedGenerationMethods", []):
+                continue
+            low = name.lower()
+            if any(skip in low for skip in ("image", "tts", "live", "audio", "transcribe", "embedding", "aqa", "robotics", "computer-use")):
+                continue
+            if "flash" in low or "hydrogen" in low or "helium" in low or "gemini" in low:
+                found.append(name)
+        found.sort(key=lambda n: (0 if "flash" in n.lower() else 1, n))
+        return found[:6]
+    except Exception:
+        return []
+
+
+def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+            "User-Agent": "AIRA-Cinema-Engine/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def generate_storyboard(
     topic: str,
     preset: str = "finance_noir",
@@ -117,36 +165,56 @@ def generate_storyboard(
         f"Make it deeply educational, concrete, zero fluff, with real numbers or specific psychology mechanics."
     )
 
-    last_err = None
-    for model in MODELS:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        payload = json.dumps({
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-            "generationConfig": {"temperature": 0.65, "responseMimeType": "application/json"},
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": key,
-                "User-Agent": "AIRA-Cinema-Engine/1.0",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
-            sb = _extract_json(text)
-            sb.setdefault("preset", preset)
-            sb.setdefault("language", language)
-            if not sb.get("scenes"):
-                raise ValueError("Storyboard returned 0 scenes")
-            return sb
-        except Exception as e:
-            last_err = e
-            continue
+    payload = json.dumps({
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {"temperature": 0.65, "responseMimeType": "application/json"},
+    }).encode("utf-8")
 
-    raise RuntimeError(f"All Gemini models failed: {last_err}")
+    errors: List[str] = []
+    tried = set()
+
+    def _try_list(model_list: List[str]) -> Optional[Dict]:
+        for model in model_list:
+            if model in tried:
+                continue
+            tried.add(model)
+            try:
+                print(f"[Director] Trying model: {model}...")
+                data = _call_gemini(model, key, payload)
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                sb = _extract_json(text)
+                sb.setdefault("preset", preset)
+                sb.setdefault("language", language)
+                if not sb.get("scenes"):
+                    raise ValueError("Storyboard returned 0 scenes")
+                print(f"[Director] Success with {model} ({len(sb['scenes'])} scenes)")
+                return sb
+            except urllib.error.HTTPError as e:
+                body = ""
+                try:
+                    body = e.read().decode("utf-8", errors="ignore")[:220]
+                except Exception:
+                    pass
+                msg = f"{model} -> HTTP {e.code}: {body or e.reason}"
+                print(f"[Director] {msg}")
+                errors.append(msg)
+            except Exception as e:
+                msg = f"{model} -> {e}"
+                print(f"[Director] {msg}")
+                errors.append(msg)
+        return None
+
+    result = _try_list(MODELS)
+    if result is not None:
+        return result
+
+    print("[Director] Default model list failed, auto-discovering live models for this key...")
+    discovered = _discover_available_models(key)
+    if discovered:
+        print(f"[Director] Discovered models: {discovered}")
+        result = _try_list(discovered)
+        if result is not None:
+            return result
+
+    raise RuntimeError("All Gemini models failed:\n  " + "\n  ".join(errors))
