@@ -1,17 +1,17 @@
-name: AIRA Cinema Engine — Universal Render
+name: AIRA Cinema Engine v2.1 — Cloud Render
 
 on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "ANY topic or story (e.g. 'How UPI makes money', 'The haunted lighthouse mystery', 'Why 50% loss needs 100% gain')"
+        description: "ANY topic or story (Finance, Startup, JEE, Horror, News, Psychology)"
         required: true
-        default: "How UPI works for free and still makes billions"
+        default: "How Zomato and Swiggy actually make money"
       preset:
-        description: "Visual World Preset ('auto' lets AI pick the best style!)"
-        required: true
+        description: "Visual/Audio Preset (use 'auto' to let Gemini Art Director choose!)"
+        required: false
+        default: "auto"
         type: choice
-        default: auto
         options:
           - auto
           - finance_noir
@@ -20,20 +20,21 @@ on:
           - cine_decode
           - exam_mastery
           - visual_story
-      language:
-        description: "Narration Language"
-        required: true
+      lang:
+        description: "Narration language"
+        required: false
+        default: "hi-IN"
         type: choice
-        default: hi-IN
         options:
           - hi-IN
           - en-US
 
 jobs:
-  render:
+  render-cinema:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout AIRA Cinema Engine
+      - name: Checkout AIRA Cinema Engine v2.1
         uses: actions/checkout@v4
 
       - name: Setup Python 3.11
@@ -41,16 +42,17 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Chromium, FFmpeg & Fonts
+      - name: Install System FFmpeg, Chromium & Fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation || \
-          sudo apt-get install -y -qq ffmpeg chromium fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation
 
       - name: Install Python Dependencies
-        run: pip install -q -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Render Cinema Video (v2.0 Dual-Core)
+      - name: Render AIRA Cinema v2.1 Video + Auto Pace Audit
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
@@ -61,13 +63,14 @@ jobs:
           python3 cli.py \
             --topic "${{ github.event.inputs.topic }}" \
             --preset "${{ github.event.inputs.preset }}" \
-            --lang "${{ github.event.inputs.language }}" \
+            --lang "${{ github.event.inputs.lang }}" \
             --out output/aira_cinema_video.mp4
 
-      - name: Upload Rendered Video + Written Analysis
+      - name: Upload Rendered Video + Audited Storyboard JSON
         uses: actions/upload-artifact@v4
         with:
-          name: aira-cinema-render
+          name: aira-cinema-v2-1-render
           path: |
             output/aira_cinema_video.mp4
             output/aira_cinema_video.json
+          retention-days: 7

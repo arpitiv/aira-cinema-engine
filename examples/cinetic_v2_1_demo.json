@@ -1,0 +1,97 @@
+{
+  "title": "How Zomato & Swiggy Print Cash",
+  "preset": "startup_vox",
+  "visual_world": "vox_paper",
+  "atmosphere": "none",
+  "tag": "BUSINESS DECODE",
+  "language": "hi-IN",
+  "written_analysis": {
+    "summary": "Food delivery apps don't profit from delivery fees alone. Their real margin engine stacks restaurant commissions, sponsored ad auctions, and fixed platform fees on every order.",
+    "what_if_scenarios": [
+      {
+        "scenario": "What if platform fees double from ₹5 to ₹10?",
+        "outcome": "With ~2.5 million daily orders, every ₹5 bump adds ~₹450 crore in nearly pure annual EBITDA."
+      }
+    ],
+    "golden_rule": "Never confuse free delivery with a free business model — the hidden margin is always in the stack.",
+    "cheat_sheet": [
+      "Commission: 18-25% per restaurant order",
+      "Ad Slots: High-margin sponsored search listings",
+      "Platform Fee: Small fixed fee x millions of orders"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "word_jump",
+      "transition_in": "cut",
+      "tag": "HOOK",
+      "backdrop": "noir_table.jpg",
+      "kicker": "UNIT ECONOMICS",
+      "prefix_text": "One hidden fee makes profits",
+      "jump_word": "EXPLODE",
+      "sub_line": "Delivery charge is just the decoy.",
+      "ink_colors": ["#1D4ED8", "#F97316"],
+      "sfx": "boom",
+      "narration": "Aapko lagta hai Zomato aur Swiggy delivery charge se kamate hain, par asli profit kahin aur se explode hota hai.",
+      "narration_tts": "आपको लगता है ज़ोमैटो और स्विगी डिलीवरी चार्ज से कमाते हैं, पर असली प्रॉफ़िट कहीं और से एक्सप्लोड होता है।"
+    },
+    {
+      "type": "word_morph",
+      "transition_in": "split_curtain",
+      "tag": "REFRAME",
+      "backdrop": "cyan_cube.jpg",
+      "kicker": "BUSINESS MODEL SHIFT",
+      "pinned_prefix": "They are not selling",
+      "morph_words": ["FOOD", "DELIVERY", "ATTENTION"],
+      "pinned_suffix": "",
+      "sub_line": "Restaurants pay to stay at the top of your screen.",
+      "sfx": "pop",
+      "narration": "Ye sirf food ya delivery apps nahi hain, ye actually restaurant attention aur prime search space bechte hain.",
+      "narration_tts": "ये सिर्फ़ फ़ूड या डिलीवरी ऐप्स नहीं हैं, ये एक्चुअली रेस्टोरेंट अटेंशन और प्राइम सर्च स्पेस बेचते हैं।"
+    },
+    {
+      "type": "tri_strip",
+      "transition_in": "ribbon_reveal",
+      "tag": "3 ENGINES",
+      "backdrop": "city_noir.jpg",
+      "kicker": "THE REVENUE STACK",
+      "headline": "THREE SILENT CASH MACHINES",
+      "panels": [
+        {"label": "COMMISSION", "stat": "25%", "sub": "Cut from every restaurant bill", "tone": "accent"},
+        {"label": "ADS", "stat": "HIGH", "sub": "Sponsored top search slots", "tone": "secondary"},
+        {"label": "PLATFORM FEE", "stat": "₹10", "sub": "Fixed margin on every order", "tone": "danger"}
+      ],
+      "show_waveform": true,
+      "sfx": "stamp",
+      "narration": "Pehla engine hai restaurant commission, doosra sponsored ads, aur teesra har order pe lagne wala fixed platform fee.",
+      "narration_tts": "पहला इंजन है रेस्टोरेंट कमीशन, दूसरा स्पॉन्सर्ड ऐड्स, और तीसरा हर ऑर्डर पे लगने वाला फ़िक्स्ड प्लैटफ़ॉर्म फ़ी।"
+    },
+    {
+      "type": "custom_svg",
+      "transition_in": "iris_wipe",
+      "tag": "CASH FLOW",
+      "backdrop": "trading_desk.jpg",
+      "title": "THE MULTI-LAYER CASH FLOW",
+      "subtitle": "ORDER VALUE → PLATFORM MARGIN",
+      "svg_markup": "<svg viewBox='0 0 560 300' xmlns='http://www.w3.org/2000/svg'><rect x='24' y='110' width='140' height='80' rx='14' fill='#1E293B' stroke='#38BDF8' stroke-width='3'/><text x='94' y='146' fill='#F8FAFC' font-size='16' font-weight='800' text-anchor='middle'>₹300 ORDER</text><text x='94' y='168' fill='#94A3B8' font-size='13' text-anchor='middle'>Customer Pays</text><path class='draw-line' d='M 168 150 L 240 80 L 365 80' fill='none' stroke='#FACC15' stroke-width='4' stroke-linecap='round'/><path class='draw-line' d='M 168 150 L 365 150' fill='none' stroke='#10B981' stroke-width='4' stroke-linecap='round'/><path class='draw-line' d='M 168 150 L 240 220 L 365 220' fill='none' stroke='#F97316' stroke-width='4' stroke-linecap='round'/><rect x='370' y='52' width='166' height='54' rx='12' fill='#0F172A' stroke='#FACC15' stroke-width='2.5'/><text x='453' y='84' fill='#FACC15' font-size='15' font-weight='800' text-anchor='middle'>Commission 25%</text><rect x='370' y='123' width='166' height='54' rx='12' fill='#0F172A' stroke='#10B981' stroke-width='2.5'/><text x='453' y='155' fill='#6EE7B7' font-size='15' font-weight='800' text-anchor='middle'>Sponsored Ads</text><rect x='370' y='194' width='166' height='54' rx='12' fill='#0F172A' stroke='#F97316' stroke-width='2.5'/><text x='453' y='226' fill='#FDBA74' font-size='15' font-weight='800' text-anchor='middle'>Platform Fee ₹10</text></svg>",
+      "callout": "Stacking tiny fees across millions of orders prints massive cash.",
+      "sfx": "ding",
+      "narration": "Har teen sau rupaye ke order pe ye teeno layers ek saath chalti hain aur scale pe huge profit banati hain.",
+      "narration_tts": "हर तीन सौ रुपये के ऑर्डर पे ये तीनों लेयर्स एक साथ चलती हैं और स्केल पे ह्यूज प्रॉफ़िट बनाती हैं।"
+    },
+    {
+      "type": "golden_rule",
+      "transition_in": "ink_sweep",
+      "tag": "TAKEAWAY",
+      "backdrop": "noir_table.jpg",
+      "banner_head": "UNIT ECONOMICS RULE",
+      "banner_text": "Free delivery is marketing — the real margin lives in the fee stack.",
+      "rule_kicker": "★ GOLDEN RULE",
+      "rule_quote": "Never confuse free delivery with a free business model — the hidden margin is always in the stack.",
+      "cta_pill": "Save & Share ↓",
+      "sfx": "chime",
+      "narration": "Agli baar free delivery dekh kar mat phasna, kyunki asli business model hamesha hidden margin stack me chhupa hota hai.",
+      "narration_tts": "अगली बार फ़्री डिलीवरी देखकर मत फँसना, क्योंकि असली बिज़नेस मॉडल हमेशा हिडन मार्जिन स्टैक में छुपा होता है।"
+    }
+  ]
+}

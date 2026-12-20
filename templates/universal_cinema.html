@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=720, height=1280, initial-scale=1.0" />
-<title>AIRA Cinema Engine v1.0 — Universal 3D Compositor</title>
+<title>AIRA Cinema Engine v2.1 — Universal 3D & Cinetic Motion Compositor</title>
 <style>
   :root {
     --accent-1: #F6DC84;
@@ -101,6 +101,7 @@
     border: 1.5px solid rgba(255,255,255,0.16);
     backdrop-filter: blur(22px);
     box-shadow: 0 32px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.18);
+    color: #F8FAFC;
     overflow: hidden;
   }
   .dock-row { display: flex; align-items: center; justify-content: space-between; padding: 24px 26px; margin-top: 36px; }
@@ -315,7 +316,117 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 32px rgba(0,0,0,0.9); z-index: 4;
   }
+
+  /* === AIRA CINEMA ENGINE v2.1 CINETIC-NATIVE SCENES & CONTRAST LOCK === */
+  body.world-vox_paper .glass-card {
+    background: rgba(11, 16, 28, 0.92); color: #F8FAFC; border-color: rgba(17, 24, 39, 0.35);
+  }
+  body.world-vox_paper .wj-prefix, body.world-vox_paper .wm-pin { color: #09090B; text-shadow: none; }
+  body.world-vox_paper .wj-word { color: #1D4ED8; text-shadow: none; }
+  body.world-vox_paper .wj-word.splashed { color: #FFFFFF; text-shadow: 0 6px 26px rgba(0,0,0,0.72); }
+  body.world-vox_paper .wj-sub, body.world-vox_paper .wm-sub { background: rgba(17,24,39,0.92); color: #F8FAFC; }
+  body.world-vox_paper .tri-head { color: #09090B; text-shadow: none; }
+
+  /* Scene Type: word_jump (Typewriter -> Spring Jump + Multi-Color Ink Splash) */
+  .wj-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 18px; position: relative;
+  }
+  .wj-stage {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 220px; width: 100%;
+  }
+  .wj-prefix {
+    font-family: var(--body-font); font-size: 38px; font-weight: 800; color: #E2E8F0;
+    letter-spacing: -0.5px; line-height: 1.2; text-shadow: 0 6px 24px rgba(0,0,0,0.7);
+    margin-bottom: 10px;
+  }
+  .wj-word-row {
+    display: inline-flex; align-items: baseline; justify-content: center; position: relative; z-index: 4;
+  }
+  .wj-word {
+    display: inline-block; font-family: var(--title-font); font-size: 88px; font-weight: 900;
+    letter-spacing: 2px; line-height: 1.0; color: var(--accent-1);
+    text-shadow: 0 10px 34px rgba(0,0,0,0.85); transform-origin: center bottom;
+  }
+  .wj-word.splashed { color: #FFFFFF; text-shadow: 0 6px 28px rgba(0,0,0,0.78); }
+  .wj-cursor {
+    display: inline-block; width: 6px; height: 68px; background: var(--accent-2);
+    margin-left: 8px; border-radius: 3px; vertical-align: middle;
+  }
+  .wj-sub {
+    margin-top: 14px; font-size: 22px; font-weight: 700; color: #F8FAFC;
+    background: rgba(8,12,22,0.76); padding: 13px 24px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.16); max-width: 600px;
+  }
+
+  /* Scene Type: word_morph (Pinned-Baseline Slot Morph) */
+  .wm-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 18px;
+  }
+  .wm-line {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    width: 100%;
+  }
+  .wm-pin {
+    font-family: var(--body-font); font-size: 40px; font-weight: 800; color: #E2E8F0;
+    line-height: 1.18; text-shadow: 0 8px 26px rgba(0,0,0,0.8);
+  }
+  .wm-slot {
+    position: relative; height: 108px; width: 100%; display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .wm-word {
+    font-family: var(--title-font); font-size: 82px; font-weight: 900; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent-1);
+    text-shadow: 0 0 34px var(--cap-glow), 0 12px 34px rgba(0,0,0,0.9);
+    white-space: nowrap;
+  }
+  .wm-bar-track { width: 320px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .wm-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); border-radius: 999px; }
+  .wm-sub {
+    margin-top: 12px; font-size: 22px; font-weight: 700; color: #E2E8F0;
+    background: rgba(8,12,22,0.74); padding: 13px 24px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.14); max-width: 600px;
+  }
+
+  /* Scene Type: tri_strip (3-Panel Beat-Synced Vertical Split Strip + Live Waveform) */
+  .tri-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .tri-head {
+    font-family: var(--title-font); font-size: 40px; font-weight: 800; text-align: center;
+    color: #FFFFFF; line-height: 1.12; text-shadow: 0 10px 30px rgba(0,0,0,0.85);
+  }
+  .tri-cols {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .tri-col {
+    min-height: 360px; border-radius: 20px; padding: 24px 14px;
+    background: rgba(8, 13, 24, 0.86); border: 1.5px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(18px); box-shadow: 0 24px 56px rgba(0,0,0,0.68);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; color: #F8FAFC;
+  }
+  .tri-lbl {
+    font-family: var(--mono-font); font-size: 12px; font-weight: 800; letter-spacing: 1.6px;
+    color: #CBD5E1; text-transform: uppercase; padding: 6px 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+  }
+  .tri-stat {
+    font-family: 'Bebas Neue', var(--title-font), sans-serif; font-size: 52px; font-weight: 900;
+    line-height: 1.02; letter-spacing: 1px; margin: 14px 0;
+  }
+  .tri-sub { font-size: 15px; font-weight: 700; line-height: 1.35; color: #CBD5E1; }
+  .tri-wave {
+    width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 18px; border-radius: 999px; background: rgba(8,13,24,0.74);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .tri-wbar { width: 6px; height: 12px; border-radius: 999px; background: var(--accent-1); }
 </style>
+
 </head>
 <body>
 <div id="viewport">
@@ -512,20 +623,71 @@ SCENES.forEach((sc, idx) => {
         <div class="custom-svg-stage" id="csvg_${idx}">${safeSvg}</div>
         <div class="callout-pill" id="ccall_${idx}" style="opacity:0;transform:scale(0.9);">${esc(sc.callout || '')}</div>
       </div>`;
-  } else {
-    // golden_rule (default closer)
-    const chips = (sc.prob_chips || ['W','L','W','W','L','W','L','W','W','L']).map((c, ci) =>
-      `<div class="pcell ${c === 'W' ? 'pw' : 'pl'}" id="pc_${idx}_${ci}" style="opacity:0;transform:scale(0.5);">${esc(c)}</div>`
-    ).join('');
+  } else if (sc.type === 'word_jump') {
+    const pref = sc.prefix_text || '';
+    const jw = sc.jump_word || (sc.headline || SB.title || 'IMPACT').split(/\s+/).slice(-1)[0];
     el.innerHTML = `
-      <div class="glass-card" style="padding:22px 24px;margin-bottom:22px;border-color:var(--accent-2);">
-        <div style="font-family:var(--mono-font);font-size:13px;color:var(--accent-2);letter-spacing:2px;margin-bottom:8px;">${esc(sc.banner_head || 'PRO EDGE')}</div>
-        <div style="font-size:22px;font-weight:800;line-height:1.3;">${esc(sc.banner_text || '')}</div>
-        <div class="prob-grid">${chips}</div>
-      </div>
+      <div class="wj-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'INSIGHT')}</div>
+        <div class="wj-stage">
+          <div class="wj-prefix" id="wjp_${idx}" data-full="${esc(pref)}"></div>
+          <div class="wj-word-row">
+            <span class="wj-word" id="wjw_${idx}" data-full="${esc(jw)}"></span>
+            <span class="wj-cursor" id="wjc_${idx}"></span>
+          </div>
+        </div>
+        ${sc.sub_line ? `<div class="wj-sub" id="wjs_${idx}" style="opacity:0;transform:translateY(22px);">${esc(sc.sub_line)}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'word_morph') {
+    const mw = (Array.isArray(sc.morph_words) && sc.morph_words.length) ? sc.morph_words : ['MYTH', 'REALITY'];
+    el.innerHTML = `
+      <div class="wm-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'SHIFT')}</div>
+        <div class="wm-line">
+          ${sc.pinned_prefix ? `<div class="wm-pin">${esc(sc.pinned_prefix)}</div>` : ''}
+          <div class="wm-slot"><div class="wm-word" id="wmw_${idx}">${esc(mw[0])}</div></div>
+          <div class="wm-bar-track"><div class="wm-bar-fill" id="wmb_${idx}"></div></div>
+          ${sc.pinned_suffix ? `<div class="wm-pin">${esc(sc.pinned_suffix)}</div>` : ''}
+        </div>
+        ${sc.sub_line ? `<div class="wm-sub" id="wms_${idx}" style="opacity:0;transform:translateY(20px);">${esc(sc.sub_line)}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'tri_strip') {
+    const panels = (Array.isArray(sc.panels) && sc.panels.length) ? sc.panels.slice(0, 3) : [
+      { label: 'PILLAR 01', stat: '01', sub: 'Core Engine', tone: 'accent' },
+      { label: 'PILLAR 02', stat: '02', sub: 'Scale Lever', tone: 'secondary' },
+      { label: 'PILLAR 03', stat: '03', sub: 'Net Margin', tone: 'danger' },
+    ];
+    const colsHtml = panels.map((pn, pi) => `
+      <div class="tri-col" id="tric_${idx}_${pi}" style="opacity:0;transform:translateY(64px) scale(0.92);border-top:5px solid ${toneColor(pn.tone)};">
+        <div class="tri-lbl">${esc(pn.label || ('STEP ' + (pi + 1)))}</div>
+        <div class="tri-stat" style="color:${toneColor(pn.tone)};">${esc(pn.stat || '')}</div>
+        <div class="tri-sub">${esc(pn.sub || '')}</div>
+      </div>`).join('');
+    const waveBars = Array.from({length: 28}, (_, wi) => `<div class="tri-wbar" id="triw_${idx}_${wi}"></div>`).join('');
+    el.innerHTML = `
+      <div class="tri-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'BREAKDOWN')}</div>
+        <div class="tri-head">${esc(sc.headline || SB.title)}</div>
+        <div class="tri-cols">${colsHtml}</div>
+        ${sc.show_waveform !== false ? `<div class="tri-wave">${waveBars}</div>` : ''}
+      </div>`;
+  } else {
+    // golden_rule (default closer — hardened against blank quotes & non-trading default chips)
+    const hasChips = Array.isArray(sc.prob_chips) && sc.prob_chips.length > 0;
+    const chips = hasChips ? sc.prob_chips.map((c, ci) =>
+      `<div class="pcell ${c === 'W' ? 'pw' : 'pl'}" id="pc_${idx}_${ci}" style="opacity:0;transform:scale(0.5);">${esc(c)}</div>`
+    ).join('') : '';
+    const quoteText = sc.rule_quote || sc.headline || sc.callout || sc.banner_text || (SB.written_analysis && SB.written_analysis.golden_rule) || SB.title || 'Stay Disciplined.';
+    const showTopBanner = Boolean(sc.banner_text || hasChips);
+    el.innerHTML = `
+      ${showTopBanner ? `<div class="glass-card" style="padding:22px 24px;margin-bottom:22px;border-color:var(--accent-2);">
+        <div style="font-family:var(--mono-font);font-size:13px;color:var(--accent-2);letter-spacing:2px;margin-bottom:8px;">${esc(sc.banner_head || 'KEY INSIGHT')}</div>
+        ${sc.banner_text ? `<div style="font-size:22px;font-weight:800;line-height:1.3;">${esc(sc.banner_text)}</div>` : ''}
+        ${hasChips ? `<div class="prob-grid">${chips}</div>` : ''}
+      </div>` : ''}
       <div class="rule-box" id="rb_${idx}" style="opacity:0;transform:scale(0.86);">
         <div class="rb-kicker">${esc(sc.rule_kicker || '★ GOLDEN RULE')}</div>
-        <div class="rb-quote">${esc(sc.rule_quote || '')}</div>
+        <div class="rb-quote">${esc(quoteText)}</div>
         <div class="rb-cta">${esc(sc.cta_pill || 'Save & Revise ↓')}</div>
       </div>`;
   }
@@ -601,15 +763,19 @@ window.renderAt = function(t) {
   const lt = Math.max(0, t - sc.start);
   const prog = clamp(lt / dur);
 
-  // Whip-pan flash transitions
+  // Cinetic v2.1 Mask Match-Cut + Whip-Pan Hybrid Transitions
+  const transMode = sc.transition_in || 'cut';
+  const useMaskTrans = activeIdx > 0 && ['iris_wipe', 'ink_sweep', 'split_curtain', 'ribbon_reveal'].includes(transMode);
   let camX = 0, camY = 0, rotX = 0, rotY = 0, zoom = 1.0, blur = 0, flash = 0;
   cuts.forEach(cut => {
     const d = t - cut;
-    if (Math.abs(d) <= 0.30) {
-      const bell = Math.sin(((d + 0.30) / 0.60) * Math.PI);
-      camX += (d < 0 ? -1 : 1) * bell * 92;
-      blur = Math.max(blur, bell * 9.5);
-      flash = Math.max(flash, Math.pow(bell, 3) * 0.48);
+    if (Math.abs(d) <= 0.26) {
+      const bell = Math.sin(((d + 0.26) / 0.52) * Math.PI);
+      if (!useMaskTrans) {
+        camX += (d < 0 ? -1 : 1) * bell * 58;
+        blur = Math.max(blur, bell * 6.5);
+      }
+      flash = Math.max(flash, Math.pow(bell, 3) * 0.32);
     }
   });
   document.getElementById('flashOverlay').style.opacity = flash.toFixed(3);
@@ -644,17 +810,40 @@ window.renderAt = function(t) {
   document.getElementById('dangerVig').style.opacity =
     (sc.type === 'chart_crash' && prog > 0.45) ? (0.48 + 0.24 * Math.sin(lt * 9)).toFixed(3) : '0';
 
-  // Update backdrops & scenes
+  // Update backdrops & scenes + Frame-Accurate Mask Match-Cut Transitions
   SCENES.forEach((s, idx) => {
     const bg = document.getElementById('bg_' + idx);
     const fg = document.getElementById('sc_' + idx);
     const on = (idx === activeIdx);
     bg.style.opacity = on ? '1' : '0';
     fg.style.opacity = on ? '1' : '0';
+    fg.style.clipPath = 'none';
+    fg.style.transform = '';
     if (on) {
       const bScale = 1.04 + prog * 0.13;
       bg.style.transform = `scale(${bScale.toFixed(4)}) translate3d(${(-camX * 0.35).toFixed(1)}px, ${(prog * -18).toFixed(1)}px, 0)`;
       bg.style.filter = (s.type === 'math_terminal' || s.type === 'dossier_bars') ? 'brightness(0.72) blur(2.5px) contrast(1.1)' : 'brightness(0.84) contrast(1.1)';
+
+      if (idx > 0 && lt < 0.44) {
+        const tp = easeOutCubic(clamp(lt / 0.44));
+        const tm = s.transition_in || 'cut';
+        if (tm === 'iris_wipe') {
+          fg.style.clipPath = `circle(${(tp * 120).toFixed(1)}% at 50% 50%)`;
+        } else if (tm === 'ink_sweep') {
+          const p1 = (tp * 135).toFixed(1);
+          const p2 = Math.max(0, tp * 135 - 35).toFixed(1);
+          fg.style.clipPath = `polygon(0 0, ${p1}% 0, ${p2}% 100%, 0 100%)`;
+        } else if (tm === 'split_curtain') {
+          const ins = ((1 - tp) * 50).toFixed(1);
+          fg.style.clipPath = `inset(${ins}% 0 ${ins}% 0)`;
+        } else if (tm === 'ribbon_reveal') {
+          const ins = ((1 - tp) * 50).toFixed(1);
+          fg.style.clipPath = `inset(0 ${ins}% 0 ${ins}%)`;
+        } else if (tm === 'zoom_punch') {
+          const zSc = (1.22 - 0.22 * tp).toFixed(3);
+          fg.style.transform = `scale(${zSc})`;
+        }
+      }
     }
   });
 
@@ -756,6 +945,98 @@ window.renderAt = function(t) {
     const cp = easeOutBack(clamp((prog - 0.56) / 0.15));
     const cl = document.getElementById('ccall_' + activeIdx);
     if (cl) { cl.style.opacity = clamp(cp).toFixed(3); cl.style.transform = `scale(${(0.9 + 0.1 * cp).toFixed(3)})`; }
+  } else if (sc.type === 'word_jump') {
+    const pEl = document.getElementById('wjp_' + activeIdx);
+    const wEl = document.getElementById('wjw_' + activeIdx);
+    const cEl = document.getElementById('wjc_' + activeIdx);
+    const sEl = document.getElementById('wjs_' + activeIdx);
+    if (pEl && wEl) {
+      const prefFull = pEl.dataset.full || '';
+      const wordFull = wEl.dataset.full || '';
+      const totalChars = prefFull.length + wordFull.length;
+      const typeProg = clamp(prog / 0.28);
+      const shown = Math.max(1, Math.round(typeProg * totalChars));
+      pEl.textContent = prefFull.slice(0, Math.min(shown, prefFull.length));
+      wEl.textContent = shown > prefFull.length ? wordFull.slice(0, shown - prefFull.length) : '';
+      if (cEl) cEl.style.opacity = (prog < 0.31 && Math.floor(lt * 8) % 2 === 0) ? '1' : '0';
+
+      // Phase 2: Squash -> Parabolic Spring Jump -> Slam Landing at prog=0.55
+      let ty = 0, sx = 1, sy = 1, rot = 0;
+      if (prog >= 0.30 && prog < 0.38) {
+        const sq = (prog - 0.30) / 0.08;
+        sx = 1 + 0.18 * sq; sy = 1 - 0.24 * sq; ty = 12 * sq;
+      } else if (prog >= 0.38 && prog < 0.55) {
+        const jp = (prog - 0.38) / 0.17;
+        const arc = Math.sin(jp * Math.PI);
+        ty = -142 * arc;
+        sx = 1 - 0.08 * arc; sy = 1 + 0.16 * arc;
+        rot = Math.sin(jp * Math.PI * 2) * 3.5;
+      } else if (prog >= 0.55 && prog < 0.65) {
+        const lp = (prog - 0.55) / 0.10;
+        const bounce = Math.sin(lp * Math.PI);
+        sx = 1 + 0.20 * bounce; sy = 1 - 0.18 * bounce; ty = 8 * bounce;
+      }
+      wEl.style.transform = `translateY(${ty.toFixed(1)}px) scaleX(${sx.toFixed(3)}) scaleY(${sy.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+      if (prog >= 0.55) wEl.classList.add('splashed'); else wEl.classList.remove('splashed');
+      pEl.style.opacity = (prog >= 0.55 ? 0.55 : 1.0).toFixed(2);
+    }
+    if (sEl) {
+      const sp = easeOutCubic(clamp((prog - 0.62) / 0.16));
+      sEl.style.opacity = sp.toFixed(3);
+      sEl.style.transform = `translateY(${((1 - sp) * 22).toFixed(1)}px)`;
+    }
+  } else if (sc.type === 'word_morph') {
+    const mw = (Array.isArray(sc.morph_words) && sc.morph_words.length) ? sc.morph_words : ['MYTH', 'REALITY'];
+    const wEl = document.getElementById('wmw_' + activeIdx);
+    const bEl = document.getElementById('wmb_' + activeIdx);
+    const sEl = document.getElementById('wms_' + activeIdx);
+    if (wEl) {
+      const steps = mw.length;
+      const phase = clamp((prog - 0.08) / 0.66);
+      const rawIdx = phase * steps;
+      const idxW = Math.min(steps - 1, Math.floor(rawIdx));
+      const frac = rawIdx - idxW;
+      wEl.textContent = mw[idxW];
+      // Motion-blur vertical slot swap on entry of each new word
+      let dy = 0, bl = 0, op = 1;
+      if (frac < 0.22 && (idxW > 0 || prog < 0.2)) {
+        const ep = easeOutBack(clamp(frac / 0.22));
+        dy = (1 - ep) * 52;
+        bl = (1 - clamp(frac / 0.22)) * 8;
+        op = clamp(frac / 0.14);
+      }
+      const isFinal = idxW === steps - 1;
+      wEl.style.color = isFinal ? (PRESET.accent_secondary || '#10B981') : (PRESET.accent_primary || '#F6DC84');
+      wEl.style.transform = `translateY(${dy.toFixed(1)}px)`;
+      wEl.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px)` : 'none';
+      wEl.style.opacity = op.toFixed(3);
+    }
+    if (bEl) {
+      const bp = easeOutCubic(clamp((prog - 0.56) / 0.22)) * 100;
+      bEl.style.width = bp.toFixed(1) + '%';
+    }
+    if (sEl) {
+      const sp = easeOutCubic(clamp((prog - 0.62) / 0.16));
+      sEl.style.opacity = sp.toFixed(3);
+      sEl.style.transform = `translateY(${((1 - sp) * 20).toFixed(1)}px)`;
+    }
+  } else if (sc.type === 'tri_strip') {
+    for (let pi = 0; pi < 3; pi++) {
+      const col = document.getElementById(`tric_${activeIdx}_${pi}`);
+      if (col) {
+        const cp = easeOutBack(clamp((prog - (0.08 + pi * 0.16)) / 0.16));
+        col.style.opacity = clamp(cp).toFixed(3);
+        col.style.transform = `translateY(${((1 - cp) * 64).toFixed(1)}px) scale(${(0.92 + 0.08 * cp).toFixed(3)})`;
+      }
+    }
+    for (let wi = 0; wi < 28; wi++) {
+      const wb = document.getElementById(`triw_${activeIdx}_${wi}`);
+      if (wb) {
+        const h = 8 + Math.abs(Math.sin(t * 7.5 + wi * 0.55) * Math.cos(t * 3.1 + wi * 0.23)) * 26;
+        wb.style.height = h.toFixed(1) + 'px';
+        wb.style.opacity = (0.45 + (h / 34) * 0.55).toFixed(2);
+      }
+    }
   } else {
     for (let ci = 0; ci < 10; ci++) {
       const cell = document.getElementById(`pc_${activeIdx}_${ci}`);
@@ -817,6 +1098,35 @@ window.renderAt = function(t) {
       fctx.fillStyle = `rgba(255,240,200,${a.toFixed(3)})`;
       fctx.beginPath(); fctx.arc(px, py, m.r, 0, Math.PI * 2); fctx.fill();
     });
+  }
+
+  // Deterministic Multi-Color Ink-Splash Burst on word_jump landing (prog >= 0.55)
+  if (sc.type === 'word_jump' && prog >= 0.55) {
+    const sp = easeOutCubic(clamp((prog - 0.55) / 0.24));
+    const cols = (Array.isArray(sc.ink_colors) && sc.ink_colors.length >= 2)
+      ? sc.ink_colors
+      : [PRESET.accent_primary || '#2563EB', PRESET.accent_secondary || '#F97316'];
+    const cx = 360, cy = 620;
+    fctx.save();
+    for (let i = 0; i < 42; i++) {
+      const ang = (i / 42) * Math.PI * 2 + Math.sin(i * 1.9) * 0.18;
+      const reach = (110 + (i % 7) * 42) * sp;
+      const px = cx + Math.cos(ang) * reach * 1.35;
+      const py = cy + Math.sin(ang) * reach * 0.68;
+      const rad = (14 + (i % 5) * 11) * (0.45 + 0.55 * sp);
+      fctx.fillStyle = cols[i % 2];
+      fctx.globalAlpha = 0.88;
+      fctx.beginPath();
+      fctx.ellipse(px, py, rad * 1.5, rad * 0.72, ang, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    // Central ink pool behind the jumped word
+    fctx.globalAlpha = 0.94;
+    fctx.fillStyle = cols[0];
+    fctx.beginPath();
+    fctx.ellipse(cx, cy, 245 * sp, 78 * sp, 0, 0, Math.PI * 2);
+    fctx.fill();
+    fctx.restore();
   }
 
   worldEl.style.transform = `translate3d(${camX.toFixed(1)}px, ${camY.toFixed(1)}px, 0) scale(${zoom.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;

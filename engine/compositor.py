@@ -1,8 +1,10 @@
 """
-AIRA Cinema Engine v2.0 — Multi-World Chromium CDP + FFmpeg Cinema Compositor
+AIRA Cinema Engine v2.1 — Multi-World Chromium CDP + FFmpeg Cinema Compositor
 Supports 5 visual worlds (noir_glass, vox_paper, kinetic_bold, blueprint_grid, visual_story),
-dynamic canvas atmospheres (rain, embers, fog, gold_dust, grid_sparks), 1-call snappy studio
-voiceover, real bundled MP3 BGM + SFX WAVs, and FFmpeg sidechain auto-ducking.
+13 scene types including Cinetic-native word_jump (ink splash), word_morph (pinned baseline),
+and tri_strip (3-panel beat strip), frame-accurate mask match-cut transitions, dynamic canvas
+atmospheres, 1-call snappy studio voiceover, real bundled MP3 BGM + SFX WAVs, sidechain
+auto-ducking, and automated post-export Pace & Integrity Audit.
 """
 
 import asyncio
@@ -18,6 +20,8 @@ import websockets
 
 from .asset_engine import resolve_backdrop
 from .audio_engine import build_soundscape
+from .director import sanitize_storyboard
+from .pace_audit import audit_render, format_audit_summary
 from .presets import get_preset
 from .voice_engine import synthesize_scene_narration
 
@@ -131,14 +135,14 @@ def render_storyboard(
     allow_dynamic_art: bool = True,
     fps: int = 24,
 ) -> Path:
-    """Full end-to-end AIRA Cinema v2.0 render from a storyboard dictionary to MP4."""
+    """Full end-to-end AIRA Cinema v2.1 render from a storyboard dictionary to MP4."""
     out_mp4 = Path(out_mp4).resolve()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     work_dir = out_mp4.parent / f".work_{out_mp4.stem}"
     work_dir.mkdir(parents=True, exist_ok=True)
 
+    storyboard = sanitize_storyboard(dict(storyboard))
     preset = get_preset(storyboard.get("preset", "finance_noir"))
-    # Allow Gemini Art Director to override visual_world & atmosphere dynamically per video!
     if storyboard.get("visual_world"):
         preset["visual_world"] = storyboard["visual_world"]
     if storyboard.get("atmosphere"):
@@ -177,15 +181,29 @@ def render_storyboard(
 
     # 3. Build Real Studio MP3 BGM + Real Studio SFX Soundscape
     cut_times = [sc["start"] for sc in scenes[1:]]
-    sfx_events: List[Tuple[float, str, float]] = [(0.08, "boom", 0.48)]
+    sfx_events: List[Tuple[float, str, float]] = [(0.08, "boom", 0.45)]
     for idx, sc in enumerate(scenes):
         st = sc["start"]
         dur = sc["end"] - st
         stype = sc.get("type", "")
         custom_sfx = (sc.get("sfx") or "").strip().lower()
         if custom_sfx in ("boom", "heartbeat", "stamp", "ding", "pop", "glitch", "chime") and idx > 0:
-            sfx_events.append((st + 0.12, custom_sfx, 0.36))
-        if stype == "chart_crash":
+            sfx_events.append((st + 0.12, custom_sfx, 0.34))
+        if stype == "word_jump":
+            # Exact landing splash impact at prog=0.55
+            sfx_events.append((st + dur * 0.55, "boom", 0.50))
+            sfx_events.append((st + dur * 0.57, "pop", 0.34))
+        elif stype == "word_morph":
+            mw = sc.get("morph_words") or []
+            steps = max(1, len(mw) - 1)
+            for si in range(steps):
+                sfx_events.append((st + dur * (0.28 + si * (0.48 / steps)), "pop", 0.30))
+            sfx_events.append((st + dur * 0.78, "ding", 0.32))
+        elif stype == "tri_strip":
+            sfx_events.append((st + dur * 0.14, "stamp", 0.32))
+            sfx_events.append((st + dur * 0.30, "stamp", 0.32))
+            sfx_events.append((st + dur * 0.46, "stamp", 0.36))
+        elif stype == "chart_crash":
             sfx_events.append((st + dur * 0.48, "boom", 0.55))
         elif stype == "kinetic_slam":
             sfx_events.append((st + 0.15, "stamp", 0.38))
@@ -252,6 +270,11 @@ def render_storyboard(
     err = ff.stderr.read().decode("utf-8", errors="ignore")
     if rc != 0:
         raise RuntimeError(f"FFmpeg mux failed ({rc}): {err}")
+
+    # 6. Automated Pace, Blank-Scene & Export Integrity Audit
+    audit_rep = audit_render(payload_sb, out_mp4)
+    payload_sb["_audit"] = audit_rep
+    print(format_audit_summary(audit_rep), flush=True)
 
     meta_out = out_mp4.with_suffix(".json")
     meta_out.write_text(json.dumps(payload_sb, indent=2, ensure_ascii=False), encoding="utf-8")

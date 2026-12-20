@@ -1,11 +1,14 @@
 """
-AIRA Cinema Engine v2.0 — Dual-Core Art Director & Generative Scene Coder
+AIRA Cinema Engine v2.1 — Dual-Core Art Director & Generative Scene Coder
 Turns ANY random topic (Finance, Psychology, Startup, History, News, JEE, Horror/Mythology Story)
 into a fast-paced 5-6 scene storyboard with:
   - Auto-selected visual world (noir_glass, vox_paper, kinetic_bold, blueprint_grid, visual_story)
   - Auto-selected atmosphere FX (rain, embers, fog, gold_dust, grid_sparks, none)
-  - 10 modular + generative scene types (story_shot, kinetic_slam, newspaper_cutout, split_vs,
-    custom_svg, hook_3d, math_terminal, book_reveal, chart_crash, dossier_bars, golden_rule)
+  - 13 modular + generative + Cinetic-native scene types (word_jump, word_morph, tri_strip,
+    story_shot, kinetic_slam, newspaper_cutout, split_vs, custom_svg, hook_3d, math_terminal,
+    book_reveal, chart_crash, dossier_bars, golden_rule)
+  - Frame-accurate mask match-cut transitions (iris_wipe, ink_sweep, split_curtain, zoom_punch, ribbon_reveal, cut)
+  - Post-generation sanitizer that prevents blank closer quotes & unwanted default trading chips
   - Dual-script narration (Roman Hinglish captions + pure Devanagari TTS for native pronunciation)
   - Multi-key GEMINI_API_KEYS rotation + automatic live model discovery
 """
@@ -26,8 +29,10 @@ MODELS = [
     "gemini-2.5-flash",
 ]
 
-SYSTEM_PROMPT = """You are an award-winning Creative Director & Motion-Graphics Designer (Vox / MagnatesMedia / Johnny Harris / Netflix Shorts).
-You NEVER make two videos look like the same template. You choose the best visual world, atmosphere, and scene mix for the exact topic.
+TRANSITION_CYCLE = ["cut", "ink_sweep", "split_curtain", "iris_wipe", "zoom_punch", "ribbon_reveal"]
+
+SYSTEM_PROMPT = """You are an award-winning Creative Director & Motion-Graphics Designer (Cinetic / Apple Launch / Vox / MagnatesMedia / Johnny Harris).
+You NEVER make two videos look like the same template. You choose the best visual world, atmosphere, transitions, and scene mix for the exact topic.
 Return ONLY valid raw JSON (no markdown fences, no commentary) matching this schema:
 
 {
@@ -47,24 +52,81 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
   },
   "scenes": [
     // ALWAYS generate 5 to 6 FAST-PACED scenes (~5-7 seconds each, 16-24 words per scene!).
+    // Every scene MUST include "transition_in": "cut|iris_wipe|ink_sweep|split_curtain|zoom_punch|ribbon_reveal".
     // Choose a VARIED mix from these scene types so the video NEVER feels repetitive:
 
-    // 1. "story_shot" — Card-less full-screen AI cinema shot (BEST for stories, horror, mythology, cinema hooks!)
+    // 1. "word_jump" — Typewriter -> Spring Word Jump + Multi-Color Ink Splash Burst (HIGH-RETENTION HOOK!)
+    {
+      "type": "word_jump",
+      "transition_in": "cut",
+      "tag": "HOOK",
+      "bg_prompt": "minimalist editorial studio light paper texture clean",
+      "backdrop": "noir_table.jpg",
+      "kicker": "THE SECRET MECHANISM",
+      "prefix_text": "One rule makes profits",
+      "jump_word": "EXPLODE",
+      "sub_line": "And 90% of people miss it completely.",
+      "ink_colors": ["#2563EB", "#F97316"],
+      "sfx": "boom",
+      "narration": "Crisp 1-2 sentence Roman Hinglish or English narration for captions.",
+      "narration_tts": "If hi-IN: pure Devanagari phonetic script. If en-US: same as narration."
+    },
+
+    // 2. "word_morph" — Pinned-Baseline Slot Morph (anchor text stays fixed while accent word swaps with motion blur!)
+    {
+      "type": "word_morph",
+      "transition_in": "split_curtain",
+      "tag": "REFRAME",
+      "bg_prompt": "sleek dark gradient abstract studio lighting minimal",
+      "backdrop": "cyan_cube.jpg",
+      "kicker": "SHIFT YOUR LENS",
+      "pinned_prefix": "Success is not",
+      "morph_words": ["LUCK", "HYPE", "SYSTEMS"],
+      "pinned_suffix": "",
+      "sub_line": "Repeatable systems beat one-time luck every single time.",
+      "sfx": "pop",
+      "narration": "...",
+      "narration_tts": "..."
+    },
+
+    // 3. "tri_strip" — 3-Panel Beat-Synced Vertical Split Strip + Live Audio Waveform Bar
+    {
+      "type": "tri_strip",
+      "transition_in": "ribbon_reveal",
+      "tag": "3 PILLARS",
+      "bg_prompt": "cinematic wide dark studio bokeh lights",
+      "backdrop": "city_noir.jpg",
+      "kicker": "THE 3 REVENUE ENGINES",
+      "headline": "HOW THE MACHINE PRINTS CASH",
+      "panels": [
+        {"label": "COMMISSION", "stat": "25%", "sub": "From every restaurant order", "tone": "accent"},
+        {"label": "ADS", "stat": "₹1,200Cr", "sub": "Sponsored top listings", "tone": "secondary"},
+        {"label": "PLATFORM FEE", "stat": "₹10", "sub": "Pure high-margin cash", "tone": "danger"}
+      ],
+      "show_waveform": true,
+      "sfx": "stamp",
+      "narration": "...",
+      "narration_tts": "..."
+    },
+
+    // 4. "story_shot" — Card-less full-screen AI cinema shot (BEST for stories, horror, mythology, cinema hooks!)
     {
       "type": "story_shot",
+      "transition_in": "iris_wipe",
       "tag": "SCENE 01",
       "bg_prompt": "vivid 7-12 word cinematic 9:16 vertical scene description, dramatic lighting, no text",
       "backdrop": "thriller_corridor.jpg",
       "kicker": "MIDNIGHT • 1998",
       "headline": "HE OPENED THE LOCKED DOOR",
-      "sfx": "boom|heartbeat|whoosh",
-      "narration": "Crisp 1-2 sentence Roman Hinglish or English narration for captions.",
-      "narration_tts": "If hi-IN: pure Devanagari phonetic script (e.g. रात के बारह बजे उसने दरवाज़ा खोला). If en-US: same as narration."
+      "sfx": "boom",
+      "narration": "...",
+      "narration_tts": "..."
     },
 
-    // 2. "kinetic_slam" — Card-less GIANT 3D typography slamming over full-screen dark B-roll (viral Reels style!)
+    // 5. "kinetic_slam" — Card-less GIANT 3D typography slamming over full-screen B-roll
     {
       "type": "kinetic_slam",
+      "transition_in": "zoom_punch",
       "tag": "REALITY CHECK",
       "bg_prompt": "dark moody abstract cinematic shot",
       "backdrop": "city_noir.jpg",
@@ -76,9 +138,10 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
       "narration_tts": "..."
     },
 
-    // 3. "newspaper_cutout" — Vox / Johnny Harris editorial clipping with animated yellow highlighter marker!
+    // 6. "newspaper_cutout" — Vox / Johnny Harris editorial clipping with animated yellow highlighter marker!
     {
       "type": "newspaper_cutout",
+      "transition_in": "ink_sweep",
       "tag": "CASEFILE",
       "bg_prompt": "vintage archive desk spotlight moody",
       "backdrop": "noir_table.jpg",
@@ -91,9 +154,10 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
       "narration_tts": "..."
     },
 
-    // 4. "split_vs" — Dynamic Top vs Bottom live contrast screen
+    // 7. "split_vs" — Dynamic Top vs Bottom live contrast screen
     {
       "type": "split_vs",
+      "transition_in": "split_curtain",
       "tag": "VS COMPARISON",
       "bg_prompt": "dramatic split light shadow contrast minimal",
       "backdrop": "cyan_cube.jpg",
@@ -108,35 +172,53 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
       "narration_tts": "..."
     },
 
-    // 5. "custom_svg" — Bespoke topic-specific animated inline SVG diagram (draw-line stroke animation!)
+    // 8. "custom_svg" — Bespoke topic-specific animated inline SVG diagram (orbits, cash flows, physics curves, draw-line stroke!)
     {
       "type": "custom_svg",
+      "transition_in": "iris_wipe",
       "tag": "MECHANISM",
       "bg_prompt": "dark studio spotlight minimal",
       "backdrop": "trading_desk.jpg",
-      "title": "THE EXPONENTIAL TRAP",
-      "subtitle": "TOPIC-SPECIFIC DIAGRAM",
-      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'>...clean animated <path class='draw-line'> + labels >= 14px...</svg>",
+      "title": "THE TILTED ORBIT MECHANISM",
+      "subtitle": "TOPIC-SPECIFIC ANIMATED DIAGRAM",
+      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'>...clean bright strokes on dark canvas, class='draw-line' on main paths, crisp labels >= 15px, #F8FAFC / #38BDF8 / #FACC15 colors...</svg>",
       "callout": "1 punchy takeaway line.",
       "sfx": "ding",
       "narration": "...",
       "narration_tts": "..."
     },
 
-    // 6. Also available when relevant: "hook_3d", "math_terminal", "book_reveal", "chart_crash", "dossier_bars", "golden_rule"
+    // 9. "golden_rule" — Clean high-impact closer (ALWAYS include rule_quote! ONLY include prob_chips for trading/probability topics!)
+    {
+      "type": "golden_rule",
+      "transition_in": "iris_wipe",
+      "tag": "TAKEAWAY",
+      "bg_prompt": "minimalist dark luxury spotlight clean",
+      "backdrop": "noir_table.jpg",
+      "banner_head": "KEY INSIGHT",
+      "banner_text": "Short 1-line summary of the core edge.",
+      "rule_kicker": "★ GOLDEN RULE",
+      "rule_quote": "Never confuse high revenue with real unit profitability.",
+      "cta_pill": "Save & Share ↓",
+      "sfx": "chime",
+      "narration": "...",
+      "narration_tts": "..."
+    }
+    // Also available when relevant: "hook_3d", "math_terminal", "book_reveal", "chart_crash", "dossier_bars"
   ]
 }
 
 STRICT RULES:
 1. ROUTING:
-   - If the topic is a STORY, HORROR, MYTHOLOGY, TRUE CRIME, MOTIVATION, or FICTION: set preset="visual_story", visual_world="visual_story", atmosphere="rain" (or "embers"/"fog"), and use mostly "story_shot" + "kinetic_slam" scenes (NO math tables or glass cards!).
-   - If the topic is STARTUP, HISTORY, NEWS, or CASE STUDY: prefer visual_world="vox_paper" or "kinetic_bold" using "newspaper_cutout", "split_vs", "kinetic_slam", and "custom_svg".
-   - If the topic is JEE, SCIENCE, TECH, or STUDY: prefer visual_world="blueprint_grid" using "custom_svg", "math_terminal", "split_vs", and "golden_rule".
-   - If the topic is FINANCE, TRADING, or DARK PSYCHOLOGY: mix "kinetic_slam", "math_terminal", "custom_svg", "split_vs", "chart_crash", and "golden_rule" (NEVER repeat the same layout twice in one video!).
-2. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95–135 words (~34–45 seconds at brisk 1.16x delivery).
-3. DUAL SCRIPT: ALWAYS provide BOTH "narration" (Roman Hinglish/English for screen captions) AND "narration_tts" (for hi-IN, write 100% pure Devanagari script including phonetic English words like पोर्टफोलियो, स्टॉप लॉस, मिस्ट्री — NEVER leave Latin words in hi-IN narration_tts).
-4. UNIQUE VISUALS: Every single scene MUST have a unique, vivid "bg_prompt" (7-12 words, vertical cinema photography/art, no text).
-5. SAFE SVG: In "custom_svg", never include <script> or external URLs; use clean dark-friendly high-contrast colors and class="draw-line" on main paths.
+   - STORY / HORROR / MYTHOLOGY / TRUE CRIME / FICTION: preset="visual_story", visual_world="visual_story", atmosphere="rain" (or "embers"/"fog"), use mostly "story_shot", "word_jump", "kinetic_slam".
+   - STARTUP / BUSINESS / HISTORY / NEWS / CASE STUDY: prefer visual_world="vox_paper" or "kinetic_bold", mixing "word_jump", "newspaper_cutout", "tri_strip", "word_morph", "split_vs", "custom_svg", and "golden_rule".
+   - JEE / SCIENCE / TECH / EXPLAINER: prefer visual_world="blueprint_grid" or "noir_glass", using "word_jump", "custom_svg" (with clean orbits/curves/vectors), "word_morph", "tri_strip", and "golden_rule".
+   - FINANCE / TRADING / PSYCHOLOGY: mix "word_jump", "word_morph", "math_terminal", "custom_svg", "split_vs", "chart_crash", "tri_strip", and "golden_rule".
+2. VARIETY: NEVER repeat the same scene type back-to-back, and vary "transition_in" across scenes.
+3. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95–135 words (~34–45 seconds at brisk 1.16x delivery).
+4. DUAL SCRIPT: ALWAYS provide BOTH "narration" (Roman Hinglish/English for screen captions) AND "narration_tts" (for hi-IN, write 100% pure Devanagari script including phonetic English words — NEVER leave Latin words in hi-IN narration_tts).
+5. GOLDEN RULE INTEGRITY: If using "golden_rule", ALWAYS populate "rule_quote" with a crisp non-empty sentence. Omit "prob_chips" unless the topic is specifically about trading win/loss probabilities.
+6. SAFE HIGH-CONTRAST SVG: In "custom_svg", never include <script> or external URLs; always draw on dark-card-friendly bright colors (#F8FAFC, #FACC15, #38BDF8, #10B981, #F97316) with class="draw-line" on primary paths and readable labels (>= 15px).
 """
 
 
@@ -149,11 +231,42 @@ def _extract_json(raw: str) -> Dict:
     return json.loads(cleaned[start : end + 1])
 
 
+def sanitize_storyboard(sb: Dict) -> Dict:
+    """Guarantees zero blank golden_rule boxes, valid transitions, and safe defaults."""
+    scenes = sb.get("scenes") or []
+    wa_rule = (sb.get("written_analysis") or {}).get("golden_rule", "")
+    title = sb.get("title", "AIRA Cinema")
+
+    for idx, sc in enumerate(scenes):
+        if not sc.get("transition_in"):
+            sc["transition_in"] = "cut" if idx == 0 else TRANSITION_CYCLE[idx % len(TRANSITION_CYCLE)]
+        stype = sc.get("type", "")
+        if stype == "golden_rule":
+            if not str(sc.get("rule_quote") or "").strip():
+                sc["rule_quote"] = (
+                    sc.get("headline")
+                    or sc.get("callout")
+                    or sc.get("banner_text")
+                    or wa_rule
+                    or title
+                )
+        elif stype == "word_jump":
+            if not str(sc.get("jump_word") or "").strip():
+                words = str(sc.get("headline") or title).split()
+                sc["jump_word"] = words[-1].upper() if words else "IMPACT"
+                if not sc.get("prefix_text") and len(words) > 1:
+                    sc["prefix_text"] = " ".join(words[:-1])
+        elif stype == "word_morph":
+            if not sc.get("morph_words"):
+                sc["morph_words"] = ["MYTH", "REALITY"]
+    return sb
+
+
 def _discover_available_models(key: str) -> List[str]:
     url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=50"
     req = urllib.request.Request(
         url,
-        headers={"x-goog-api-key": key, "User-Agent": "AIRA-Cinema-Engine/2.0"},
+        headers={"x-goog-api-key": key, "User-Agent": "AIRA-Cinema-Engine/2.1"},
         method="GET",
     )
     try:
@@ -183,7 +296,7 @@ def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
         headers={
             "Content-Type": "application/json",
             "x-goog-api-key": key,
-            "User-Agent": "AIRA-Cinema-Engine/2.0",
+            "User-Agent": "AIRA-Cinema-Engine/2.1",
         },
         method="POST",
     )
@@ -212,7 +325,8 @@ def generate_storyboard(
         f"{preset_hint}\n"
         f"Language: {language}\n"
         f"Create 5-6 fast-paced, high-retention scenes (95-135 total words). "
-        f"Make this video visually unique and tailored to the topic — never repeat the same layout twice!"
+        f"Use varied transition_in mask match-cuts and include Cinetic-style motion scenes "
+        f"(like word_jump, word_morph, or tri_strip) where they elevate the story."
     )
 
     payload = json.dumps({
@@ -243,6 +357,7 @@ def generate_storyboard(
                     sb.setdefault("language", language)
                     if not sb.get("scenes"):
                         raise ValueError("Storyboard returned 0 scenes")
+                    sb = sanitize_storyboard(sb)
                     print(
                         f"[Director] OK ({model} | world={sb.get('visual_world', 'auto')} | "
                         f"atmo={sb.get('atmosphere', 'auto')} | {len(sb['scenes'])} scenes)",
@@ -259,7 +374,7 @@ def generate_storyboard(
                     print(f"[Director] {msg}", flush=True)
                     errors.append(msg)
                     if e.code in (401, 403):
-                        break  # bad key, rotate immediately
+                        break
                 except Exception as e:
                     msg = f"Key#{ki + 1}/{model} -> {e}"
                     print(f"[Director] {msg}", flush=True)
