@@ -1,0 +1,64 @@
+{
+  "title": "The 50% Drawdown Math Trap",
+  "preset": "finance_noir",
+  "tag": "RISK MATH • DRAWDOWN",
+  "language": "hi-IN",
+  "written_analysis": {
+    "summary": "Most retail traders assume a 50% loss only needs a 50% profit to recover. In reality, losing half your capital requires a 100% gain just to reach breakeven.",
+    "what_if_scenarios": [
+      {
+        "scenario": "What if you lose 10% of capital?",
+        "outcome": "You only need an 11.1% gain to recover — easily manageable with disciplined 1% risk."
+      },
+      {
+        "scenario": "What if you blow 50% of capital?",
+        "outcome": "You now need a 100% return just to get back to zero — triggering revenge trading."
+      }
+    ],
+    "golden_rule": "Cap every single trade at 1% risk so your account never enters the math death-spiral.",
+    "cheat_sheet": [
+      "10% loss needs 11.1% gain",
+      "50% loss needs 100% gain",
+      "Protect downside first; upside compounds automatically"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook_3d",
+      "tag": "RISK MATH • HOOK",
+      "backdrop": "city_noir.jpg",
+      "kicker": "THE ASYMMETRIC MATH TRAP",
+      "headline": "50% LOSS NEEDS 100% GAIN",
+      "stat_left": {"value": "-50%", "label": "Account Drop", "tone": "danger"},
+      "stat_right": {"value": "+100%", "label": "To Break Even", "tone": "emerald"},
+      "narration": "Pachaas percent loss recover karne ke liye pachaas percent profit kaafi nahi hota."
+    },
+    {
+      "type": "math_terminal",
+      "tag": "STEP 1 • REAL MATH",
+      "backdrop": "trading_desk.jpg",
+      "header": "DRAWDOWN RECOVERY MATH",
+      "badge": "HARD TRUTH",
+      "rows": [
+        {"label": "Starting Capital", "sub": "Base Equity", "value": "₹1,00,000", "tone": "neutral"},
+        {"label": "After 50% Loss", "sub": "Remaining Capital", "value": "₹50,000", "tone": "danger"},
+        {"label": "Needed To Recover", "sub": "₹50k → ₹1,00,000", "value": "+100% GAIN", "tone": "accent"}
+      ],
+      "formula_top": "ASYMMETRIC RISK REALITY",
+      "formula_big": "PROTECT CAPITAL FIRST ✓",
+      "narration": "Ek lakh rupaye pachaas percent gir kar pachaas hazaar bante hain. Wapas ek lakh pahunchne ke liye ab aapko poora sau percent return chahiye."
+    },
+    {
+      "type": "golden_rule",
+      "tag": "GOLDEN RULE",
+      "backdrop": "obsidian_chess.jpg",
+      "banner_head": "SURVIVAL PROTOCOL",
+      "banner_text": "1% risk per trade keeps every drawdown small and recoverable.",
+      "prob_chips": ["W","L","W","W","L","W","L","W","W","L"],
+      "rule_kicker": "★ GOLDEN RULE • RISK MANAGEMENT",
+      "rule_quote": "Downside ko 1% par lock rakho — compounding khud kaam karegi.",
+      "cta_pill": "Read Full Analysis Below ↓",
+      "narration": "Isliye pro traders har trade me sirf ek percent risk rakhte hain, taaki account kabhi death spiral me na jaaye."
+    }
+  ]
+}

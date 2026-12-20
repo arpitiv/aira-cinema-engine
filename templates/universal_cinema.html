@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=720, height=1280, initial-scale=1.0" />
+<title>AIRA Cinema Engine v1.0 — Universal 3D Compositor</title>
+<style>
+  :root {
+    --accent-1: #F6DC84;
+    --accent-2: #10B981;
+    --danger: #EF4444;
+    --bg-tint: #04060A;
+    --title-font: 'Cinzel', 'EB Garamond', serif;
+    --body-font: 'DM Sans', 'DejaVu Sans', sans-serif;
+    --mono-font: 'DejaVu Sans Mono', monospace;
+    --cap-active: #FFF0B3;
+    --cap-glow: rgba(246,220,132,0.9);
+    --flash-col: rgba(255,244,204,0.8);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 720px; height: 1280px; overflow: hidden;
+    background: var(--bg-tint); color: #F8FAFC;
+    font-family: var(--body-font); -webkit-font-smoothing: antialiased;
+  }
+  #viewport {
+    position: relative; width: 720px; height: 1280px;
+    overflow: hidden; background: var(--bg-tint);
+    perspective: 1200px;
+  }
+  #bgStack { position: absolute; inset: 0; z-index: 1; }
+  .bg-img {
+    position: absolute; inset: -60px; width: 840px; height: 1400px;
+    background-size: cover; background-position: center;
+    opacity: 0; will-change: transform, opacity, filter;
+  }
+  .cinema-grade {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(4,6,11,0.74) 0%, rgba(4,6,11,0.32) 38%, rgba(4,6,11,0.5) 68%, rgba(4,6,11,0.95) 100%),
+      radial-gradient(circle at 50% 42%, transparent 28%, rgba(3,4,9,0.82) 100%);
+  }
+  #scanlines {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 4px);
+  }
+  #fxCanvas { position: absolute; inset: 0; width: 720px; height: 1280px; z-index: 5; pointer-events: none; }
+  #dangerVig {
+    position: absolute; inset: 0; z-index: 22; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(225,29,72,0.65) 100%);
+  }
+  #flashOverlay {
+    position: absolute; inset: 0; z-index: 38; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 45%, var(--flash-col), transparent 76%);
+  }
+  .progress-track { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.1); z-index: 45; }
+  #progressFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); box-shadow: 0 0 14px var(--accent-1); }
+
+  .top-hud {
+    position: absolute; top: 38px; left: 32px; right: 32px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 32;
+  }
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 9px 16px; border-radius: 999px;
+    background: rgba(6,10,18,0.66); border: 1px solid var(--accent-1);
+    backdrop-filter: blur(14px);
+    font-size: 13px; font-weight: 800; letter-spacing: 2px;
+    color: var(--accent-1); text-transform: uppercase;
+  }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+  .scene-chip {
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(6,10,18,0.62); border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(12px);
+    font-family: var(--mono-font); font-size: 12px; color: #E2E8F0; letter-spacing: 1px;
+  }
+
+  #cameraWorld { position: absolute; inset: 0; z-index: 15; transform-style: preserve-3d; will-change: transform, filter; }
+  .scene {
+    position: absolute; inset: 106px 32px 232px 32px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; transform-style: preserve-3d;
+  }
+
+  /* Shared glass & typography */
+  .kicker-pill {
+    font-family: var(--mono-font); font-size: 13.5px; letter-spacing: 3px;
+    color: var(--accent-1); padding: 8px 18px; border-radius: 999px;
+    background: rgba(8,12,20,0.7); border: 1px solid var(--accent-1);
+    backdrop-filter: blur(14px); margin-bottom: 22px; text-transform: uppercase;
+  }
+  .hero-h1 {
+    font-family: var(--title-font); font-size: 62px; font-weight: 700; line-height: 1.08;
+    text-align: center; color: #FFFFFF; text-transform: uppercase;
+    filter: drop-shadow(0 18px 36px rgba(0,0,0,0.92));
+  }
+  .glass-card {
+    width: 100%; border-radius: 24px;
+    background: rgba(8, 13, 24, 0.74);
+    border: 1.5px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.18);
+    overflow: hidden;
+  }
+  .dock-row { display: flex; align-items: center; justify-content: space-between; padding: 24px 26px; margin-top: 36px; }
+  .dock-col { flex: 1; text-align: center; }
+  .dock-num { font-family: 'Bebas Neue', 'Anton', sans-serif; font-size: 52px; letter-spacing: 1px; }
+  .dock-lbl { font-size: 13px; color: #CBD5E1; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+  .dock-sep { width: 1px; height: 62px; background: rgba(255,255,255,0.18); }
+
+  /* Math Terminal */
+  .card-head {
+    padding: 18px 24px; background: rgba(255,255,255,0.045);
+    border-bottom: 1px solid rgba(255,255,255,0.11);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ch-title { font-weight: 800; font-size: 18px; letter-spacing: 1px; color: var(--accent-1); }
+  .ch-badge {
+    font-family: var(--mono-font); font-size: 12px; padding: 5px 11px; border-radius: 6px;
+    background: rgba(16,185,129,0.2); color: var(--accent-2); border: 1px solid var(--accent-2);
+  }
+  .card-body { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .m-row {
+    padding: 16px 20px; border-radius: 16px;
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.11);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .m-lbl { font-size: 16px; color: #E2E8F0; font-weight: 700; }
+  .m-sub { font-size: 12.5px; color: #94A3B8; margin-top: 3px; font-family: var(--mono-font); }
+  .m-val { font-family: var(--mono-font); font-size: 26px; font-weight: 800; }
+  .m-formula {
+    margin-top: 4px; padding: 20px 18px; border-radius: 18px; text-align: center;
+    background: linear-gradient(135deg, rgba(16,185,129,0.24), rgba(6,78,59,0.52));
+    border: 1.5px solid var(--accent-2); box-shadow: 0 0 34px rgba(16,185,129,0.3);
+  }
+  .mf-top { font-family: var(--mono-font); font-size: 15px; color: #A7F3D0; letter-spacing: 1px; }
+  .mf-big { font-family: 'Bebas Neue', sans-serif; font-size: 50px; color: #FFFFFF; letter-spacing: 1.4px; margin-top: 2px; }
+
+  /* 3D Book Reveal */
+  .book-stage { perspective: 1100px; margin-bottom: 24px; }
+  .book-3d {
+    position: relative; width: 266px; height: 356px; border-radius: 8px 20px 20px 8px;
+    background: linear-gradient(145deg, #1B243B 0%, #090E1B 65%, #231907 100%);
+    border: 1.5px solid var(--accent-1);
+    box-shadow: -22px 26px 65px rgba(0,0,0,0.88), 0 0 46px rgba(212,175,55,0.25);
+    padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .book-spine { position: absolute; top: 0; bottom: 0; left: 0; width: 16px; background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(246,220,132,0.4), rgba(0,0,0,0.65)); }
+  .book-sheen { position: absolute; top: -100px; left: -180px; width: 130px; height: 580px; background: linear-gradient(90deg, transparent, rgba(255,247,214,0.34), transparent); transform: rotate(22deg); }
+  .book-title { font-family: var(--title-font); font-size: 31px; font-weight: 700; line-height: 1.15; }
+  .book-author { font-size: 16px; color: #E2E8F0; border-top: 1px solid rgba(255,255,255,0.28); padding-top: 12px; letter-spacing: 1.8px; }
+
+  /* Dossier Bars */
+  .bar-group { margin-bottom: 18px; }
+  .bg-lbl { display: flex; justify-content: space-between; font-size: 15.5px; font-weight: 700; margin-bottom: 7px; }
+  .bg-outer { width: 100%; height: 26px; border-radius: 10px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bg-inner { height: 100%; border-radius: 10px; width: 0%; }
+  .callout-pill {
+    margin-top: 10px; padding: 16px 20px; border-radius: 16px;
+    background: rgba(239,68,68,0.18); border: 1px solid var(--danger);
+    text-align: center; font-size: 17.5px; font-weight: 800; color: #FFE4E6;
+  }
+
+  /* Golden Rule Closer */
+  .prob-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px; margin-top: 14px; }
+  .pcell {
+    height: 35px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono-font); font-size: 14px; font-weight: 800;
+  }
+  .pw { background: rgba(16,185,129,0.26); border: 1px solid #34D399; color: #6EE7B7; }
+  .pl { background: rgba(239,68,68,0.22); border: 1px solid #F87171; color: #FCA5A5; }
+  .rule-box {
+    width: 100%; padding: 36px 28px; border-radius: 26px;
+    background: rgba(10, 13, 22, 0.8); border: 2px solid var(--accent-1);
+    backdrop-filter: blur(22px); text-align: center;
+    box-shadow: 0 0 60px rgba(212,175,55,0.24), 0 32px 75px rgba(0,0,0,0.82);
+  }
+  .rb-kicker { font-family: var(--mono-font); font-size: 14.5px; letter-spacing: 3px; color: var(--accent-1); margin-bottom: 16px; }
+  .rb-quote { font-family: var(--title-font); font-size: 36px; font-weight: 700; line-height: 1.24; color: #FFFFFF; margin-bottom: 24px; }
+  .rb-cta {
+    display: inline-block; padding: 13px 26px; border-radius: 999px;
+    background: var(--accent-1); color: #050810; font-weight: 900; font-size: 15.5px;
+  }
+
+  /* Frameless Kinetic Captions */
+  .caption-zone {
+    position: absolute; bottom: 52px; left: 32px; right: 32px;
+    min-height: 122px; display: flex; align-items: center; justify-content: center;
+    text-align: center; z-index: 36; pointer-events: none;
+  }
+  #capText {
+    font-size: 28.5px; font-weight: 800; line-height: 1.33;
+    color: rgba(226,232,240,0.66);
+    text-shadow: 0 4px 18px rgba(0,0,0,0.96), 0 0 28px rgba(0,0,0,0.9);
+  }
+  .w-on {
+    display: inline-block; color: var(--cap-active); transform: scale(1.09);
+    text-shadow: 0 0 22px var(--cap-glow), 0 4px 16px rgba(0,0,0,0.95);
+  }
+  .w-done { color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="bgStack"></div>
+  <div class="cinema-grade"></div>
+  <div id="scanlines"></div>
+  <canvas id="fxCanvas" width="720" height="1280"></canvas>
+  <div id="dangerVig"></div>
+  <div id="flashOverlay"></div>
+  <div class="progress-track"><div id="progressFill"></div></div>
+
+  <div class="top-hud">
+    <div class="brand-chip"><span class="brand-dot"></span> <span id="brandName">AIRA CINEMA</span></div>
+    <div class="scene-chip" id="sceneTag">LOADING</div>
+  </div>
+
+  <div id="cameraWorld"></div>
+  <div class="caption-zone"><div id="capText"></div></div>
+</div>
+
+<script>
+// __STORYBOARD_PAYLOAD__ will be injected by compositor.py
+const SB = window.__STORYBOARD__ || __STORYBOARD_PAYLOAD__;
+const PRESET = SB._preset || {};
+const SCENES = SB.scenes || [];
+const TOTAL_DUR = SB._total_duration || 40.0;
+
+// Apply preset CSS variables
+const root = document.documentElement.style;
+if (PRESET.accent_primary)   root.setProperty('--accent-1', PRESET.accent_primary);
+if (PRESET.accent_secondary) root.setProperty('--accent-2', PRESET.accent_secondary);
+if (PRESET.accent_danger)    root.setProperty('--danger', PRESET.accent_danger);
+if (PRESET.bg_tint)          root.setProperty('--bg-tint', PRESET.bg_tint);
+if (PRESET.title_font)       root.setProperty('--title-font', PRESET.title_font);
+if (PRESET.body_font)        root.setProperty('--body-font', PRESET.body_font);
+if (PRESET.caption_active)   root.setProperty('--cap-active', PRESET.caption_active);
+if (PRESET.caption_glow)     root.setProperty('--cap-glow', PRESET.caption_glow);
+if (PRESET.flash_color)      root.setProperty('--flash-col', PRESET.flash_color);
+if (PRESET.scanlines)        document.getElementById('scanlines').style.opacity = '1';
+document.getElementById('brandName').textContent = PRESET.brand_label || 'AIRA CINEMA';
+
+function toneColor(t) {
+  if (t === 'emerald' || t === 'secondary') return PRESET.accent_secondary || '#10B981';
+  if (t === 'danger' || t === 'red') return PRESET.accent_danger || '#EF4444';
+  if (t === 'accent' || t === 'gold') return PRESET.accent_primary || '#F6DC84';
+  return '#FFFFFF';
+}
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Build backdrop layers + DOM for each scene dynamically
+const bgStack = document.getElementById('bgStack');
+const worldEl = document.getElementById('cameraWorld');
+
+SCENES.forEach((sc, idx) => {
+  // Backdrop image
+  const bg = document.createElement('div');
+  bg.className = 'bg-img';
+  bg.id = 'bg_' + idx;
+  if (sc._backdrop_uri) bg.style.backgroundImage = `url('${sc._backdrop_uri}')`;
+  bgStack.appendChild(bg);
+
+  // Foreground Scene Container
+  const el = document.createElement('div');
+  el.className = 'scene';
+  el.id = 'sc_' + idx;
+
+  if (sc.type === 'hook_3d') {
+    const sl = sc.stat_left || { value: '10×', label: 'Impact', tone: 'secondary' };
+    const sr = sc.stat_right || { value: '90%', label: 'Trap Rate', tone: 'danger' };
+    el.innerHTML = `
+      <div class="kicker-pill">${esc(sc.kicker || SB.tag || 'INSIGHT')}</div>
+      <div class="hero-h1">${esc(sc.headline || SB.title)}</div>
+      <div class="glass-card dock-row" id="dock_${idx}">
+        <div class="dock-col"><div class="dock-num" style="color:${toneColor(sl.tone)}">${esc(sl.value)}</div><div class="dock-lbl">${esc(sl.label)}</div></div>
+        <div class="dock-sep"></div>
+        <div class="dock-col"><div class="dock-num" style="color:${toneColor(sr.tone)}">${esc(sr.value)}</div><div class="dock-lbl">${esc(sr.label)}</div></div>
+      </div>`;
+  } else if (sc.type === 'math_terminal') {
+    const rowsHtml = (sc.rows || []).map((r, ri) => `
+      <div class="m-row" id="mr_${idx}_${ri}" style="opacity:0;transform:translateY(24px);">
+        <div><div class="m-lbl">${esc(r.label)}</div><div class="m-sub">${esc(r.sub || '')}</div></div>
+        <div class="m-val" style="color:${toneColor(r.tone)}">${esc(r.value)}</div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="glass-card">
+        <div class="card-head"><div class="ch-title">${esc(sc.header || 'THE REAL MATH')}</div><div class="ch-badge">${esc(sc.badge || 'VERIFIED')}</div></div>
+        <div class="card-body">
+          ${rowsHtml}
+          <div class="m-formula" id="mf_${idx}" style="opacity:0;transform:scale(0.86);">
+            <div class="mf-top">${esc(sc.formula_top || 'RESULT')}</div>
+            <div class="mf-big">${esc(sc.formula_big || '')}</div>
+          </div>
+        </div>
+      </div>`;
+  } else if (sc.type === 'book_reveal') {
+    el.innerHTML = `
+      <div class="book-stage">
+        <div class="book-3d" id="bk_${idx}">
+          <div class="book-spine"></div>
+          <div class="book-sheen" id="sh_${idx}"></div>
+          <div style="font-family:var(--mono-font);font-size:11.5px;letter-spacing:2.4px;color:var(--accent-1);">${esc(sc.kicker || 'BOOK BREAKDOWN')}</div>
+          <div class="book-title">${esc(sc.book_title || SB.title)}</div>
+          <div class="book-author">${esc(sc.author || '')}</div>
+        </div>
+      </div>
+      <div class="glass-card" style="padding:22px 24px;text-align:center;">
+        <div style="font-family:var(--mono-font);font-size:13px;color:var(--accent-1);letter-spacing:1.8px;margin-bottom:8px;">${esc(sc.concept_label || 'CORE CONCEPT')}</div>
+        <div style="font-size:23px;font-weight:800;line-height:1.3;">${esc(sc.concept_text || '')}</div>
+      </div>`;
+  } else if (sc.type === 'chart_crash') {
+    el.innerHTML = `
+      <div class="glass-card">
+        <div class="card-head"><div class="ch-title">${esc(sc.symbol || 'MARKET ANATOMY')}</div><div class="ch-badge" style="color:#FECACA;border-color:#EF4444;background:rgba(239,68,68,0.2);">${esc(sc.badge || 'LIVE TRAP')}</div></div>
+        <div style="padding:16px;position:relative;">
+          <svg id="svg_${idx}" viewBox="0 0 624 410" width="624" height="410">
+            <line x1="0" y1="80" x2="624" y2="80" stroke="rgba(255,255,255,0.08)"/>
+            <line x1="0" y1="180" x2="624" y2="180" stroke="rgba(255,255,255,0.08)"/>
+            <line x1="0" y1="280" x2="624" y2="280" stroke="rgba(255,255,255,0.08)"/>
+            <g id="cg_${idx}"></g>
+            <path id="ema_${idx}" d="" fill="none" stroke="${PRESET.accent_primary || '#F6DC84'}" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <div class="callout-pill" id="cc_${idx}" style="opacity:0;">${esc(sc.callout || 'STOP-LOSS VIOLATION → RAPID DRAWDOWN')}</div>
+        </div>
+      </div>`;
+  } else if (sc.type === 'dossier_bars') {
+    const barsHtml = (sc.bars || []).map((b, bi) => `
+      <div class="bar-group">
+        <div class="bg-lbl"><span style="color:#E2E8F0;">${esc(b.label)}</span><span style="font-family:var(--mono-font);color:${toneColor(b.tone)};">${esc(b.value)}</span></div>
+        <div class="bg-outer"><div class="bg-inner" id="bar_${idx}_${bi}" data-pct="${Number(b.pct || 50)}" style="background:${toneColor(b.tone)};"></div></div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="glass-card" style="padding:28px 26px;">
+        <div style="font-family:var(--title-font);font-size:40px;font-weight:700;text-align:center;margin-bottom:6px;">${esc(sc.title || 'MECHANISM')}</div>
+        <div style="font-family:var(--mono-font);font-size:12.5px;color:#94A3B8;text-align:center;letter-spacing:1.8px;margin-bottom:24px;">${esc(sc.subtitle || '')}</div>
+        ${barsHtml}
+        <div class="callout-pill" id="call_${idx}" style="opacity:0;transform:scale(0.9);">${esc(sc.callout || '')}</div>
+      </div>`;
+  } else {
+    // golden_rule (default closer)
+    const chips = (sc.prob_chips || ['W','L','W','W','L','W','L','W','W','L']).map((c, ci) =>
+      `<div class="pcell ${c === 'W' ? 'pw' : 'pl'}" id="pc_${idx}_${ci}" style="opacity:0;transform:scale(0.5);">${esc(c)}</div>`
+    ).join('');
+    el.innerHTML = `
+      <div class="glass-card" style="padding:22px 24px;margin-bottom:22px;border-color:var(--accent-2);">
+        <div style="font-family:var(--mono-font);font-size:13px;color:var(--accent-2);letter-spacing:2px;margin-bottom:8px;">${esc(sc.banner_head || 'PRO EDGE')}</div>
+        <div style="font-size:22px;font-weight:800;line-height:1.3;">${esc(sc.banner_text || '')}</div>
+        <div class="prob-grid">${chips}</div>
+      </div>
+      <div class="rule-box" id="rb_${idx}" style="opacity:0;transform:scale(0.86);">
+        <div class="rb-kicker">${esc(sc.rule_kicker || '★ GOLDEN RULE')}</div>
+        <div class="rb-quote">${esc(sc.rule_quote || '')}</div>
+        <div class="rb-cta">${esc(sc.cta_pill || 'Save & Revise ↓')}</div>
+      </div>`;
+  }
+  worldEl.appendChild(el);
+});
+
+// Populate candlesticks for any chart_crash scene
+const defaultCandles = [
+  {x:50,o:310,c:270,h:256,l:325,g:true}, {x:112,o:270,c:225,h:210,l:282,g:true},
+  {x:174,o:225,c:175,h:162,l:236,g:true}, {x:236,o:175,c:128,h:112,l:188,g:true},
+  {x:298,o:128,c:104,h:76,l:140,g:true},  {x:360,o:104,c:218,h:96,l:234,g:false},
+  {x:422,o:218,c:302,h:210,l:318,g:false},{x:484,o:302,c:358,h:290,l:376,g:false}
+];
+const ns = 'http://www.w3.org/2000/svg';
+SCENES.forEach((sc, idx) => {
+  if (sc.type !== 'chart_crash') return;
+  const cg = document.getElementById('cg_' + idx);
+  defaultCandles.forEach((c, ci) => {
+    const g = document.createElementNS(ns, 'g');
+    g.id = `cd_${idx}_${ci}`; g.setAttribute('opacity', '0');
+    const col = c.g ? '#10B981' : '#EF4444';
+    const wk = document.createElementNS(ns, 'line');
+    wk.setAttribute('x1', c.x); wk.setAttribute('x2', c.x); wk.setAttribute('y1', c.h); wk.setAttribute('y2', c.l);
+    wk.setAttribute('stroke', col); wk.setAttribute('stroke-width', '3.5');
+    g.appendChild(wk);
+    const bd = document.createElementNS(ns, 'rect');
+    bd.setAttribute('x', c.x - 16); bd.setAttribute('y', Math.min(c.o, c.c));
+    bd.setAttribute('width', '32'); bd.setAttribute('height', Math.max(10, Math.abs(c.c - c.o)));
+    bd.setAttribute('rx', '5'); bd.setAttribute('fill', col);
+    g.appendChild(bd);
+    cg.appendChild(g);
+  });
+});
+
+// Volumetric floating dust canvas
+const fxCanvas = document.getElementById('fxCanvas');
+const fctx = fxCanvas.getContext('2d');
+const motes = Array.from({length: 50}, (_, i) => ({
+  x: (i * 179) % 720, y: (i * 307) % 1280,
+  r: 1.0 + (i % 3) * 0.9, sp: 16 + (i % 5) * 8, phase: i * 0.7
+}));
+
+const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const easeOutBack = x => { const c1=1.70158, c3=c1+1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+
+const cuts = SCENES.slice(1).map(s => s.start);
+
+window.renderAt = function(t) {
+  document.getElementById('progressFill').style.width = (clamp(t / TOTAL_DUR) * 100).toFixed(2) + '%';
+
+  let activeIdx = SCENES.findIndex(s => t >= s.start && t < s.end);
+  if (activeIdx === -1) activeIdx = SCENES.length - 1;
+  const sc = SCENES[activeIdx];
+  const dur = Math.max(1.0, sc.end - sc.start);
+  const lt = Math.max(0, t - sc.start);
+  const prog = clamp(lt / dur);
+
+  // Whip-pan flash transitions
+  let camX = 0, camY = 0, rotX = 0, rotY = 0, zoom = 1.0, blur = 0, flash = 0;
+  cuts.forEach(cut => {
+    const d = t - cut;
+    if (Math.abs(d) <= 0.30) {
+      const bell = Math.sin(((d + 0.30) / 0.60) * Math.PI);
+      camX += (d < 0 ? -1 : 1) * bell * 92;
+      blur = Math.max(blur, bell * 9.5);
+      flash = Math.max(flash, Math.pow(bell, 3) * 0.48);
+    }
+  });
+  document.getElementById('flashOverlay').style.opacity = flash.toFixed(3);
+  document.getElementById('sceneTag').textContent = sc.tag || SB.tag || 'CINEMA';
+
+  // Camera motion by scene type
+  if (sc.type === 'hook_3d') {
+    zoom = 0.91 + easeOutCubic(prog) * 0.14;
+    rotX = 7 * (1 - easeOutCubic(prog));
+    rotY = Math.sin(lt * 0.75) * 3.5;
+  } else if (sc.type === 'math_terminal') {
+    rotY = -7 + prog * 13;
+    zoom = 0.96 + prog * 0.12;
+    if (prog > 0.72) camY = -easeOutCubic((prog - 0.72) / 0.28) * 65;
+  } else if (sc.type === 'chart_crash') {
+    if (prog > 0.45) {
+      const zp = easeOutCubic((prog - 0.45) / 0.3);
+      zoom = 1.0 + zp * 0.22;
+      camX -= zp * 55;
+      if (prog > 0.48 && prog < 0.62) {
+        const sh = (1 - (prog - 0.48) / 0.14) * 11;
+        camX += Math.sin(lt * 56) * sh;
+        camY += Math.cos(lt * 48) * sh;
+      }
+    }
+  } else {
+    zoom = 0.95 + easeOutCubic(prog) * 0.11;
+    rotY = Math.sin(lt * 0.6) * 4.5;
+  }
+
+  // Danger vignette on crash scene
+  document.getElementById('dangerVig').style.opacity =
+    (sc.type === 'chart_crash' && prog > 0.45) ? (0.48 + 0.24 * Math.sin(lt * 9)).toFixed(3) : '0';
+
+  // Update backdrops & scenes
+  SCENES.forEach((s, idx) => {
+    const bg = document.getElementById('bg_' + idx);
+    const fg = document.getElementById('sc_' + idx);
+    const on = (idx === activeIdx);
+    bg.style.opacity = on ? '1' : '0';
+    fg.style.opacity = on ? '1' : '0';
+    if (on) {
+      const bScale = 1.04 + prog * 0.13;
+      bg.style.transform = `scale(${bScale.toFixed(4)}) translate3d(${(-camX * 0.35).toFixed(1)}px, ${(prog * -18).toFixed(1)}px, 0)`;
+      bg.style.filter = (s.type === 'math_terminal' || s.type === 'dossier_bars') ? 'brightness(0.72) blur(2.5px) contrast(1.1)' : 'brightness(0.84) contrast(1.1)';
+    }
+  });
+
+  // Per-scene internal animations
+  if (sc.type === 'hook_3d') {
+    const p = easeOutBack(clamp((lt - 0.45) / 0.6));
+    const d = document.getElementById('dock_' + activeIdx);
+    if (d) { d.style.opacity = clamp(p).toFixed(3); d.style.transform = `translateY(${((1 - p) * 28).toFixed(1)}px)`; }
+  } else if (sc.type === 'math_terminal') {
+    const rows = sc.rows || [];
+    rows.forEach((_, ri) => {
+      const p = easeOutCubic(clamp((prog - (0.12 + ri * 0.18)) / 0.12));
+      const rEl = document.getElementById(`mr_${activeIdx}_${ri}`);
+      if (rEl) { rEl.style.opacity = p.toFixed(3); rEl.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`; }
+    });
+    const fp = easeOutBack(clamp((prog - 0.66) / 0.14));
+    const fEl = document.getElementById('mf_' + activeIdx);
+    if (fEl) { fEl.style.opacity = clamp(fp).toFixed(3); fEl.style.transform = `scale(${(0.86 + 0.14 * fp).toFixed(3)})`; }
+  } else if (sc.type === 'book_reveal') {
+    const bk = document.getElementById('bk_' + activeIdx);
+    const sh = document.getElementById('sh_' + activeIdx);
+    if (bk) bk.style.transform = `rotateY(${(-14 + Math.sin(lt * 1.1) * 10).toFixed(2)}deg) rotateX(5deg)`;
+    if (sh) sh.style.left = (-180 + ((lt * 160) % 620)) + 'px';
+  } else if (sc.type === 'chart_crash') {
+    let pts = [];
+    defaultCandles.forEach((c, ci) => {
+      const ap = clamp((prog - ci * 0.08) / 0.07);
+      const cel = document.getElementById(`cd_${activeIdx}_${ci}`);
+      if (cel) cel.setAttribute('opacity', ap.toFixed(3));
+      if (ap > 0.1) pts.push(`${c.x},${Math.round((c.o + c.c) / 2)}`);
+    });
+    const ema = document.getElementById('ema_' + activeIdx);
+    if (ema && pts.length > 1) ema.setAttribute('d', 'M ' + pts.join(' L '));
+    const cc = document.getElementById('cc_' + activeIdx);
+    if (cc) cc.style.opacity = clamp((prog - 0.58) / 0.12).toFixed(3);
+  } else if (sc.type === 'dossier_bars') {
+    (sc.bars || []).forEach((_, bi) => {
+      const bar = document.getElementById(`bar_${activeIdx}_${bi}`);
+      if (bar) {
+        const target = Number(bar.getAttribute('data-pct') || 50);
+        const bp = easeOutCubic(clamp((prog - (0.08 + bi * 0.18)) / 0.18));
+        bar.style.width = (bp * target).toFixed(1) + '%';
+      }
+    });
+    const cp = easeOutBack(clamp((prog - 0.65) / 0.14));
+    const cl = document.getElementById('call_' + activeIdx);
+    if (cl) { cl.style.opacity = clamp(cp).toFixed(3); cl.style.transform = `scale(${(0.9 + 0.1 * cp).toFixed(3)})`; }
+  } else {
+    for (let ci = 0; ci < 10; ci++) {
+      const cell = document.getElementById(`pc_${activeIdx}_${ci}`);
+      if (cell) {
+        const cp = easeOutBack(clamp((prog - (0.05 + ci * 0.035)) / 0.08));
+        cell.style.opacity = clamp(cp).toFixed(3);
+        cell.style.transform = `scale(${(0.5 + 0.5 * cp).toFixed(3)})`;
+      }
+    }
+    const rp = easeOutBack(clamp((prog - 0.42) / 0.16));
+    const rb = document.getElementById('rb_' + activeIdx);
+    if (rb) { rb.style.opacity = clamp(rp).toFixed(3); rb.style.transform = `scale(${(0.86 + 0.14 * rp).toFixed(3)})`; }
+  }
+
+  // Draw floating dust motes
+  fctx.clearRect(0, 0, 720, 1280);
+  motes.forEach(m => {
+    const y = (m.y - t * m.sp) % 1280;
+    const py = y < 0 ? y + 1280 : y;
+    const px = (m.x + Math.sin(t * 0.8 + m.phase) * 22 - camX * 0.35 + 720) % 720;
+    const a = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.9 + m.phase));
+    fctx.fillStyle = `rgba(255,240,200,${a.toFixed(3)})`;
+    fctx.beginPath(); fctx.arc(px, py, m.r, 0, Math.PI * 2); fctx.fill();
+  });
+
+  worldEl.style.transform = `translate3d(${camX.toFixed(1)}px, ${camY.toFixed(1)}px, 0) scale(${zoom.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  worldEl.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+  // Kinetic Word-by-Word Captions (uses exact WordBoundary timestamps when available!)
+  const wt = sc.word_timings;
+  let html = '';
+  if (wt && wt.length > 0) {
+    // Show rolling 8-word window around current spoken word
+    let cur = wt.findIndex(w => t >= w.s && t <= w.e);
+    if (cur === -1) {
+      cur = wt.reduce((acc, w, i) => (w.s <= t ? i : acc), 0);
+    }
+    const winStart = Math.floor(cur / 8) * 8;
+    const slice = wt.slice(winStart, winStart + 8);
+    html = slice.map((w, i) => {
+      const gi = winStart + i;
+      if (gi === cur) return `<span class="w-on">${esc(w.w)}</span>`;
+      if (gi < cur) return `<span class="w-done">${esc(w.w)}</span>`;
+      return esc(w.w);
+    }).join(' ');
+  } else {
+    const words = (sc.narration || '').trim().split(/\s+/).filter(Boolean);
+    const cur = Math.min(words.length - 1, Math.floor(prog * words.length));
+    const winStart = Math.floor(cur / 8) * 8;
+    html = words.slice(winStart, winStart + 8).map((w, i) => {
+      const gi = winStart + i;
+      if (gi === cur) return `<span class="w-on">${esc(w)}</span>`;
+      if (gi < cur) return `<span class="w-done">${esc(w)}</span>`;
+      return esc(w);
+    }).join(' ');
+  }
+  document.getElementById('capText').innerHTML = html;
+};
+
+window.renderAt(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+name: AIRA Cinema Engine — Universal Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic to generate (e.g. 'Why 90% option buyers lose on expiry day')"
+        required: true
+        default: "Why 50% drawdown needs 100% gain to recover"
+      preset:
+        description: "Channel Theme Preset"
+        required: true
+        type: choice
+        default: finance_noir
+        options:
+          - finance_noir
+          - dark_psych
+          - startup_vox
+          - cine_decode
+          - exam_mastery
+      language:
+        description: "Narration Language"
+        required: true
+        type: choice
+        default: hi-IN
+        options:
+          - hi-IN
+          - en-US
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout AIRA Cinema Engine
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Chromium, FFmpeg & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation || \
+          sudo apt-get install -y -qq ffmpeg chromium fonts-dejavu-core fonts-liberation
+
+      - name: Install Python Dependencies
+        run: pip install -q -r requirements.txt
+
+      - name: Render Cinema Video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          mkdir -p output
+          python3 cli.py \
+            --topic "${{ github.event.inputs.topic }}" \
+            --preset "${{ github.event.inputs.preset }}" \
+            --lang "${{ github.event.inputs.language }}" \
+            --out output/aira_cinema_video.mp4
+
+      - name: Upload Rendered Video + Written Analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: aira-cinema-render
+          path: |
+            output/aira_cinema_video.mp4
+            output/aira_cinema_video.json
