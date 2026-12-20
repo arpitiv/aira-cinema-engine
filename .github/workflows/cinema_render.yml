@@ -4,20 +4,22 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Topic to generate (e.g. 'Why 90% option buyers lose on expiry day')"
+        description: "ANY topic or story (e.g. 'How UPI makes money', 'The haunted lighthouse mystery', 'Why 50% loss needs 100% gain')"
         required: true
-        default: "Why 50% drawdown needs 100% gain to recover"
+        default: "How UPI works for free and still makes billions"
       preset:
-        description: "Channel Theme Preset"
+        description: "Visual World Preset ('auto' lets AI pick the best style!)"
         required: true
         type: choice
-        default: finance_noir
+        default: auto
         options:
+          - auto
           - finance_noir
           - dark_psych
           - startup_vox
           - cine_decode
           - exam_mastery
+          - visual_story
       language:
         description: "Narration Language"
         required: true
@@ -48,10 +50,12 @@ jobs:
       - name: Install Python Dependencies
         run: pip install -q -r requirements.txt
 
-      - name: Render Cinema Video
+      - name: Render Cinema Video (v2.0 Dual-Core)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
         run: |
           mkdir -p output
           python3 cli.py \

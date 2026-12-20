@@ -1,0 +1,93 @@
+{
+  "title": "How UPI Makes Billions at ₹0 Fee",
+  "preset": "startup_vox",
+  "visual_world": "vox_paper",
+  "atmosphere": "none",
+  "tag": "CASEFILE • UPI ECONOMICS",
+  "language": "hi-IN",
+  "written_analysis": {
+    "summary": "UPI charges 0% MDR to users and merchants, yet payment apps make money through cross-selling loans, insurance, credit-on-UPI, soundbox subscriptions, and government MDR subsidies.",
+    "what_if_scenarios": [
+      {
+        "scenario": "What if UPI had a 2% fee like credit cards?",
+        "outcome": "Small street vendors and ₹20 chai stalls would have rejected digital payments, killing India's mass adoption."
+      }
+    ],
+    "golden_rule": "Free payments aren't the product — they are the trust engine that sells high-margin credit and financial services.",
+    "cheat_sheet": [
+      "Zero MDR drove 15B+ monthly transactions",
+      "Apps monetize via credit, soundboxes & RuPay Credit-on-UPI",
+      "Distribution moat beats transaction margin"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "kinetic_slam",
+      "tag": "HOOK",
+      "backdrop": "city_noir.jpg",
+      "bg_prompt": "bustling Indian street market mobile QR payment editorial photography",
+      "kicker": "THE ₹0 PARADOX",
+      "big_words": ["ZERO", "FEES,", "BILLIONS?"],
+      "sub_line": "UPI is free — so how do apps stay alive?",
+      "sfx": "stamp",
+      "narration": "UPI bilkul free hai, na user fee deta hai na dukaan wala. Phir PhonePe aur Paytm jaise apps hazaaron crore kaise kama rahe hain?",
+      "narration_tts": "यूपीआई बिल्कुल फ्री है, ना यूज़र फीस देता है ना दुकान वाला। फिर फोनपे और पेटीएम जैसे ऐप्स हज़ारों करोड़ कैसे कमा रहे हैं?"
+    },
+    {
+      "type": "newspaper_cutout",
+      "tag": "THE SECRET",
+      "backdrop": "noir_table.jpg",
+      "bg_prompt": "vintage financial newspaper desk spotlight editorial",
+      "paper_source": "INDIA FINTECH ARCHIVE • VERIFIED",
+      "headline": "ZERO MDR WAS NEVER THE BUSINESS MODEL",
+      "highlight_quote": "Free UPI is the cheapest customer acquisition funnel in history.",
+      "body_note": "Once a merchant trusts your QR code, selling loans and soundboxes costs almost ₹0.",
+      "sfx": "pop",
+      "narration": "Asli raaz ye hai ki UPI profit ke liye nahi, balki free me croreon users aur merchants ka trust jeetne ka funnel hai.",
+      "narration_tts": "असली राज़ ये है कि यूपीआई प्रॉफिट के लिए नहीं, बल्कि फ्री में करोड़ों यूज़र्स और मर्चेंट्स का ट्रस्ट जीतने का फनल है।"
+    },
+    {
+      "type": "split_vs",
+      "tag": "CARD VS UPI",
+      "backdrop": "cyan_cube.jpg",
+      "bg_prompt": "minimalist editorial contrast studio lighting",
+      "top_label": "CREDIT CARDS",
+      "top_value": "2% MDR FEE",
+      "top_sub": "High margin, but rejected by small shops",
+      "bottom_label": "UPI ECOSYSTEM",
+      "bottom_value": "0% FEE → LOANS",
+      "bottom_sub": "Soundbox rentals, instant loans & Credit-on-UPI",
+      "sfx": "ding",
+      "narration": "Credit cards 2 percent fee lete hain, par UPI apps zero fee pe data leke Soundbox rent, instant loans aur RuPay credit se paisa chapte hain.",
+      "narration_tts": "क्रेडिट कार्ड्स दो परसेंट फीस लेते हैं, पर यूपीआई ऐप्स ज़ीरो फीस पे डेटा लेके साउंडबॉक्स रेंट, इंस्टेंट लोन्स और रूपे क्रेडिट से पैसा छापते हैं।"
+    },
+    {
+      "type": "custom_svg",
+      "tag": "MONEY ENGINE",
+      "backdrop": "trading_desk.jpg",
+      "bg_prompt": "clean editorial studio diagram backdrop",
+      "title": "THE FREE-TO-BILLION FUNNEL",
+      "subtitle": "HOW 0% PAYMENTS TURN INTO REVENUE",
+      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'><rect x='40' y='30' width='480' height='62' rx='14' fill='#111827' stroke='#FACC15' stroke-width='3'/><text x='280' y='68' fill='#FACC15' font-size='21' font-weight='800' text-anchor='middle' font-family='sans-serif'>1. FREE ₹0 UPI PAYMENTS (HUGE TRUST)</text><path class='draw-line' d='M 280 92 L 280 128' stroke='#2563EB' stroke-width='5' stroke-linecap='round'/><rect x='85' y='132' width='390' height='62' rx='14' fill='#1E3A8A' stroke='#60A5FA' stroke-width='3'/><text x='280' y='170' fill='#FFFFFF' font-size='20' font-weight='800' text-anchor='middle' font-family='sans-serif'>2. DAILY CASHFLOW DATA + SOUNDBOX</text><path class='draw-line' d='M 280 194 L 280 230' stroke='#10B981' stroke-width='5' stroke-linecap='round'/><rect x='125' y='234' width='310' height='62' rx='14' fill='#065F46' stroke='#34D399' stroke-width='3'/><text x='280' y='272' fill='#FFFFFF' font-size='21' font-weight='800' text-anchor='middle' font-family='sans-serif'>3. HIGH-MARGIN LOANS &amp; CREDIT</text></svg>",
+      "callout": "Payments bring the crowd — credit prints the profit.",
+      "sfx": "ding",
+      "narration": "Pehle free payment se daily cashflow data banta hai, aur usi data ke base pe high-margin business loans aur insurance bikte hain.",
+      "narration_tts": "पहले फ्री पेमेंट से डेली कैशफ्लो डेटा बनता है, और उसी डेटा के बेस पे हाई-मार्जिन बिज़नेस लोन्स और इंश्योरेंस बिकते हैं।"
+    },
+    {
+      "type": "golden_rule",
+      "tag": "TAKEAWAY",
+      "backdrop": "obsidian_chess.jpg",
+      "bg_prompt": "minimal chess piece editorial photography",
+      "banner_head": "STARTUP LESSON",
+      "banner_text": "When the core tool is free, distribution becomes your biggest moat.",
+      "prob_chips": ["0%", "₹", "DATA", "TRUST", "LOAN", "SCALE", "MOAT", "PRO", "WIN", "10X"],
+      "rule_kicker": "★ CORE INSIGHT",
+      "rule_quote": "Never monetize the entry door — monetize the trust inside.",
+      "cta_pill": "Save This Casefile ↓",
+      "sfx": "chime",
+      "narration": "Yaad rakho, smart companies entry door pe fee nahi leti — wo andar ke trust ko monetize karti hain.",
+      "narration_tts": "याद रखो, स्मार्ट कंपनीज़ एंट्री डोर पे फीस नहीं लेतीं — वो अंदर के ट्रस्ट को मॉनेटाइज़ करती हैं।"
+    }
+  ]
+}

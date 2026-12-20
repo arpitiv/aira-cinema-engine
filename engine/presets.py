@@ -1,13 +1,21 @@
 """
-AIRA Cinema Engine v1.0 — Commercial Channel Theme Presets
-Supports Finance/Trading, Dark Psychology/Thriller, Startup/Business,
-CineDecode/Documentary, and Academic/Education channels from one engine.
+AIRA Cinema Engine v2.0 — Multi-World Commercial Channel Presets
+Includes 6 distinct channel identities spanning 5 completely different visual worlds:
+  - finance_noir  (noir_glass    | gold_dust)
+  - dark_psych    (noir_glass    | fog)
+  - startup_vox   (vox_paper     | none — bright editorial newspaper/highlighter world!)
+  - cine_decode   (kinetic_bold  | embers)
+  - exam_mastery  (blueprint_grid| grid_sparks)
+  - visual_story  (visual_story  | rain — card-less full-screen AI cinema!)
+Plus "auto" so Gemini Director chooses the best world dynamically for ANY random topic.
 """
 
 PRESETS = {
     "finance_noir": {
         "id": "finance_noir",
         "brand_label": "Butterfly Cinema",
+        "visual_world": "noir_glass",
+        "atmosphere": "gold_dust",
         "accent_primary": "#F6DC84",
         "accent_secondary": "#10B981",
         "accent_danger": "#EF4444",
@@ -16,11 +24,15 @@ PRESETS = {
         "body_font": "'DM Sans', 'DejaVu Sans', sans-serif",
         "mono_font": "'DejaVu Sans Mono', monospace",
         "caption_active": "#FFF0B3",
-        "caption_glow": "rgba(246,220,132,0.9)",
+        "caption_glow": "rgba(246,220,132,0.92)",
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
-        "chord_freqs": [55.0, 82.41, 130.81, 196.0],   # Am7 Luxury Finance
-        "pulse_hz": 1.5,
+        "gemini_voice": "Charon",
+        "gemini_style": "Sharp, punchy, authoritative documentary narrator, crisp fast-paced Hindi-English delivery",
+        "voice_tempo": 1.16,
+        "bpm": 92.0,
+        "chord_freqs": [55.0, 82.41, 130.81, 196.0],
+        "bass_progression": [55.0, 43.65, 49.0, 41.20],
         "default_backdrops": ["city_noir.jpg", "trading_desk.jpg", "obsidian_chess.jpg"],
         "scanlines": False,
         "flash_color": "rgba(255,244,204,0.8)",
@@ -28,6 +40,8 @@ PRESETS = {
     "dark_psych": {
         "id": "dark_psych",
         "brand_label": "Mind Matrix",
+        "visual_world": "noir_glass",
+        "atmosphere": "fog",
         "accent_primary": "#FDA4AF",
         "accent_secondary": "#38BDF8",
         "accent_danger": "#E11D48",
@@ -39,8 +53,12 @@ PRESETS = {
         "caption_glow": "rgba(244,63,94,0.95)",
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-BrianMultilingualNeural",
-        "chord_freqs": [73.42, 110.0, 174.61, 220.0],  # Dm Suspense Thriller
-        "pulse_hz": 1.15,
+        "gemini_voice": "Orus",
+        "gemini_style": "Intense dark psychological thriller narrator, crisp urgent suspenseful pacing",
+        "voice_tempo": 1.15,
+        "bpm": 86.0,
+        "chord_freqs": [73.42, 110.0, 174.61, 220.0],
+        "bass_progression": [73.42, 58.27, 65.41, 55.0],
         "default_backdrops": ["thriller_corridor.jpg", "noir_table.jpg", "cyan_cube.jpg"],
         "scanlines": True,
         "flash_color": "rgba(244,63,94,0.65)",
@@ -48,39 +66,51 @@ PRESETS = {
     "startup_vox": {
         "id": "startup_vox",
         "brand_label": "Casefile Studio",
-        "accent_primary": "#FBBF24",
-        "accent_secondary": "#818CF8",
-        "accent_danger": "#F87171",
-        "bg_tint": "#060812",
+        "visual_world": "vox_paper",
+        "atmosphere": "none",
+        "accent_primary": "#FACC15",
+        "accent_secondary": "#2563EB",
+        "accent_danger": "#DC2626",
+        "bg_tint": "#F4EFE6",
         "title_font": "'Archivo Black', 'Anton', sans-serif",
         "body_font": "'DM Sans', 'DejaVu Sans', sans-serif",
         "mono_font": "'DejaVu Sans Mono', monospace",
-        "caption_active": "#FDE68A",
-        "caption_glow": "rgba(251,191,36,0.9)",
+        "caption_active": "#FACC15",
+        "caption_glow": "rgba(250,204,21,0.9)",
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
-        "chord_freqs": [65.41, 98.0, 146.83, 196.0],   # Csus2 Modern Editorial
-        "pulse_hz": 1.65,
+        "gemini_voice": "Puck",
+        "gemini_style": "High-energy modern Vox-style explainer, punchy, crisp, engaging storytelling",
+        "voice_tempo": 1.18,
+        "bpm": 100.0,
+        "chord_freqs": [65.41, 98.0, 146.83, 196.0],
+        "bass_progression": [65.41, 55.0, 43.65, 49.0],
         "default_backdrops": ["city_noir.jpg", "noir_table.jpg", "cyan_cube.jpg"],
         "scanlines": False,
-        "flash_color": "rgba(129,140,248,0.65)",
+        "flash_color": "rgba(250,204,21,0.7)",
     },
     "cine_decode": {
         "id": "cine_decode",
         "brand_label": "CineDecode",
+        "visual_world": "kinetic_bold",
+        "atmosphere": "embers",
         "accent_primary": "#F59E0B",
         "accent_secondary": "#2DD4BF",
         "accent_danger": "#F43F5E",
         "bg_tint": "#05070B",
-        "title_font": "'Cinzel', 'Cormorant Garamond', serif",
+        "title_font": "'Bebas Neue', 'Anton', sans-serif",
         "body_font": "'DM Sans', 'DejaVu Sans', sans-serif",
         "mono_font": "'DejaVu Sans Mono', monospace",
         "caption_active": "#FCD34D",
-        "caption_glow": "rgba(245,158,11,0.9)",
+        "caption_glow": "rgba(245,158,11,0.92)",
         "voice_hi": "hi-IN-SwaraNeural",
         "voice_en": "en-US-AvaMultilingualNeural",
-        "chord_freqs": [61.74, 92.50, 146.83, 185.0],  # Bm Cinematic
-        "pulse_hz": 1.25,
+        "gemini_voice": "Kore",
+        "gemini_style": "Expressive high-retention cinema essay narrator, punchy dramatic cadence",
+        "voice_tempo": 1.15,
+        "bpm": 88.0,
+        "chord_freqs": [61.74, 92.50, 146.83, 185.0],
+        "bass_progression": [61.74, 49.0, 73.42, 55.0],
         "default_backdrops": ["noir_table.jpg", "thriller_corridor.jpg", "obsidian_chess.jpg"],
         "scanlines": False,
         "flash_color": "rgba(253,224,71,0.65)",
@@ -88,25 +118,60 @@ PRESETS = {
     "exam_mastery": {
         "id": "exam_mastery",
         "brand_label": "Mastery Lab",
-        "accent_primary": "#34D399",
-        "accent_secondary": "#38BDF8",
+        "visual_world": "blueprint_grid",
+        "atmosphere": "grid_sparks",
+        "accent_primary": "#38BDF8",
+        "accent_secondary": "#34D399",
         "accent_danger": "#F87171",
-        "bg_tint": "#050A12",
+        "bg_tint": "#04111F",
         "title_font": "'DM Sans', 'DejaVu Sans', sans-serif",
         "body_font": "'DM Sans', 'DejaVu Sans', sans-serif",
         "mono_font": "'DejaVu Sans Mono', monospace",
-        "caption_active": "#6EE7B7",
-        "caption_glow": "rgba(52,211,153,0.9)",
+        "caption_active": "#7DD3FC",
+        "caption_glow": "rgba(56,189,248,0.92)",
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
-        "chord_freqs": [65.41, 98.0, 164.81, 246.94],  # Cmaj7 Clean Focus
-        "pulse_hz": 1.35,
+        "gemini_voice": "Charon",
+        "gemini_style": "Crystal-clear sharp mentor explaining concepts energetically with crisp emphasis",
+        "voice_tempo": 1.16,
+        "bpm": 96.0,
+        "chord_freqs": [65.41, 98.0, 164.81, 246.94],
+        "bass_progression": [65.41, 49.0, 55.0, 43.65],
         "default_backdrops": ["cyan_cube.jpg", "obsidian_chess.jpg", "trading_desk.jpg"],
         "scanlines": False,
         "flash_color": "rgba(56,189,248,0.6)",
+    },
+    "visual_story": {
+        "id": "visual_story",
+        "brand_label": "AIRA Stories",
+        "visual_world": "visual_story",
+        "atmosphere": "rain",
+        "accent_primary": "#FDE68A",
+        "accent_secondary": "#38BDF8",
+        "accent_danger": "#EF4444",
+        "bg_tint": "#030408",
+        "title_font": "'Cinzel', 'EB Garamond', serif",
+        "body_font": "'DM Sans', 'DejaVu Sans', sans-serif",
+        "mono_font": "'DejaVu Sans Mono', monospace",
+        "caption_active": "#FDE68A",
+        "caption_glow": "rgba(253,230,138,0.95)",
+        "voice_hi": "hi-IN-MadhurNeural",
+        "voice_en": "en-US-BrianMultilingualNeural",
+        "gemini_voice": "Orus",
+        "gemini_style": "Gripping cinematic storyteller, dramatic suspense, crisp engaging pacing",
+        "voice_tempo": 1.14,
+        "bpm": 84.0,
+        "chord_freqs": [55.0, 82.41, 123.47, 164.81],
+        "bass_progression": [55.0, 49.0, 43.65, 41.20],
+        "default_backdrops": ["thriller_corridor.jpg", "city_noir.jpg", "obsidian_chess.jpg"],
+        "scanlines": False,
+        "flash_color": "rgba(255,255,255,0.72)",
     },
 }
 
 
 def get_preset(name: str) -> dict:
-    return PRESETS.get((name or "").strip().lower(), PRESETS["finance_noir"]).copy()
+    key = (name or "").strip().lower()
+    if key in PRESETS:
+        return PRESETS[key].copy()
+    return PRESETS["finance_noir"].copy()

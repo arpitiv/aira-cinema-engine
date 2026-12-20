@@ -1,64 +1,82 @@
 {
-  "title": "The 50% Drawdown Math Trap",
+  "title": "Why 50% Loss Needs 100% Gain",
   "preset": "finance_noir",
-  "tag": "RISK MATH • DRAWDOWN",
+  "tag": "CH 01 • DRAWDOWN TRAP",
   "language": "hi-IN",
   "written_analysis": {
-    "summary": "Most retail traders assume a 50% loss only needs a 50% profit to recover. In reality, losing half your capital requires a 100% gain just to reach breakeven.",
+    "summary": "Drawdown recovery math is asymmetric: losing 50% cuts your base capital in half, so you need a 100% gain on the remaining capital just to reach breakeven.",
     "what_if_scenarios": [
       {
-        "scenario": "What if you lose 10% of capital?",
-        "outcome": "You only need an 11.1% gain to recover — easily manageable with disciplined 1% risk."
+        "scenario": "What if you lose 50% of a ₹10,00,000 portfolio?",
+        "outcome": "Your remaining base is ₹5,00,000. Making +50% on ₹5L only takes you to ₹7.5L — you need +100% just to break even."
       },
       {
-        "scenario": "What if you blow 50% of capital?",
-        "outcome": "You now need a 100% return just to get back to zero — triggering revenge trading."
+        "scenario": "What if you risk 1% per trade with a strict stop-loss?",
+        "outcome": "Even 5 consecutive losses leave you down ~5%, which only requires a +5.3% gain to fully recover."
       }
     ],
-    "golden_rule": "Cap every single trade at 1% risk so your account never enters the math death-spiral.",
+    "golden_rule": "Protect your base capital fiercely — recovery math gets exponentially harder after every big loss.",
     "cheat_sheet": [
-      "10% loss needs 11.1% gain",
-      "50% loss needs 100% gain",
-      "Protect downside first; upside compounds automatically"
+      "-10% loss needs +11.1% to recover",
+      "-50% loss needs +100% to recover",
+      "-80% loss needs +400% to recover"
     ]
   },
   "scenes": [
     {
       "type": "hook_3d",
-      "tag": "RISK MATH • HOOK",
+      "tag": "HOOK",
       "backdrop": "city_noir.jpg",
-      "kicker": "THE ASYMMETRIC MATH TRAP",
-      "headline": "50% LOSS NEEDS 100% GAIN",
-      "stat_left": {"value": "-50%", "label": "Account Drop", "tone": "danger"},
-      "stat_right": {"value": "+100%", "label": "To Break Even", "tone": "emerald"},
-      "narration": "Pachaas percent loss recover karne ke liye pachaas percent profit kaafi nahi hota."
+      "bg_prompt": "rainy dark financial district skyscrapers night noir cinematic",
+      "kicker": "BRUTAL TRADING MATH",
+      "headline": "WHY 50% LOSS NEEDS 100% GAIN",
+      "stat_left": { "value": "-50%", "label": "PORTFOLIO DROP", "tone": "danger" },
+      "stat_right": { "value": "+100%", "label": "TO BREAK EVEN", "tone": "emerald" },
+      "narration": "Ek baar portfolio mein 50 percent ka loss ho jaye, toh wapas zero par aane ke liye 50 nahi, poora 100 percent return chahiye hota hai.",
+      "narration_tts": "एक बार पोर्टफोलियो में पचास परसेंट का लॉस हो जाए, तो वापस ज़ीरो पर आने के लिए पचास नहीं, पूरा सौ परसेंट रिटर्न चाहिए होता है।"
     },
     {
       "type": "math_terminal",
       "tag": "STEP 1 • REAL MATH",
       "backdrop": "trading_desk.jpg",
-      "header": "DRAWDOWN RECOVERY MATH",
-      "badge": "HARD TRUTH",
+      "bg_prompt": "dark moody trading desk screens night shadows cinematic",
+      "header": "THE RECOVERY EQUATION",
+      "badge": "MATH TRAP",
       "rows": [
-        {"label": "Starting Capital", "sub": "Base Equity", "value": "₹1,00,000", "tone": "neutral"},
-        {"label": "After 50% Loss", "sub": "Remaining Capital", "value": "₹50,000", "tone": "danger"},
-        {"label": "Needed To Recover", "sub": "₹50k → ₹1,00,000", "value": "+100% GAIN", "tone": "accent"}
+        { "label": "Starting Capital", "sub": "Initial portfolio", "value": "₹10,00,000", "tone": "neutral" },
+        { "label": "50% Drawdown", "sub": "One oversized loss", "value": "-₹5,00,000", "tone": "danger" },
+        { "label": "Remaining Base", "sub": "New compounding base", "value": "₹5,00,000", "tone": "accent" }
       ],
-      "formula_top": "ASYMMETRIC RISK REALITY",
-      "formula_big": "PROTECT CAPITAL FIRST ✓",
-      "narration": "Ek lakh rupaye pachaas percent gir kar pachaas hazaar bante hain. Wapas ek lakh pahunchne ke liye ab aapko poora sau percent return chahiye."
+      "formula_top": "₹5,00,000 ÷ ₹5,00,000 BASE",
+      "formula_big": "+100% GAIN REQUIRED ✓",
+      "narration": "Agar aapke 10 lakh rupees ghat kar 5 lakh ban chuke hain, toh ab base sirf 5 lakh hai. Us par 100 percent profit banega tab jaakar aap break-even par aaoge.",
+      "narration_tts": "अगर आपके दस लाख रुपये घटकर पांच लाख बन चुके हैं, तो अब बेस सिर्फ पांच लाख है। उस पर सौ परसेंट प्रॉफिट बनेगा तब जाकर आप ब्रेक-ईवन पर आओगे।"
+    },
+    {
+      "type": "custom_svg",
+      "tag": "STEP 2 • EXPONENTIAL CURVE",
+      "backdrop": "noir_table.jpg",
+      "bg_prompt": "dark obsidian minimal studio moody spotlight cinematic",
+      "title": "THE RECOVERY CURVE",
+      "subtitle": "WHY BIG LOSSES DESTROY ACCOUNTS",
+      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='rcg' x1='0' y1='1' x2='1' y2='0'><stop offset='0%' stop-color='#10B981'/><stop offset='55%' stop-color='#F6DC84'/><stop offset='100%' stop-color='#EF4444'/></linearGradient></defs><line x1='52' y1='272' x2='520' y2='272' stroke='rgba(255,255,255,0.22)' stroke-width='2'/><line x1='52' y1='34' x2='52' y2='272' stroke='rgba(255,255,255,0.22)' stroke-width='2'/><line x1='52' y1='190' x2='520' y2='190' stroke='rgba(255,255,255,0.07)' stroke-dasharray='6 6'/><line x1='52' y1='110' x2='520' y2='110' stroke='rgba(255,255,255,0.07)' stroke-dasharray='6 6'/><path class='draw-line' d='M 64 260 C 170 254, 275 232, 355 170 C 425 116, 470 72, 504 42' fill='none' stroke='url(#rcg)' stroke-width='6.5' stroke-linecap='round'/><circle cx='165' cy='250' r='8' fill='#10B981'/><text x='165' y='230' fill='#CBD5E1' font-size='15' font-weight='700' text-anchor='middle' font-family='sans-serif'>-10% → +11%</text><circle cx='355' cy='170' r='10' fill='#F6DC84'/><text x='345' y='146' fill='#F6DC84' font-size='17' font-weight='800' text-anchor='middle' font-family='sans-serif'>-50% → +100%</text><circle cx='504' cy='42' r='11' fill='#EF4444'/><text x='436' y='40' fill='#FCA5A5' font-size='17' font-weight='800' text-anchor='middle' font-family='sans-serif'>-80% → +400%</text></svg>",
+      "callout": "10% loss needs 11% gain — 80% loss needs 400% gain!",
+      "narration": "Jaise-jaise drawdown badhta hai, recovery percentage exponential speed se bhaagti hai. 80 percent loss ke baad aapko 400 percent return chahiye hota hai.",
+      "narration_tts": "जैसे-जैसे ड्रॉडाउन बढ़ता है, रिकवरी परसेंटेज एक्सपोनेन्शियल स्पीड से भागती है। अस्सी परसेंट लॉस के बाद आपको चार सौ परसेंट रिटर्न चाहिए होता है।"
     },
     {
       "type": "golden_rule",
       "tag": "GOLDEN RULE",
       "backdrop": "obsidian_chess.jpg",
-      "banner_head": "SURVIVAL PROTOCOL",
-      "banner_text": "1% risk per trade keeps every drawdown small and recoverable.",
-      "prob_chips": ["W","L","W","W","L","W","L","W","W","L"],
-      "rule_kicker": "★ GOLDEN RULE • RISK MANAGEMENT",
-      "rule_quote": "Downside ko 1% par lock rakho — compounding khud kaam karegi.",
+      "bg_prompt": "black obsidian chess king gold rim light dark studio",
+      "banner_head": "RISK FRAMEWORK",
+      "banner_text": "Never risk more than 1 to 2 percent of your capital on a single trade.",
+      "prob_chips": ["W", "L", "W", "W", "L", "W", "L", "W", "W", "L"],
+      "rule_kicker": "★ GOLDEN RULE",
+      "rule_quote": "Protect your base capital first — recovery math is merciless.",
       "cta_pill": "Read Full Analysis Below ↓",
-      "narration": "Isliye pro traders har trade me sirf ek percent risk rakhte hain, taaki account kabhi death spiral me na jaaye."
+      "narration": "Isliye bade loss hone hi mat do. Apne capital ko bachana hi market mein sabse badi jeet hai.",
+      "narration_tts": "इसलिए बड़े लॉस होने ही मत दो। अपने कैपिटल को बचाना ही मार्केट में सबसे बड़ी जीत है।"
     }
   ]
 }
