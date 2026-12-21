@@ -1,0 +1,77 @@
+name: Butterfly Academy Autopilot — 120 Lessons + 60 Shorts
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC (07:30 AM IST): 6 HD Lessons + 2 Evergreen Shorts/day
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode (use 'reset-legacy' once to wipe old test video!)"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - lessons
+          - shorts
+          - reset-legacy
+      lesson_batch:
+        description: "How many Lesson Videos to render in this run (recommended 4-8)"
+        required: false
+        default: "6"
+      short_batch:
+        description: "How many Evergreen Shorts to render in this run (recommended 2-4)"
+        required: false
+        default: "2"
+      lang:
+        description: "Narration language"
+        required: false
+        default: "hi-IN"
+        type: choice
+        options:
+          - hi-IN
+          - en-US
+
+jobs:
+  butterfly-autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout AIRA Cinema Engine v2.6.2
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install System FFmpeg, Chromium & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt huggingface_hub
+
+      - name: Run Butterfly Academy HD Autopilot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'both' }}"
+          LB="${{ github.event.inputs.lesson_batch || '6' }}"
+          SB="${{ github.event.inputs.short_batch || '2' }}"
+          LANG="${{ github.event.inputs.lang || 'hi-IN' }}"
+          python3 scripts/butterfly_autopilot.py \
+            --mode "$MODE" \
+            --lesson-batch "$LB" \
+            --short-batch "$SB" \
+            --lang "$LANG"

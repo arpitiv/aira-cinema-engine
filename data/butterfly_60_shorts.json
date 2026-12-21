@@ -1,0 +1,306 @@
+{
+  "version": "2.6.2",
+  "total_shorts": 60,
+  "shorts": [
+    {
+      "id": "BS_01",
+      "preset": "book_wisdom",
+      "title": "The Psychology of Money: Wealth Is What You Don't See"
+    },
+    {
+      "id": "BS_02",
+      "preset": "book_wisdom",
+      "title": "Trading in the Zone: Why Probability Thinking Kills Fear"
+    },
+    {
+      "id": "BS_03",
+      "preset": "book_wisdom",
+      "title": "Atomic Habits: Why 1% Daily Discipline Beats Big Motivation"
+    },
+    {
+      "id": "BS_04",
+      "preset": "book_wisdom",
+      "title": "Thinking Fast & Slow: How System 1 Hijacks Your Trades"
+    },
+    {
+      "id": "BS_05",
+      "preset": "book_wisdom",
+      "title": "The Intelligent Investor: Mr. Market Mood Swings Explained"
+    },
+    {
+      "id": "BS_06",
+      "preset": "book_wisdom",
+      "title": "Reminiscences of a Stock Operator: Sitting Tight Makes Big Money"
+    },
+    {
+      "id": "BS_07",
+      "preset": "book_wisdom",
+      "title": "One Up On Wall Street: Know What You Own and Why"
+    },
+    {
+      "id": "BS_08",
+      "preset": "book_wisdom",
+      "title": "Market Wizards: Why Every Great Trader Cuts Losses Fast"
+    },
+    {
+      "id": "BS_09",
+      "preset": "book_wisdom",
+      "title": "The Richest Man in Babylon: Pay Yourself First Rule"
+    },
+    {
+      "id": "BS_10",
+      "preset": "book_wisdom",
+      "title": "Rich Dad Poor Dad: Assets That Pay You vs Liabilities"
+    },
+    {
+      "id": "BS_11",
+      "preset": "book_wisdom",
+      "title": "The Almanack of Naval Ravikant: Leverage & Specific Knowledge"
+    },
+    {
+      "id": "BS_12",
+      "preset": "book_wisdom",
+      "title": "Fooled by Randomness: Separating Skill From Lucky Streaks"
+    },
+    {
+      "id": "BS_13",
+      "preset": "book_wisdom",
+      "title": "The Black Swan: Why One Rare Crash Wipes Unhedged Traders"
+    },
+    {
+      "id": "BS_14",
+      "preset": "book_wisdom",
+      "title": "Coffee Can Investing: Buying Quality Indian Compounders for 10 Years"
+    },
+    {
+      "id": "BS_15",
+      "preset": "book_wisdom",
+      "title": "How to Make Money in Stocks: Volume + Relative Strength"
+    },
+    {
+      "id": "BS_16",
+      "preset": "book_wisdom",
+      "title": "Best Loser Wins: Why Normal Behavior Loses in Markets"
+    },
+    {
+      "id": "BS_17",
+      "preset": "book_wisdom",
+      "title": "The Little Book of Common Sense Investing: Index Fund Math"
+    },
+    {
+      "id": "BS_18",
+      "preset": "book_wisdom",
+      "title": "Deep Work: Why 10 Focused Minutes Beat 5 Hours of Noise"
+    },
+    {
+      "id": "BS_19",
+      "preset": "book_wisdom",
+      "title": "Essentialism: Saying No to 90% of Mediocre Setups"
+    },
+    {
+      "id": "BS_20",
+      "preset": "book_wisdom",
+      "title": "Antifragile: Surviving Volatility When Others Blow Up"
+    },
+    {
+      "id": "PS_01",
+      "preset": "psych_trap",
+      "title": "Revenge Trading: How 1 Small Loss Turns Into a Blown Account"
+    },
+    {
+      "id": "PS_02",
+      "preset": "psych_trap",
+      "title": "FOMO Trap: Why Chasing Green Candles Doubles Your Risk"
+    },
+    {
+      "id": "PS_03",
+      "preset": "psych_trap",
+      "title": "The Disposition Effect: Booking Small Profits & Holding Big Losses"
+    },
+    {
+      "id": "PS_04",
+      "preset": "psych_trap",
+      "title": "Sunk Cost Fallacy: Refusing to Exit a Broken Trade"
+    },
+    {
+      "id": "PS_05",
+      "preset": "psych_trap",
+      "title": "Confirmation Bias: Only Reading News That Agrees With Your Position"
+    },
+    {
+      "id": "PS_06",
+      "preset": "psych_trap",
+      "title": "Recency Bias: Why 3 Green Days Make You Forget Risk Rules"
+    },
+    {
+      "id": "PS_07",
+      "preset": "psych_trap",
+      "title": "The Euphoria Trap: Why Big Losses Hit Right After Win Streaks"
+    },
+    {
+      "id": "PS_08",
+      "preset": "psych_trap",
+      "title": "Anchoring Bias: Waiting for a Fallen Stock to 'Come Back to Buy Price'"
+    },
+    {
+      "id": "PS_09",
+      "preset": "psych_trap",
+      "title": "Herd Mentality: Why Buying What Everyone Talks About Is Late"
+    },
+    {
+      "id": "PS_10",
+      "preset": "psych_trap",
+      "title": "Analysis Paralysis: Why 12 Indicators Freeze Your Execution"
+    },
+    {
+      "id": "PS_11",
+      "preset": "psych_trap",
+      "title": "Boredom Trading: Clicking Buy Just Because the Screen Is Quiet"
+    },
+    {
+      "id": "PS_12",
+      "preset": "psych_trap",
+      "title": "Outcome Bias: Why a Lucky Win Without Stop-Loss Is Dangerous"
+    },
+    {
+      "id": "PS_13",
+      "preset": "psych_trap",
+      "title": "Hindsight Bias: 'I Knew It Would Go Up' Illusion"
+    },
+    {
+      "id": "PS_14",
+      "preset": "psych_trap",
+      "title": "Gambler's Fallacy: Thinking a Stock Must Bounce After 5 Red Days"
+    },
+    {
+      "id": "PS_15",
+      "preset": "psych_trap",
+      "title": "Loss Aversion: Why Losing ₹1,000 Hurts 2x More Than Winning ₹1,000"
+    },
+    {
+      "id": "PS_16",
+      "preset": "psych_trap",
+      "title": "Overtrading Addiction: Dopamine From Clicking Buttons"
+    },
+    {
+      "id": "PS_17",
+      "preset": "psych_trap",
+      "title": "Status Quo Bias: Ignoring a Clearly Broken Portfolio"
+    },
+    {
+      "id": "PS_18",
+      "preset": "psych_trap",
+      "title": "Authority Bias: Blindly Following Viral Finfluencer Calls"
+    },
+    {
+      "id": "PS_19",
+      "preset": "psych_trap",
+      "title": "Survivorship Bias: Why You Only See Profit Screenshots Online"
+    },
+    {
+      "id": "PS_20",
+      "preset": "psych_trap",
+      "title": "Round Number Magnet: Why ₹100, ₹500, ₹1,000 Trigger Stops"
+    },
+    {
+      "id": "PS_21",
+      "preset": "psych_trap",
+      "title": "The 'Just One More Trade' Trap at 3:15 PM"
+    },
+    {
+      "id": "PS_22",
+      "preset": "psych_trap",
+      "title": "Moving Stop-Loss Wider: The Silent Account Killer"
+    },
+    {
+      "id": "PS_23",
+      "preset": "psych_trap",
+      "title": "Comparing Your P&L to Fake Social Media Gains"
+    },
+    {
+      "id": "PS_24",
+      "preset": "psych_trap",
+      "title": "Trading Tired or Angry: Cortisol vs Rational Math"
+    },
+    {
+      "id": "PS_25",
+      "preset": "psych_trap",
+      "title": "Why Cash Is a Position (The Patience Superpower)"
+    },
+    {
+      "id": "SR_01",
+      "preset": "sebi_reality",
+      "title": "SEBI FY26 Data: Why 87.7% of Individual F&O Traders Lost ₹91,685 Cr"
+    },
+    {
+      "id": "SR_02",
+      "preset": "sebi_reality",
+      "title": "Why 99% of Institutional F&O Profits Go to Algo Desks"
+    },
+    {
+      "id": "SR_03",
+      "preset": "sebi_reality",
+      "title": "Asymmetric Drawdown Math: Why -50% Needs +100% to Break Even"
+    },
+    {
+      "id": "SR_04",
+      "preset": "sebi_reality",
+      "title": "The 1% Risk Rule That Keeps You Alive Through 10 Losses"
+    },
+    {
+      "id": "SR_05",
+      "preset": "sebi_reality",
+      "title": "Theta Decay: Why Buying OTM Expiry Options Melts Like Ice"
+    },
+    {
+      "id": "SR_06",
+      "preset": "sebi_reality",
+      "title": "IV Crush: Losing Money on Options Even When Your Direction Is Right"
+    },
+    {
+      "id": "SR_07",
+      "preset": "sebi_reality",
+      "title": "STT & Brokerage Math: How 20 Trades a Day Bleed Retail Accounts"
+    },
+    {
+      "id": "SR_08",
+      "preset": "sebi_reality",
+      "title": "Penny Stock Lower Circuits: Why ₹10 Stocks Are Not Cheap"
+    },
+    {
+      "id": "SR_09",
+      "preset": "sebi_reality",
+      "title": "1:1 Bonus Share Myth: Why Your Wealth Does Not Double Overnight"
+    },
+    {
+      "id": "SR_10",
+      "preset": "sebi_reality",
+      "title": "IPO 100% OFS Truth: Where Your Money Actually Goes"
+    },
+    {
+      "id": "SR_11",
+      "preset": "sebi_reality",
+      "title": "Promoter Share Pledging: The Red Flag That Triggers Crashes"
+    },
+    {
+      "id": "SR_12",
+      "preset": "sebi_reality",
+      "title": "Profit vs Operating Cash Flow: How to Spot Fake Paper Profits"
+    },
+    {
+      "id": "SR_13",
+      "preset": "sebi_reality",
+      "title": "Inflation Math: Why ₹1 Lakh Idle Cash Loses Half Its Value in 12 Years"
+    },
+    {
+      "id": "SR_14",
+      "preset": "sebi_reality",
+      "title": "SGB 2026 Tax Rule: Original Subscriber vs Secondary Market Buyers"
+    },
+    {
+      "id": "SR_15",
+      "preset": "sebi_reality",
+      "title": "Why Practising on Virtual ₹10L Simulator First Saves Real Money"
+    }
+  ]
+}
