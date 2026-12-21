@@ -1,5 +1,5 @@
 """
-AIRA Cinema Engine v2.0 — Multi-World Commercial Channel Presets
+AIRA Cinema Engine v2.2 — Multi-World Commercial Channel Presets
 Includes 6 distinct channel identities spanning 5 completely different visual worlds:
   - finance_noir  (noir_glass    | gold_dust)
   - dark_psych    (noir_glass    | fog)
@@ -7,7 +7,8 @@ Includes 6 distinct channel identities spanning 5 completely different visual wo
   - cine_decode   (kinetic_bold  | embers)
   - exam_mastery  (blueprint_grid| grid_sparks)
   - visual_story  (visual_story  | rain — card-less full-screen AI cinema!)
-Plus "auto" so Gemini Director chooses the best world dynamically for ANY random topic.
+v2.2 Voice Calibration: Dialed Gemini Native TTS tempo to 1.04x–1.07x for authoritative
+documentary pacing without rushing.
 """
 
 PRESETS = {
@@ -28,8 +29,8 @@ PRESETS = {
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
         "gemini_voice": "Charon",
-        "gemini_style": "Sharp, punchy, authoritative documentary narrator, crisp fast-paced Hindi-English delivery",
-        "voice_tempo": 1.16,
+        "gemini_style": "Sharp, confident, authoritative documentary narrator with clear measured Hindi-English pacing",
+        "voice_tempo": 1.06,
         "bpm": 92.0,
         "chord_freqs": [55.0, 82.41, 130.81, 196.0],
         "bass_progression": [55.0, 43.65, 49.0, 41.20],
@@ -54,8 +55,8 @@ PRESETS = {
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-BrianMultilingualNeural",
         "gemini_voice": "Orus",
-        "gemini_style": "Intense dark psychological thriller narrator, crisp urgent suspenseful pacing",
-        "voice_tempo": 1.15,
+        "gemini_style": "Deep, intense psychological documentary narrator, deliberate dramatic pauses and commanding gravitas",
+        "voice_tempo": 1.04,
         "bpm": 86.0,
         "chord_freqs": [73.42, 110.0, 174.61, 220.0],
         "bass_progression": [73.42, 58.27, 65.41, 55.0],
@@ -80,8 +81,8 @@ PRESETS = {
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
         "gemini_voice": "Puck",
-        "gemini_style": "High-energy modern Vox-style explainer, punchy, crisp, engaging storytelling",
-        "voice_tempo": 1.18,
+        "gemini_style": "Engaging modern Vox-style explainer, crisp, confident, natural conversational rhythm",
+        "voice_tempo": 1.07,
         "bpm": 100.0,
         "chord_freqs": [65.41, 98.0, 146.83, 196.0],
         "bass_progression": [65.41, 55.0, 43.65, 49.0],
@@ -106,8 +107,8 @@ PRESETS = {
         "voice_hi": "hi-IN-SwaraNeural",
         "voice_en": "en-US-AvaMultilingualNeural",
         "gemini_voice": "Kore",
-        "gemini_style": "Expressive high-retention cinema essay narrator, punchy dramatic cadence",
-        "voice_tempo": 1.15,
+        "gemini_style": "Expressive high-retention cinema essay narrator, balanced dramatic cadence",
+        "voice_tempo": 1.04,
         "bpm": 88.0,
         "chord_freqs": [61.74, 92.50, 146.83, 185.0],
         "bass_progression": [61.74, 49.0, 73.42, 55.0],
@@ -132,8 +133,8 @@ PRESETS = {
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-AndrewMultilingualNeural",
         "gemini_voice": "Charon",
-        "gemini_style": "Crystal-clear sharp mentor explaining concepts energetically with crisp emphasis",
-        "voice_tempo": 1.16,
+        "gemini_style": "Crystal-clear sharp mentor explaining concepts clearly with steady confident emphasis",
+        "voice_tempo": 1.07,
         "bpm": 96.0,
         "chord_freqs": [65.41, 98.0, 164.81, 246.94],
         "bass_progression": [65.41, 49.0, 55.0, 43.65],
@@ -158,8 +159,8 @@ PRESETS = {
         "voice_hi": "hi-IN-MadhurNeural",
         "voice_en": "en-US-BrianMultilingualNeural",
         "gemini_voice": "Orus",
-        "gemini_style": "Gripping cinematic storyteller, dramatic suspense, crisp engaging pacing",
-        "voice_tempo": 1.14,
+        "gemini_style": "Gripping cinematic storyteller, dramatic suspense with natural cinematic pauses",
+        "voice_tempo": 1.04,
         "bpm": 84.0,
         "chord_freqs": [55.0, 82.41, 123.47, 164.81],
         "bass_progression": [55.0, 49.0, 43.65, 41.20],

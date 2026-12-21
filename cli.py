@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AIRA Cinema Engine v2.1 — Universal Dual-Core Cinema CLI
+AIRA Cinema Engine v2.2 — Universal Dual-Core Cinema CLI
 Examples:
   python3 cli.py --topic "How Zomato and Swiggy actually make money" --preset auto --lang hi-IN --out output/zomato.mp4
   python3 cli.py --storyboard examples/cinetic_v2_1_demo.json --out output/demo.mp4
@@ -17,7 +17,7 @@ from engine.presets import PRESETS
 
 def main():
     preset_choices = ["auto"] + list(PRESETS.keys())
-    p = argparse.ArgumentParser(description="AIRA Cinema Engine v2.1 — Universal ₹0 Dual-Core Cinema OS")
+    p = argparse.ArgumentParser(description="AIRA Cinema Engine v2.2 — Universal ₹0 Dual-Core Cinema OS")
     p.add_argument("--topic", type=str, help="Any random topic or story to generate via Gemini Art Director")
     p.add_argument("--storyboard", type=str, help="Path to an existing storyboard JSON file")
     p.add_argument("--preset", type=str, default="auto", choices=preset_choices, help="Visual/Audio preset or 'auto'")
@@ -34,7 +34,7 @@ def main():
         if args.preset and args.preset != "auto":
             sb.setdefault("preset", args.preset)
     elif args.topic:
-        print(f"[Director] Designing v2.1 storyboard for '{args.topic}' (preset={args.preset})...", flush=True)
+        print(f"[Director] Designing v2.2 storyboard for '{args.topic}' (preset={args.preset})...", flush=True)
         sb = generate_storyboard(topic=args.topic, preset=args.preset, language=args.lang)
     else:
         raise SystemExit("Pass either --topic '...' or --storyboard path/to/file.json")
@@ -51,7 +51,7 @@ def main():
         fps=args.fps,
     )
     sz = result.stat().st_size / (1024 * 1024)
-    print(f"[AIRA Cinema v2.1] DONE -> {result} ({sz:.2f} MB) + {result.with_suffix('.json').name}", flush=True)
+    print(f"[AIRA Cinema v2.2] DONE -> {result} ({sz:.2f} MB) + {result.with_suffix('.json').name}", flush=True)
 
 
 if __name__ == "__main__":

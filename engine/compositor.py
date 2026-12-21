@@ -1,10 +1,11 @@
 """
-AIRA Cinema Engine v2.1 — Multi-World Chromium CDP + FFmpeg Cinema Compositor
-Supports 5 visual worlds (noir_glass, vox_paper, kinetic_bold, blueprint_grid, visual_story),
-13 scene types including Cinetic-native word_jump (ink splash), word_morph (pinned baseline),
-and tri_strip (3-panel beat strip), frame-accurate mask match-cut transitions, dynamic canvas
-atmospheres, 1-call snappy studio voiceover, real bundled MP3 BGM + SFX WAVs, sidechain
-auto-ducking, and automated post-export Pace & Integrity Audit.
+AIRA Cinema Engine v2.2 — Multi-World Chromium CDP + FFmpeg Cinema Compositor
+Supports:
+  - 5 visual worlds + 13 scene types (including Cinetic-native word_jump, word_morph, tri_strip)
+  - Moving MP4 AI Video B-Roll loops from HuggingFace Media Vault (deterministic 24fps frame extraction)
+  - Original ACE-Step BGM from HuggingFace Media Vault (or 6 bundled studio MP3s)
+  - Calibrated 1.04x-1.07x Gemini Native TTS + sidechain auto-ducking + -14 LUFS broadcast loudnorm
+  - Automated post-export Pace & Integrity Audit
 """
 
 import asyncio
@@ -15,10 +16,10 @@ import subprocess
 import time
 import urllib.request
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 import websockets
 
-from .asset_engine import resolve_backdrop
+from .asset_engine import resolve_scene_media, resolve_vault_bgm
 from .audio_engine import build_soundscape
 from .director import sanitize_storyboard
 from .pace_audit import audit_render, format_audit_summary
@@ -41,6 +42,9 @@ def _find_chromium() -> str:
 def _find_preset_bgm(preset_id: str, custom_bgm: Optional[Path]) -> Optional[Path]:
     if custom_bgm and custom_bgm.exists():
         return custom_bgm
+    vault_bgm = resolve_vault_bgm(preset_id)
+    if vault_bgm and vault_bgm.exists():
+        return vault_bgm
     if BGM_DIR.exists():
         for ext in (".mp3", ".wav", ".m4a"):
             cand = BGM_DIR / f"{preset_id}{ext}"
@@ -50,6 +54,30 @@ def _find_preset_bgm(preset_id: str, custom_bgm: Optional[Path]) -> Optional[Pat
         if any_mp3:
             return any_mp3[0]
     return None
+
+
+def _extract_broll_frames(mp4_path: Path, out_dir: Path, fps: int = 24, max_sec: float = 6.0) -> List[str]:
+    """Extract deterministic 720x1280 JPEG frames from a HuggingFace Vault MP4 B-roll loop."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pattern = out_dir / "f_%04d.jpg"
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(mp4_path),
+                "-t", f"{max_sec:.1f}",
+                "-vf", f"fps={fps},scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280",
+                "-q:v", "4",
+                str(pattern),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        frames = sorted(out_dir.glob("f_*.jpg"))
+        return [f"file://{f.resolve()}" for f in frames]
+    except Exception as e:
+        print(f"[Compositor] B-roll frame extract skipped ({e})", flush=True)
+        return []
 
 
 async def _cdp_render_frames(html_file: Path, total_frames: int, fps: int, ff_stdin, port: int = 9241):
@@ -135,7 +163,7 @@ def render_storyboard(
     allow_dynamic_art: bool = True,
     fps: int = 24,
 ) -> Path:
-    """Full end-to-end AIRA Cinema v2.1 render from a storyboard dictionary to MP4."""
+    """Full end-to-end AIRA Cinema v2.2 render from a storyboard dictionary to MP4."""
     out_mp4 = Path(out_mp4).resolve()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     work_dir = out_mp4.parent / f".work_{out_mp4.stem}"
@@ -155,9 +183,10 @@ def render_storyboard(
     if not scenes:
         raise ValueError("Storyboard contains no scenes")
 
-    # 1. Resolve per-scene visual backdrops (HF Vault -> Pexels -> Dynamic AI Art -> Bundled)
+    # 1. Resolve per-scene visual media (HF Vault MP4 B-roll -> Flux JPG -> Pexels -> Dynamic AI Art -> Bundled)
+    used_vault_ids: Set[str] = set()
     for idx, sc in enumerate(scenes):
-        sc["_backdrop_uri"] = resolve_backdrop(
+        media = resolve_scene_media(
             sc.get("backdrop", ""),
             preset["default_backdrops"],
             idx,
@@ -165,23 +194,33 @@ def render_storyboard(
             preset_id=preset["id"],
             visual_world=preset.get("visual_world", "noir_glass"),
             allow_dynamic_art=allow_dynamic_art,
+            used_vault_ids=used_vault_ids,
         )
+        if media.get("kind") == "video" and media.get("path"):
+            frames = _extract_broll_frames(media["path"], work_dir / "bg_frames" / f"s{idx}", fps=fps)
+            if frames:
+                sc["_bg_frames"] = frames
+                sc["_backdrop_uri"] = frames[0]
+            else:
+                sc["_backdrop_uri"] = ""
+        else:
+            sc["_backdrop_uri"] = media.get("uri", "")
 
-    # 2. Synthesize 1-Call Snappy Studio Voiceover (1.14x-1.18x tempo + pause-aligned cuts)
+    # 2. Synthesize 1-Call Calibrated Studio Voiceover (1.04x-1.07x tempo + pause-aligned cuts)
     voice_wav, scenes, total_dur = synthesize_scene_narration(
         scenes=scenes,
         voice=voice_name,
         work_dir=work_dir / "voice",
         prebuilt_audio=prebuilt_audio,
         gemini_voice=preset.get("gemini_voice", "Charon"),
-        gemini_style=preset.get("gemini_style", "Sharp, punchy, authoritative documentary narrator"),
-        voice_tempo=preset.get("voice_tempo", 1.16),
+        gemini_style=preset.get("gemini_style", "Sharp, confident documentary narrator"),
+        voice_tempo=preset.get("voice_tempo", 1.05),
         language=lang,
     )
 
-    # 3. Build Real Studio MP3 BGM + Real Studio SFX Soundscape
+    # 3. Build Real Studio / HF Vault ACE-Step BGM + Real Studio SFX Soundscape
     cut_times = [sc["start"] for sc in scenes[1:]]
-    sfx_events: List[Tuple[float, str, float]] = [(0.08, "boom", 0.45)]
+    sfx_events: List[Tuple[float, str, float]] = [(0.08, "boom", 0.44)]
     for idx, sc in enumerate(scenes):
         st = sc["start"]
         dur = sc["end"] - st
@@ -190,33 +229,32 @@ def render_storyboard(
         if custom_sfx in ("boom", "heartbeat", "stamp", "ding", "pop", "glitch", "chime") and idx > 0:
             sfx_events.append((st + 0.12, custom_sfx, 0.34))
         if stype == "word_jump":
-            # Exact landing splash impact at prog=0.55
-            sfx_events.append((st + dur * 0.55, "boom", 0.50))
-            sfx_events.append((st + dur * 0.57, "pop", 0.34))
+            sfx_events.append((st + dur * 0.55, "boom", 0.48))
+            sfx_events.append((st + dur * 0.57, "pop", 0.32))
         elif stype == "word_morph":
             mw = sc.get("morph_words") or []
             steps = max(1, len(mw) - 1)
             for si in range(steps):
-                sfx_events.append((st + dur * (0.28 + si * (0.48 / steps)), "pop", 0.30))
-            sfx_events.append((st + dur * 0.78, "ding", 0.32))
+                sfx_events.append((st + dur * (0.28 + si * (0.48 / steps)), "pop", 0.28))
+            sfx_events.append((st + dur * 0.78, "ding", 0.30))
         elif stype == "tri_strip":
-            sfx_events.append((st + dur * 0.14, "stamp", 0.32))
-            sfx_events.append((st + dur * 0.30, "stamp", 0.32))
-            sfx_events.append((st + dur * 0.46, "stamp", 0.36))
+            sfx_events.append((st + dur * 0.14, "stamp", 0.30))
+            sfx_events.append((st + dur * 0.30, "stamp", 0.30))
+            sfx_events.append((st + dur * 0.46, "stamp", 0.34))
         elif stype == "chart_crash":
-            sfx_events.append((st + dur * 0.48, "boom", 0.55))
+            sfx_events.append((st + dur * 0.48, "boom", 0.52))
         elif stype == "kinetic_slam":
-            sfx_events.append((st + 0.15, "stamp", 0.38))
+            sfx_events.append((st + 0.15, "stamp", 0.36))
             if dur > 2.2:
-                sfx_events.append((st + dur * 0.42, "stamp", 0.32))
+                sfx_events.append((st + dur * 0.42, "stamp", 0.30))
         elif stype == "story_shot" and idx == 0:
-            sfx_events.append((st + 1.2, "heartbeat", 0.30))
+            sfx_events.append((st + 1.2, "heartbeat", 0.28))
         elif stype in ("math_terminal", "dossier_bars", "custom_svg", "split_vs", "newspaper_cutout"):
-            sfx_events.append((st + 0.45, "pop", 0.28))
+            sfx_events.append((st + 0.45, "pop", 0.26))
             if dur > 2.5:
-                sfx_events.append((st + dur * 0.55, "ding", 0.25))
+                sfx_events.append((st + dur * 0.55, "ding", 0.24))
         elif stype == "golden_rule":
-            sfx_events.append((st + dur * 0.45, "chime", 0.42))
+            sfx_events.append((st + dur * 0.45, "chime", 0.40))
 
     resolved_bgm = _find_preset_bgm(preset["id"], bgm_path)
     sfx_wav = build_soundscape(
@@ -233,6 +271,7 @@ def render_storyboard(
     payload_sb["scenes"] = scenes
     payload_sb["_preset"] = preset
     payload_sb["_total_duration"] = total_dur
+    payload_sb["_fps"] = fps
     html_text = TEMPLATE_HTML.read_text(encoding="utf-8").replace(
         "__STORYBOARD_PAYLOAD__",
         json.dumps(payload_sb, ensure_ascii=False),
@@ -240,14 +279,14 @@ def render_storyboard(
     render_html = work_dir / "render_stage.html"
     render_html.write_text(html_text, encoding="utf-8")
 
-    # 5. Stream deterministic 24fps frames into FFmpeg with Sidechain Auto-Ducking Audio Mix
+    # 5. Stream deterministic 24fps frames into FFmpeg with Sidechain Auto-Ducking + -14 LUFS Broadcast Mastering
     total_frames = int(total_dur * fps)
     filter_complex = (
         "[1:a]aresample=44100,asplit=2[v_mix][v_sc];"
-        "[2:a]aresample=44100,volume=0.88[bed];"
+        "[2:a]aresample=44100,volume=0.86[bed];"
         "[bed][v_sc]sidechaincompress=threshold=0.04:ratio=4.8:attack=16:release=240:makeup=1.0[bed_duck];"
         "[v_mix][bed_duck]amix=inputs=2:duration=longest:normalize=0,"
-        "alimiter=limit=0.95[aout]"
+        "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
     )
     ff = subprocess.Popen(
         [

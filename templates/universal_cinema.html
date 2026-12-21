@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=720, height=1280, initial-scale=1.0" />
-<title>AIRA Cinema Engine v2.1 — Universal 3D & Cinetic Motion Compositor</title>
+<title>AIRA Cinema Engine v2.2 — Universal 3D, Cinetic & AI B-Roll Compositor</title>
 <style>
   :root {
     --accent-1: #F6DC84;
@@ -418,7 +418,7 @@
     font-family: 'Bebas Neue', var(--title-font), sans-serif; font-size: 52px; font-weight: 900;
     line-height: 1.02; letter-spacing: 1px; margin: 14px 0;
   }
-  .tri-sub { font-size: 15px; font-weight: 700; line-height: 1.35; color: #CBD5E1; }
+  .tri-sub { font-size: 14.5px; font-weight: 700; line-height: 1.32; color: #CBD5E1; overflow-wrap: break-word; word-break: normal; hyphens: none; }
   .tri-wave {
     width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px;
     padding: 8px 18px; border-radius: 999px; background: rgba(8,13,24,0.74);
@@ -455,6 +455,12 @@ const SB = window.__STORYBOARD__ || __STORYBOARD_PAYLOAD__;
 const PRESET = SB._preset || {};
 const SCENES = SB.scenes || [];
 const TOTAL_DUR = SB._total_duration || 40.0;
+const FPS = SB._fps || 24;
+function fitPx(txt, maxPx, minPx, boxW) {
+  const len = Math.max(1, String(txt || '').trim().length);
+  const est = Math.floor(boxW / (len * 0.64));
+  return Math.max(minPx, Math.min(maxPx, est));
+}
 
 // Apply preset CSS variables
 const root = document.documentElement.style;
@@ -583,7 +589,7 @@ SCENES.forEach((sc, idx) => {
       </div>`;
   } else if (sc.type === 'kinetic_slam') {
     const words = Array.isArray(sc.big_words) && sc.big_words.length ? sc.big_words : (sc.headline || SB.title || 'TRUTH').split(/\s+/).slice(0, 3);
-    const wHtml = words.map((w, wi) => `<div class="ks-word ${wi === 1 ? 'accent' : ''}" id="ksw_${idx}_${wi}" style="opacity:0;transform:scale(1.65);">${esc(w)}</div>`).join('');
+    const wHtml = words.map((w, wi) => `<div class="ks-word ${wi === 1 ? 'accent' : ''}" id="ksw_${idx}_${wi}" style="opacity:0;transform:scale(1.65);font-size:${fitPx(w, 84, 48, 560)}px;">${esc(w)}</div>`).join('');
     el.innerHTML = `
       <div class="kinetic-wrap">
         <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'FACT')}</div>
@@ -632,7 +638,7 @@ SCENES.forEach((sc, idx) => {
         <div class="wj-stage">
           <div class="wj-prefix" id="wjp_${idx}" data-full="${esc(pref)}"></div>
           <div class="wj-word-row">
-            <span class="wj-word" id="wjw_${idx}" data-full="${esc(jw)}"></span>
+            <span class="wj-word" id="wjw_${idx}" data-full="${esc(jw)}" style="font-size:${fitPx(jw, 86, 46, 560)}px;"></span>
             <span class="wj-cursor" id="wjc_${idx}"></span>
           </div>
         </div>
@@ -645,7 +651,7 @@ SCENES.forEach((sc, idx) => {
         <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'SHIFT')}</div>
         <div class="wm-line">
           ${sc.pinned_prefix ? `<div class="wm-pin">${esc(sc.pinned_prefix)}</div>` : ''}
-          <div class="wm-slot"><div class="wm-word" id="wmw_${idx}">${esc(mw[0])}</div></div>
+          <div class="wm-slot"><div class="wm-word" id="wmw_${idx}" style="font-size:${fitPx(mw.reduce((a,b)=>a.length>=b.length?a:b, ""), 82, 46, 560)}px;">${esc(mw[0])}</div></div>
           <div class="wm-bar-track"><div class="wm-bar-fill" id="wmb_${idx}"></div></div>
           ${sc.pinned_suffix ? `<div class="wm-pin">${esc(sc.pinned_suffix)}</div>` : ''}
         </div>
@@ -660,7 +666,7 @@ SCENES.forEach((sc, idx) => {
     const colsHtml = panels.map((pn, pi) => `
       <div class="tri-col" id="tric_${idx}_${pi}" style="opacity:0;transform:translateY(64px) scale(0.92);border-top:5px solid ${toneColor(pn.tone)};">
         <div class="tri-lbl">${esc(pn.label || ('STEP ' + (pi + 1)))}</div>
-        <div class="tri-stat" style="color:${toneColor(pn.tone)};">${esc(pn.stat || '')}</div>
+        <div class="tri-stat" style="color:${toneColor(pn.tone)};font-size:${fitPx(pn.stat || "", 50, 26, 168)}px;">${esc(pn.stat || '')}</div>
         <div class="tri-sub">${esc(pn.sub || '')}</div>
       </div>`).join('');
     const waveBars = Array.from({length: 28}, (_, wi) => `<div class="tri-wbar" id="triw_${idx}_${wi}"></div>`).join('');
@@ -820,6 +826,10 @@ window.renderAt = function(t) {
     fg.style.clipPath = 'none';
     fg.style.transform = '';
     if (on) {
+      if (Array.isArray(s._bg_frames) && s._bg_frames.length > 0) {
+        const fi = Math.floor(lt * FPS) % s._bg_frames.length;
+        bg.style.backgroundImage = `url('${s._bg_frames[fi]}')`;
+      }
       const bScale = 1.04 + prog * 0.13;
       bg.style.transform = `scale(${bScale.toFixed(4)}) translate3d(${(-camX * 0.35).toFixed(1)}px, ${(prog * -18).toFixed(1)}px, 0)`;
       bg.style.filter = (s.type === 'math_terminal' || s.type === 'dossier_bars') ? 'brightness(0.72) blur(2.5px) contrast(1.1)' : 'brightness(0.84) contrast(1.1)';
@@ -1106,25 +1116,25 @@ window.renderAt = function(t) {
     const cols = (Array.isArray(sc.ink_colors) && sc.ink_colors.length >= 2)
       ? sc.ink_colors
       : [PRESET.accent_primary || '#2563EB', PRESET.accent_secondary || '#F97316'];
-    const cx = 360, cy = 620;
+    const cx = 360, cy = 588;
     fctx.save();
-    for (let i = 0; i < 42; i++) {
-      const ang = (i / 42) * Math.PI * 2 + Math.sin(i * 1.9) * 0.18;
-      const reach = (110 + (i % 7) * 42) * sp;
-      const px = cx + Math.cos(ang) * reach * 1.35;
-      const py = cy + Math.sin(ang) * reach * 0.68;
-      const rad = (14 + (i % 5) * 11) * (0.45 + 0.55 * sp);
+    for (let i = 0; i < 36; i++) {
+      const ang = (i / 36) * Math.PI * 2 + Math.sin(i * 1.9) * 0.16;
+      const reach = (88 + (i % 6) * 32) * sp;
+      const px = cx + Math.cos(ang) * reach * 1.32;
+      const py = cy + Math.sin(ang) * reach * 0.48;
+      const rad = (12 + (i % 4) * 9) * (0.45 + 0.55 * sp);
       fctx.fillStyle = cols[i % 2];
-      fctx.globalAlpha = 0.88;
+      fctx.globalAlpha = 0.86;
       fctx.beginPath();
-      fctx.ellipse(px, py, rad * 1.5, rad * 0.72, ang, 0, Math.PI * 2);
+      fctx.ellipse(px, py, rad * 1.45, rad * 0.65, ang, 0, Math.PI * 2);
       fctx.fill();
     }
-    // Central ink pool behind the jumped word
+    // Central ink pool tightly behind the jumped word
     fctx.globalAlpha = 0.94;
     fctx.fillStyle = cols[0];
     fctx.beginPath();
-    fctx.ellipse(cx, cy, 245 * sp, 78 * sp, 0, 0, Math.PI * 2);
+    fctx.ellipse(cx, cy, 232 * sp, 62 * sp, 0, 0, Math.PI * 2);
     fctx.fill();
     fctx.restore();
   }
