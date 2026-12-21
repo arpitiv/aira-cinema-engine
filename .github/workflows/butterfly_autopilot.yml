@@ -1,9 +1,10 @@
 name: Butterfly Academy Autopilot — 120 Lessons + 60 Shorts
 
 on:
-  schedule:
-    # Runs daily at 02:00 UTC (07:30 AM IST): 6 HD Lessons + 2 Evergreen Shorts/day
-    - cron: "0 2 * * *"
+  # PAUSED until final video production quality & Launch Ad Video are confirmed by Arpit!
+  # Uncomment the 2 lines below when ready for 100% zero-touch daily autopilot (07:30 AM IST):
+  # schedule:
+  #   - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       mode:
