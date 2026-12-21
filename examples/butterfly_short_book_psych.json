@@ -1,0 +1,58 @@
+{
+  "title": "Why Losing ₹10,000 Hurts 2x More",
+  "preset": "book_wisdom",
+  "tag": "BOOK • PSYCHOLOGY TRAP",
+  "language": "hi-IN",
+  "written_analysis": {
+    "summary": "Nobel laureate Daniel Kahneman proved in 'Thinking, Fast and Slow' that human brains experience the pain of losing money roughly twice as intensely as the joy of winning the exact same amount.",
+    "golden_rule": "Because losses hurt 2x more, untrained traders cut winners early and hold losers too long — reverse that instinct with pre-set rules.",
+    "cheat_sheet": [
+      "Loss Aversion = 2x emotional pain on losses vs gains",
+      "Leads to selling winning stocks early & holding losing stocks",
+      "Fix: Set Stop-Loss & Target before entering"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "book_reveal",
+      "transition_in": "cut",
+      "tag": "CLASSIC BOOK",
+      "kicker": "NOBEL PRIZE PSYCHOLOGY",
+      "book_title": "THINKING, FAST AND SLOW",
+      "author": "DANIEL KAHNEMAN",
+      "concept_label": "CORE TRAP • LOSS AVERSION",
+      "concept_text": "Losing ₹10,000 hurts your brain 2x more than winning ₹10,000 feels good.",
+      "backdrop": "obsidian_chess.jpg",
+      "narration": "Nobel Prize winner Daniel Kahneman ne apni book Thinking Fast and Slow mein ek dangerous brain trap expose kiya tha — Loss Aversion.",
+      "narration_tts": "नोबेल प्राइज़ विनर डैनियल काह्नमैन ने अपनी बुक थिंकिंग फास्ट एंड स्लो में एक डेंजरस ब्रेन ट्रैप एक्सपोज़ किया था — लॉस अवर्शन।"
+    },
+    {
+      "type": "brain_trap",
+      "transition_in": "split_curtain",
+      "tag": "BRAIN VS MATH",
+      "bias_badge": "LOSS AVERSION • 2× PAIN BIAS",
+      "headline": "WHY TRADERS HOLD LOSERS",
+      "feel_label": "WHAT YOUR BRAIN FEELS",
+      "feel_text": "\"If I don't book this -₹8,000 loss, it's not real yet. It will come back!\"",
+      "feel_sub": "Brain avoids pain → refuses to exit a broken trade",
+      "math_label": "WHAT THE MATH SAYS",
+      "math_text": "Small -3% exits protect capital. Holding turns -3% into a -40% disaster.",
+      "math_sub": "Book losses mechanically; let winning trends breathe",
+      "callout": "Study Full Lesson: Trading Psychology & Risk Control →",
+      "backdrop": "noir_table.jpg",
+      "narration": "Jab trade loss mein hota hai, dimag dard se bachne ke liye stop-loss hata deta hai. Aur profit mein aate hi dar kar jaldi exit kar deta hai.",
+      "narration_tts": "जब ट्रेड लॉस में होता है, दिमाग दर्द से बचने के लिए स्टॉप-लॉस हटा देता है। और प्रॉफिट में आते ही डर कर जल्दी एग्ज़िट कर देता है।"
+    },
+    {
+      "type": "golden_rule",
+      "transition_in": "iris_wipe",
+      "tag": "GOLDEN RULE",
+      "rule_kicker": "★ BOOK WISDOM • KAHNEMAN",
+      "rule_quote": "Decide your exit when you are calm — never while staring at red numbers.",
+      "cta_pill": "Tap 'Study Full Lesson' Below →",
+      "backdrop": "obsidian_chess.jpg",
+      "narration": "Apna exit rule trade lene se pehle likh lo — laal screen dekh kar liya gaya faisla hamesha mehenga padta hai.",
+      "narration_tts": "अपना एग्ज़िट रूल ट्रेड लेने से पहले लिख लो — लाल स्क्रीन देखकर लिया गया फैसला हमेशा महंगा पड़ता है।"
+    }
+  ]
+}

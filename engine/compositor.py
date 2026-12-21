@@ -31,6 +31,33 @@ TEMPLATE_HTML = ROOT_DIR / "templates" / "universal_cinema.html"
 BGM_DIR = ROOT_DIR / "assets" / "bgm"
 
 
+
+def _notify_telegram_render(title: str, preset_id: str, out_mp4: Path, duration: float, scene_count: int) -> None:
+    """Send optional Telegram render progress alert if TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID are set."""
+    import os
+    tok = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not tok or not chat:
+        return
+    try:
+        mb = out_mp4.stat().st_size / (1024 * 1024)
+        msg = (
+            f"🎬 *AIRA Cinema Core — Render Ready*\n"
+            f"• Title: {title}\n"
+            f"• Preset: `{preset_id}` ({scene_count} scenes)\n"
+            f"• Specs: {duration:.1f}s | {mb:.2f} MB | 30fps"
+        )
+        payload = json.dumps({"chat_id": chat, "text": msg, "parse_mode": "Markdown"}).encode("utf-8")
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{tok}/sendMessage",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        urllib.request.urlopen(req, timeout=10).read()
+    except Exception as e:
+        print(f"[Telegram] Notification skipped ({e})", flush=True)
+
+
 def _find_chromium() -> str:
     for name in ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable"]:
         p = shutil.which(name)
@@ -56,7 +83,7 @@ def _find_preset_bgm(preset_id: str, custom_bgm: Optional[Path]) -> Optional[Pat
     return None
 
 
-def _extract_broll_frames(mp4_path: Path, out_dir: Path, fps: int = 24, max_sec: float = 6.0) -> List[str]:
+def _extract_broll_frames(mp4_path: Path, out_dir: Path, fps: int = 30, max_sec: float = 6.0) -> List[str]:
     """Extract deterministic 720x1280 JPEG frames from a HuggingFace Vault MP4 B-roll loop."""
     out_dir.mkdir(parents=True, exist_ok=True)
     pattern = out_dir / "f_%04d.jpg"
@@ -241,6 +268,34 @@ def render_storyboard(
             sfx_events.append((st + dur * 0.14, "stamp", 0.30))
             sfx_events.append((st + dur * 0.30, "stamp", 0.30))
             sfx_events.append((st + dur * 0.46, "stamp", 0.34))
+        elif stype == "orb_reveal":
+            sfx_events.append((st + 0.08, "riser", 0.34))
+            sfx_events.append((st + dur * 0.38, "chime", 0.36))
+        elif stype == "ui_walkthrough":
+            sfx_events.append((st + dur * 0.25, "pop", 0.24))
+            sfx_events.append((st + dur * 0.77, "pop", 0.38))
+        elif stype == "stat_counter":
+            sfx_events.append((st + 0.12, "riser", 0.32))
+            sfx_events.append((st + dur * 0.56, "boom", 0.44))
+        elif stype == "visual_metaphor":
+            sfx_events.append((st + dur * 0.20, "whoosh", 0.30))
+            sfx_events.append((st + dur * 0.52, "chime", 0.30))
+        elif stype == "chapter_intro":
+            sfx_events.append((st + 0.10, "chime", 0.36))
+        elif stype == "lesson_outro":
+            sfx_events.append((st + 0.16, "chime", 0.38))
+            sfx_events.append((st + dur * 0.42, "ding", 0.28))
+        elif stype == "lesson_chapter":
+            sfx_events.append((st + 0.14, "chime", 0.30))
+        elif stype == "candle_replay":
+            sfx_events.append((st + dur * 0.25, "pop", 0.24))
+            sfx_events.append((st + dur * 0.72, "ding", 0.30))
+        elif stype == "brain_trap":
+            sfx_events.append((st + dur * 0.12, "heartbeat", 0.34))
+            sfx_events.append((st + dur * 0.42, "stamp", 0.34))
+        elif stype == "checklist_steps":
+            for si in range(min(4, len(sc.get("items") or [1, 2, 3]))):
+                sfx_events.append((st + dur * (0.14 + si * 0.18), "pop", 0.26))
         elif stype == "chart_crash":
             sfx_events.append((st + dur * 0.48, "boom", 0.52))
         elif stype == "kinetic_slam":
@@ -317,4 +372,5 @@ def render_storyboard(
 
     meta_out = out_mp4.with_suffix(".json")
     meta_out.write_text(json.dumps(payload_sb, indent=2, ensure_ascii=False), encoding="utf-8")
+    _notify_telegram_render(storyboard.get('title', out_mp4.stem), preset['id'], out_mp4, total_dur, len(scenes))
     return out_mp4

@@ -1,0 +1,149 @@
+{
+  "title": "What Is a Share & Why Do Markets Exist?",
+  "preset": "butterfly_academy",
+  "tag": "M01 • L01",
+  "language": "hi-IN",
+  "written_analysis": {
+    "summary": "A share represents fractional ownership in a real business. Stock markets (NSE/BSE) exist so companies can raise capital to grow and investors can buy or sell ownership transparently.",
+    "what_if_scenarios": [
+      {
+        "scenario": "What if a profitable ₹10 Cr business splits into 10 lakh shares?",
+        "outcome": "Each share equals ₹100 of ownership. If the business doubles its earnings over 5 years, each share's intrinsic value rises proportionally."
+      }
+    ],
+    "golden_rule": "Behind every stock ticker is a real business. Buy ownership, never noise.",
+    "cheat_sheet": [
+      "Share = fractional ownership in a company",
+      "NSE & BSE = regulated exchanges where buyers and sellers meet",
+      "Price follows business earnings over the long run"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "chapter_intro",
+      "transition_in": "cut",
+      "tag": "MODULE 01 • LESSON 01",
+      "module_badge": "MODULE 01 • LESSON 01",
+      "headline": "What Is a Share & Why Markets Exist",
+      "subtitle": "Butterfly Academy • Foundation Track",
+      "backdrop": "trading_desk.jpg",
+      "narration": "Module 1, Lesson 1 — What is a share, and why do stock markets exist?",
+      "narration_tts": "मॉड्यूल वन, लेसन वन — एक शेयर क्या होता है, और स्टॉक मार्केट्स क्यों बनाए गए?"
+    },
+    {
+      "type": "lesson_chapter",
+      "transition_in": "cut",
+      "tag": "MODULE 01 • LESSON 01",
+      "module_badge": "MODULE 01 • LESSON 01",
+      "duration_badge": "VISUAL LESSON",
+      "headline": "What Is a Share & Why Markets Exist",
+      "subtitle": "Zero jargon. Pure business ownership math.",
+      "steps": [
+        "Business Ownership Slice (₹ Example)",
+        "Why Companies List on NSE & BSE",
+        "Price Action & Risk-Reward Structure",
+        "3 Rules Before Buying Your First Share"
+      ],
+      "backdrop": "trading_desk.jpg",
+      "narration": "Aaj hum stock market ki sabse basic aur sabse zaroori cheez samjhenge — aakhir ek share hota kya hai aur markets kyun banaye gaye?",
+      "narration_tts": "आज हम स्टॉक मार्केट की सबसे बेसिक और सबसे ज़रूरी चीज़ समझेंगे — आख़िर एक शेयर होता क्या है और मार्केट्स क्यों बनाए गए?"
+    },
+    {
+      "type": "math_terminal",
+      "transition_in": "ink_sweep",
+      "tag": "OWNERSHIP MATH",
+      "header": "THE OWNERSHIP EQUATION",
+      "badge": "INDIAN ₹ EXAMPLE",
+      "rows": [
+        {
+          "label": "Total Business Value",
+          "sub": "Profitable real company",
+          "value": "₹10 Crore",
+          "tone": "neutral"
+        },
+        {
+          "label": "Total Shares Issued",
+          "sub": "Equal ownership slices",
+          "value": "10,00,000",
+          "tone": "secondary"
+        },
+        {
+          "label": "Price of 1 Share",
+          "sub": "₹10 Cr ÷ 10 Lakh shares",
+          "value": "₹100",
+          "tone": "accent"
+        }
+      ],
+      "formula_top": "1 SHARE = REAL FRACTIONAL OWNERSHIP",
+      "formula_big": "₹100 = 1 SLICE OF BUSINESS ✓",
+      "backdrop": "city_noir.jpg",
+      "narration": "Maan lo ek asli business ki value 10 crore rupees hai. Agar company ise 10 lakh barabar hisson mein baant de, toh har ek share 100 rupees ki asli ownership ban jata hai.",
+      "narration_tts": "मान लो एक असली बिज़नेस की वैल्यू दस करोड़ रुपये है। अगर कंपनी इसे दस लाख बराबर हिस्सों में बांट दे, तो हर एक शेयर सौ रुपये की असली ओनरशिप बन जाता है।"
+    },
+    {
+      "type": "candle_replay",
+      "transition_in": "split_curtain",
+      "tag": "PRICE STRUCTURE",
+      "symbol": "SAMPLE EDUCATIONAL CHART (30D+ LAG)",
+      "badge": "1 : 3 R:R",
+      "entry_label": "ENTRY ₹1,000",
+      "sl_label": "STOP LOSS ₹970 (-3%)",
+      "target_label": "TARGET ₹1,090 (+9%)",
+      "risk_val": "-₹30",
+      "reward_val": "+₹90",
+      "rr_val": "1 : 3",
+      "backdrop": "trading_desk.jpg",
+      "narration": "Aur jab yahi share NSE ya BSE par trade hota hai, toh har candle buyers aur sellers ki real fight dikhati hai. Smart participant pehle apna stop-loss aur risk-reward fix karta hai, phir entry leta hai.",
+      "narration_tts": "और जब यही शेयर एन एस ई या बी एस ई पर ट्रेड होता है, तो हर कैंडल बायर्स और सेलर्स की रियल फाइट दिखाती है। स्मार्ट पार्टिसिपेंट पहले अपना स्टॉप-लॉस और रिस्क-रिवॉर्ड फिक्स करता है, फिर एंट्री लेता है।"
+    },
+    {
+      "type": "checklist_steps",
+      "transition_in": "ribbon_reveal",
+      "tag": "ACTION RULES",
+      "title": "3 Rules Before Buying Any Share",
+      "subtitle": "BUTTERFLY ACADEMY • FOUNDATION FRAMEWORK",
+      "items": [
+        {
+          "title": "Understand the Business First",
+          "sub": "Know how the company actually makes profit in simple words."
+        },
+        {
+          "title": "Never Buy on Tips or Hype",
+          "sub": "SEBI data shows emotional entries destroy retail capital."
+        },
+        {
+          "title": "Define Risk Before Reward",
+          "sub": "Decide your maximum exit loss before placing any order."
+        }
+      ],
+      "backdrop": "city_noir.jpg",
+      "narration": "Isliye koi bhi share kharidne se pehle yeh teen rules hamesha check karo — business samjho, tips aur hype se bacho, aur apna risk pehle decide karo.",
+      "narration_tts": "इसलिए कोई भी शेयर खरीदने से पहले ये तीन रूल्स हमेशा चेक करो — बिज़नेस समझो, टिप्स और हाइप से बचो, और अपना रिस्क पहले डिसाइड करो।"
+    },
+    {
+      "type": "golden_rule",
+      "transition_in": "iris_wipe",
+      "tag": "GOLDEN RULE",
+      "rule_kicker": "★ BUTTERFLY LESSON 01 TAKEAWAY",
+      "rule_quote": "Behind every stock ticker is a real business. Buy ownership, never noise.",
+      "cta_pill": "Read Notes & Take Quiz Below ↓",
+      "backdrop": "obsidian_chess.jpg",
+      "narration": "Yaad rakho, screen par chalne wala har naam ek asli business hai. Ownership kharido, shor nahi.",
+      "narration_tts": "याद रखो, स्क्रीन पर चलने वाला हर नाम एक असली बिज़नेस है। ओनरशिप खरीदो, शोर नहीं।"
+    },
+    {
+      "type": "lesson_outro",
+      "transition_in": "iris_wipe",
+      "tag": "COMPLETE",
+      "kicker": "LESSON 01 COMPLETE",
+      "headline": "Now Lock In Your Foundation",
+      "subtitle": "Read the ₹ examples below & pass the 3-question quiz to earn your badge.",
+      "next_badge": "UP NEXT • M01-L02",
+      "next_title": "How NSE, BSE & Brokers Actually Work",
+      "close_hint": "TAP ✕ ABOVE TO CONTINUE READING",
+      "backdrop": "obsidian_chess.jpg",
+      "narration": "Lesson 1 complete! Ab niche written notes padho aur 3-question quiz solve karo.",
+      "narration_tts": "लेसन वन कम्प्लीट! अब नीचे रिटन नोट्स पढ़ो और तीन क्वेश्चन का क्विज़ सॉल्व करो।"
+    }
+  ]
+}

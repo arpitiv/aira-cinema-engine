@@ -242,6 +242,288 @@
     background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.08) 42%, rgba(0,0,0,0.84) 100%);
   }
 
+
+  /* === AIRA CINEMA ENGINE v2.4 — PAID-GRADE ACADEMY & SHORTS SYSTEM === */
+  body.world-academy_dark #viewport {
+    background: #080C14;
+    background-image:
+      radial-gradient(circle at 50% 24%, rgba(16,185,129,0.12), transparent 52%),
+      linear-gradient(rgba(148,163,184,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 36px 36px, 36px 36px;
+  }
+  body.world-academy_dark .bg-img { opacity: 0.16 !important; filter: saturate(0.55) brightness(0.6) !important; }
+  body.world-academy_dark .cinema-grade {
+    background: linear-gradient(180deg, rgba(8,12,20,0.72) 0%, rgba(8,12,20,0.42) 44%, rgba(8,12,20,0.94) 100%);
+  }
+  body.world-academy_dark .glass-card {
+    background: rgba(13, 19, 32, 0.88);
+    border: 1.5px solid rgba(148,163,184,0.22);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+
+  body.world-book_library #viewport {
+    background: #0D0A07;
+    background-image: radial-gradient(circle at 50% 28%, rgba(234,179,8,0.14), transparent 56%);
+  }
+  body.world-book_library .cinema-grade {
+    background: linear-gradient(180deg, rgba(13,10,7,0.78) 0%, rgba(13,10,7,0.38) 42%, rgba(13,10,7,0.96) 100%);
+  }
+  body.world-book_library .glass-card {
+    background: rgba(20, 15, 10, 0.84);
+    border: 1.5px solid rgba(234,179,8,0.34);
+  }
+
+  /* Scene 15: lesson_chapter (Paid-Course Module Opener) */
+  .lc-card { width: 100%; padding: 34px 28px; text-align: left; }
+  .lc-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .lc-mod {
+    font-family: var(--mono-font); font-size: 13px; font-weight: 800; letter-spacing: 2px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(16,185,129,0.16); color: var(--accent-1); border: 1px solid var(--accent-1);
+    text-transform: uppercase;
+  }
+  .lc-dur { font-family: var(--mono-font); font-size: 13px; color: #94A3B8; letter-spacing: 1px; }
+  .lc-title {
+    font-family: var(--title-font); font-size: 46px; font-weight: 800; line-height: 1.12;
+    color: #F8FAFC; margin-bottom: 12px; letter-spacing: -0.5px;
+  }
+  .lc-sub { font-size: 18px; color: #94A3B8; line-height: 1.45; margin-bottom: 26px; }
+  .lc-steps { display: flex; flex-direction: column; gap: 11px; }
+  .lc-step {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 16px; border-radius: 14px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .lc-num {
+    width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono-font); font-size: 14px; font-weight: 800;
+    background: rgba(16,185,129,0.18); color: var(--accent-1); border: 1px solid var(--accent-1);
+  }
+  .lc-stxt { font-size: 16.5px; font-weight: 700; color: #E2E8F0; }
+
+  /* Scene 16: candle_replay (Live Animated Candlestick Chart) */
+  .cr-wrap { width: 100%; }
+  .cr-metrics { display: flex; gap: 10px; padding: 0 18px 18px; }
+  .cr-pill {
+    flex: 1; padding: 11px 12px; border-radius: 12px; text-align: center;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .cr-plbl { font-family: var(--mono-font); font-size: 11px; color: #94A3B8; letter-spacing: 1.2px; text-transform: uppercase; }
+  .cr-pval { font-family: var(--mono-font); font-size: 20px; font-weight: 800; margin-top: 3px; }
+
+  /* Scene 17: brain_trap (Psychology Bias Diagnostic) */
+  .bt-wrap { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+  .bt-header { text-align: center; margin-bottom: 4px; }
+  .bt-badge {
+    display: inline-block; padding: 8px 18px; border-radius: 999px;
+    background: rgba(244,63,94,0.18); border: 1.5px solid #F43F5E; color: #FDA4AF;
+    font-family: var(--mono-font); font-size: 13px; font-weight: 800; letter-spacing: 2.2px;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .bt-title { font-family: var(--title-font); font-size: 44px; font-weight: 800; line-height: 1.1; color: #FFFFFF; }
+  .bt-panel {
+    padding: 22px 24px; border-radius: 20px;
+    background: rgba(12,16,26,0.88); backdrop-filter: blur(18px);
+  }
+  .bt-feel { border: 1.5px solid rgba(244,63,94,0.55); box-shadow: 0 18px 46px rgba(244,63,94,0.14); }
+  .bt-math { border: 1.5px solid rgba(16,185,129,0.55); box-shadow: 0 18px 46px rgba(16,185,129,0.14); }
+  .bt-plbl { font-family: var(--mono-font); font-size: 12.5px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; text-transform: uppercase; }
+  .bt-ptxt { font-size: 23px; font-weight: 800; line-height: 1.3; color: #F8FAFC; }
+  .bt-psub { font-size: 14.5px; color: #94A3B8; margin-top: 6px; }
+
+  /* Scene 18: checklist_steps (Kinetic Paid-Course Action Rules) */
+  .ck-card { width: 100%; padding: 28px 24px; }
+  .ck-head { text-align: center; margin-bottom: 20px; }
+  .ck-title { font-family: var(--title-font); font-size: 38px; font-weight: 800; color: #F8FAFC; line-height: 1.12; }
+  .ck-sub { font-family: var(--mono-font); font-size: 12.5px; color: #94A3B8; letter-spacing: 1.8px; margin-top: 6px; }
+  .ck-list { display: flex; flex-direction: column; gap: 13px; }
+  .ck-item {
+    display: flex; align-items: flex-start; gap: 15px;
+    padding: 16px 18px; border-radius: 16px;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11);
+  }
+  .ck-icon {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(16,185,129,0.2); border: 1.5px solid #10B981;
+    color: #34D399; font-size: 18px; font-weight: 900;
+  }
+  .ck-ititle { font-size: 18px; font-weight: 800; color: #F8FAFC; line-height: 1.25; }
+  .ck-isub { font-size: 14px; color: #94A3B8; margin-top: 3px; line-height: 1.35; }
+
+
+  /* Scene 19: chapter_intro (2s Branded Paid-Course Chapter Sting) */
+  .ci-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 20px 10px;
+  }
+  .ci-emblem {
+    width: 92px; height: 92px; border-radius: 26px; margin-bottom: 26px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, rgba(16,185,129,0.24), rgba(56,189,248,0.14));
+    border: 2px solid var(--accent-1);
+    box-shadow: 0 0 48px rgba(16,185,129,0.34), inset 0 1px 0 rgba(255,255,255,0.28);
+    font-size: 42px; color: var(--accent-1);
+  }
+  .ci-pill {
+    font-family: var(--mono-font); font-size: 14px; font-weight: 800; letter-spacing: 3px;
+    padding: 9px 20px; border-radius: 999px; margin-bottom: 20px;
+    background: rgba(16,185,129,0.16); border: 1.5px solid var(--accent-1); color: var(--accent-1);
+    text-transform: uppercase;
+  }
+  .ci-title {
+    font-family: var(--title-font); font-size: 54px; font-weight: 800; line-height: 1.1;
+    color: #FFFFFF; letter-spacing: -0.6px; max-width: 620px;
+    filter: drop-shadow(0 14px 32px rgba(0,0,0,0.85));
+  }
+  .ci-line-track { width: 220px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.12); margin: 24px 0 18px; overflow: hidden; }
+  .ci-line-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); box-shadow: 0 0 14px var(--accent-1); }
+  .ci-sub { font-size: 18px; color: #94A3B8; font-weight: 600; max-width: 520px; line-height: 1.4; }
+
+  /* Scene 20: lesson_outro (3s Branded Completion + Up-Next Card) */
+  .lo-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .lo-main {
+    width: 100%; padding: 34px 28px; text-align: center;
+    border-color: rgba(16,185,129,0.45) !important;
+  }
+  .lo-check {
+    width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(16,185,129,0.2); border: 2.5px solid #10B981;
+    box-shadow: 0 0 42px rgba(16,185,129,0.38);
+    font-size: 38px; font-weight: 900; color: #34D399;
+  }
+  .lo-kicker { font-family: var(--mono-font); font-size: 13.5px; font-weight: 800; letter-spacing: 3px; color: #34D399; margin-bottom: 10px; }
+  .lo-head { font-family: var(--title-font); font-size: 38px; font-weight: 800; color: #FFFFFF; line-height: 1.18; margin-bottom: 12px; }
+  .lo-sub { font-size: 17px; color: #CBD5E1; line-height: 1.45; }
+  .lo-next {
+    width: 100%; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 20px; background: rgba(15,23,42,0.88); border: 1.5px solid rgba(56,189,248,0.42);
+  }
+  .lo-nlbl { font-family: var(--mono-font); font-size: 11.5px; letter-spacing: 2px; color: #38BDF8; margin-bottom: 4px; }
+  .lo-ntitle { font-size: 18px; font-weight: 800; color: #F8FAFC; }
+  .lo-arrow {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(56,189,248,0.18); border: 1px solid #38BDF8; color: #7DD3FC; font-size: 22px; font-weight: 900;
+  }
+  .lo-hint { font-family: var(--mono-font); font-size: 13px; color: #94A3B8; letter-spacing: 1.5px; margin-top: 2px; }
+
+
+  /* === AIRA CINEMA ENGINE v2.6 ULTIMATE — SILICON LAUNCH & METAPHORS === */
+  body.world-aurora_launch #viewport {
+    background: #070913;
+  }
+  body.world-aurora_launch .bg-img { opacity: 0.08 !important; }
+  body.world-aurora_launch .cinema-grade {
+    background: radial-gradient(circle at 50% 42%, transparent 22%, rgba(5,7,15,0.76) 100%);
+  }
+  #auroraBg {
+    position: absolute; inset: -120px; z-index: 2; pointer-events: none; display: none;
+    filter: blur(56px); opacity: 0.85;
+  }
+  body.world-aurora_launch #auroraBg { display: block; }
+  .aur-blob { position: absolute; border-radius: 50%; will-change: transform; }
+
+  /* Scene 21: orb_reveal (Evy / Siri Iridescent Glowing Orb) */
+  .orb-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .orb-ring {
+    width: 196px; height: 196px; border-radius: 50%; margin-bottom: 34px; position: relative;
+    background: conic-gradient(from 0deg, #38BDF8, #A855F7, #F97316, #10B981, #38BDF8);
+    box-shadow: 0 0 80px rgba(99,102,241,0.55), 0 0 130px rgba(56,189,248,0.32);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .orb-inner {
+    width: 158px; height: 158px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.92), rgba(168,85,247,0.45) 48%, rgba(15,23,42,0.92) 92%);
+    box-shadow: inset 0 0 32px rgba(255,255,255,0.65);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--title-font); font-size: 46px; font-weight: 800; color: #FFFFFF;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.45);
+  }
+  .orb-h1 {
+    font-family: var(--title-font); font-size: 56px; font-weight: 800; line-height: 1.08;
+    color: #FFFFFF; letter-spacing: -1px; margin-bottom: 14px;
+  }
+  .orb-accent {
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .orb-sub { font-size: 20px; color: #CBD5E1; max-width: 520px; line-height: 1.4; font-weight: 600; }
+
+  /* Scene 22: ui_walkthrough (7350.mp4 3D Frosted Product UI + Gliding Cursor Click) */
+  .uiw-stage { width: 100%; perspective: 1100px; position: relative; }
+  .uiw-window {
+    width: 100%; border-radius: 24px; overflow: hidden; position: relative;
+    background: rgba(12, 16, 28, 0.86);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(26px);
+    box-shadow: 0 42px 96px rgba(0,0,0,0.78), 0 0 48px rgba(56,189,248,0.16);
+    transform-style: preserve-3d;
+  }
+  .uiw-bar {
+    padding: 14px 20px; background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .uiw-dots { display: flex; gap: 7px; }
+  .uiw-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .uiw-wtitle { font-family: var(--mono-font); font-size: 12.5px; color: #94A3B8; letter-spacing: 1.2px; }
+  .uiw-body { padding: 22px; display: flex; flex-direction: column; gap: 13px; }
+  .uiw-row {
+    padding: 16px 18px; border-radius: 16px;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .uiw-row.active {
+    background: rgba(56,189,248,0.16); border-color: #38BDF8;
+    box-shadow: 0 0 28px rgba(56,189,248,0.28);
+  }
+  .uiw-rlbl { font-size: 17px; font-weight: 800; color: #F8FAFC; }
+  .uiw-rsub { font-size: 12.5px; color: #94A3B8; margin-top: 2px; }
+  .uiw-rpill {
+    font-family: var(--mono-font); font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(16,185,129,0.2); color: #34D399; border: 1px solid #10B981;
+  }
+  .uiw-cta {
+    margin-top: 6px; padding: 17px 20px; border-radius: 16px; text-align: center;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    color: #050810; font-size: 18px; font-weight: 900; letter-spacing: 0.5px;
+    box-shadow: 0 12px 32px rgba(56,189,248,0.34);
+  }
+  .uiw-cursor {
+    position: absolute; width: 42px; height: 42px; z-index: 30; pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.75));
+  }
+  .uiw-ripple {
+    position: absolute; width: 64px; height: 64px; border-radius: 50%; z-index: 25;
+    border: 3px solid #FFFFFF; pointer-events: none; opacity: 0;
+  }
+
+  /* Scene 23: stat_counter (Live Rolling Stat + Radial Gauge Ring) */
+  .sc-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .sc-ring-box { position: relative; width: 310px; height: 310px; display: flex; align-items: center; justify-content: center; margin: 12px 0 22px; }
+  .sc-num {
+    position: relative; z-index: 2; font-family: 'Bebas Neue', var(--title-font), sans-serif;
+    font-size: 86px; font-weight: 800; letter-spacing: 1px; color: #FFFFFF;
+    text-shadow: 0 0 36px var(--cap-glow);
+  }
+  .sc-title { font-family: var(--title-font); font-size: 36px; font-weight: 800; color: #F8FAFC; line-height: 1.18; max-width: 580px; }
+  .sc-sub { font-size: 17px; color: #94A3B8; margin-top: 10px; max-width: 540px; line-height: 1.45; }
+
+  /* Scene 24: visual_metaphor (Brilliant.org Animated Vector Metaphors) */
+  .vm-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .vm-stage {
+    width: 100%; min-height: 360px; display: flex; align-items: center; justify-content: center;
+    margin: 10px 0 18px;
+  }
+  .vm-title { font-family: var(--title-font); font-size: 40px; font-weight: 800; color: #FFFFFF; line-height: 1.14; margin-bottom: 6px; }
+  .vm-sub { font-size: 17px; color: #94A3B8; max-width: 560px; line-height: 1.4; }
+
   /* Scene Type: story_shot (Card-less Full-Screen AI Cinema) */
   .story-overlay {
     width: 100%; height: 100%; display: flex; flex-direction: column;
@@ -433,6 +715,11 @@
   <div class="letterbox-top"></div>
   <div class="letterbox-bot"></div>
   <div id="bgStack"></div>
+    <div id="auroraBg">
+    <div class="aur-blob" id="ab1" style="width:520px;height:520px;left:-90px;top:60px;"></div>
+    <div class="aur-blob" id="ab2" style="width:560px;height:560px;right:-120px;top:380px;"></div>
+    <div class="aur-blob" id="ab3" style="width:540px;height:540px;left:60px;bottom:-80px;"></div>
+  </div>
   <div class="cinema-grade"></div>
   <div id="scanlines"></div>
   <canvas id="fxCanvas" width="720" height="1280"></canvas>
@@ -476,6 +763,24 @@ if (PRESET.flash_color)      root.setProperty('--flash-col', PRESET.flash_color)
 if (PRESET.scanlines)        document.getElementById('scanlines').style.opacity = '1';
 document.getElementById('brandName').textContent = PRESET.brand_label || 'AIRA CINEMA';
 const WORLD = SB.visual_world || PRESET.visual_world || 'noir_glass';
+
+// Custom Brand DNA Override (so every company/client ad has its own unique look!)
+if (SB.brand_override && typeof SB.brand_override === 'object') {
+  const bo = SB.brand_override;
+  if (bo.brand_label) PRESET.brand_label = bo.brand_label;
+  if (bo.accent_primary) PRESET.accent_primary = bo.accent_primary;
+  if (bo.accent_secondary) PRESET.accent_secondary = bo.accent_secondary;
+  if (bo.accent_danger) PRESET.accent_danger = bo.accent_danger;
+  if (bo.bg_tint) PRESET.bg_tint = bo.bg_tint;
+  if (bo.visual_world) PRESET.visual_world = bo.visual_world;
+  if (Array.isArray(bo.aurora_colors)) PRESET.aurora_colors = bo.aurora_colors;
+}
+const AUR_COLS = PRESET.aurora_colors || [PRESET.accent_secondary || '#F97316', '#6366F1', PRESET.accent_primary || '#38BDF8'];
+['ab1','ab2','ab3'].forEach((id, i) => {
+  const elA = document.getElementById(id);
+  if (elA) elA.style.background = `radial-gradient(circle, ${AUR_COLS[i % AUR_COLS.length]} 0%, transparent 70%)`;
+});
+
 const ATMO = SB.atmosphere || PRESET.atmosphere || 'gold_dust';
 document.body.classList.add('world-' + WORLD);
 
@@ -676,6 +981,240 @@ SCENES.forEach((sc, idx) => {
         <div class="tri-head">${esc(sc.headline || SB.title)}</div>
         <div class="tri-cols">${colsHtml}</div>
         ${sc.show_waveform !== false ? `<div class="tri-wave">${waveBars}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'lesson_chapter') {
+    const steps = (Array.isArray(sc.steps) && sc.steps.length) ? sc.steps.slice(0, 4) : [
+      'Core Concept', 'Real Indian ₹ Example', 'Common Beginner Trap', 'Action Rule & Quiz'
+    ];
+    const stHtml = steps.map((s, si) => `
+      <div class="lc-step" id="lcs_${idx}_${si}" style="opacity:0;transform:translateX(-28px);">
+        <div class="lc-num">0${si + 1}</div>
+        <div class="lc-stxt">${esc(s)}</div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="glass-card lc-card">
+        <div class="lc-meta">
+          <div class="lc-mod">${esc(sc.module_badge || sc.tag || 'MODULE 01 • LESSON 01')}</div>
+          <div class="lc-dur">${esc(sc.duration_badge || '90s VISUAL')}</div>
+        </div>
+        <div class="lc-title">${esc(sc.headline || SB.title)}</div>
+        <div class="lc-sub">${esc(sc.subtitle || '')}</div>
+        <div class="lc-steps">${stHtml}</div>
+      </div>`;
+  } else if (sc.type === 'candle_replay') {
+    const entryLbl = sc.entry_label || 'ENTRY ₹1,000';
+    const slLbl = sc.sl_label || 'STOP LOSS ₹970';
+    const tgtLbl = sc.target_label || 'TARGET ₹1,090';
+    el.innerHTML = `
+      <div class="glass-card cr-wrap">
+        <div class="card-head">
+          <div class="ch-title">${esc(sc.symbol || 'PRICE STRUCTURE')}</div>
+          <div class="ch-badge">${esc(sc.badge || 'LIVE REPLAY')}</div>
+        </div>
+        <div style="padding:14px 16px 10px;">
+          <svg id="crsvg_${idx}" viewBox="0 0 624 370" width="624" height="370">
+            <rect x="0" y="255" width="624" height="46" fill="rgba(16,185,129,0.09)" />
+            <line x1="0" y1="82" x2="624" y2="82" stroke="rgba(16,185,129,0.5)" stroke-dasharray="7 6" stroke-width="1.8"/>
+            <text x="12" y="74" fill="#34D399" font-size="13" font-family="monospace" font-weight="700">${esc(tgtLbl)}</text>
+            <line x1="0" y1="215" x2="624" y2="215" stroke="rgba(56,189,248,0.65)" stroke-dasharray="6 5" stroke-width="1.8"/>
+            <text x="12" y="207" fill="#7DD3FC" font-size="13" font-family="monospace" font-weight="700">${esc(entryLbl)}</text>
+            <line x1="0" y1="296" x2="624" y2="296" stroke="rgba(239,68,68,0.65)" stroke-dasharray="6 5" stroke-width="1.8"/>
+            <text x="12" y="288" fill="#FCA5A5" font-size="13" font-family="monospace" font-weight="700">${esc(slLbl)}</text>
+            <g id="crc_${idx}"></g>
+            <path id="crema_${idx}" d="" fill="none" stroke="${PRESET.accent_secondary || '#38BDF8'}" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="cr-metrics">
+          <div class="cr-pill"><div class="cr-plbl">RISK</div><div class="cr-pval" style="color:#EF4444;">${esc(sc.risk_val || '-3%')}</div></div>
+          <div class="cr-pill"><div class="cr-plbl">REWARD</div><div class="cr-pval" style="color:#10B981;">${esc(sc.reward_val || '+9%')}</div></div>
+          <div class="cr-pill"><div class="cr-plbl">R:R RATIO</div><div class="cr-pval" style="color:#F59E0B;">${esc(sc.rr_val || '1 : 3')}</div></div>
+        </div>
+      </div>`;
+  } else if (sc.type === 'brain_trap') {
+    el.innerHTML = `
+      <div class="bt-wrap">
+        <div class="bt-header">
+          <div class="bt-badge">${esc(sc.bias_badge || 'PSYCHOLOGY TRAP')}</div>
+          <div class="bt-title">${esc(sc.headline || SB.title)}</div>
+        </div>
+        <div class="bt-panel bt-feel" id="btf_${idx}" style="opacity:0;transform:translateX(-34px);">
+          <div class="bt-plbl" style="color:#FDA4AF;">${esc(sc.feel_label || 'WHAT YOUR BRAIN FEELS')}</div>
+          <div class="bt-ptxt">${esc(sc.feel_text || '')}</div>
+          ${sc.feel_sub ? `<div class="bt-psub">${esc(sc.feel_sub)}</div>` : ''}
+        </div>
+        <div class="bt-panel bt-math" id="btm_${idx}" style="opacity:0;transform:translateX(34px);">
+          <div class="bt-plbl" style="color:#34D399;">${esc(sc.math_label || 'WHAT THE REALITY SAYS')}</div>
+          <div class="bt-ptxt">${esc(sc.math_text || '')}</div>
+          ${sc.math_sub ? `<div class="bt-psub">${esc(sc.math_sub)}</div>` : ''}
+        </div>
+        ${sc.callout ? `<div class="callout-pill" id="btc_${idx}" style="opacity:0;transform:scale(0.92);">${esc(sc.callout)}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'checklist_steps') {
+    const items = (Array.isArray(sc.items) && sc.items.length) ? sc.items.slice(0, 4) : [
+      { title: 'Check Risk First', sub: 'Never risk more than 1–2% per trade.' }
+    ];
+    const itemsHtml = items.map((it, ii) => `
+      <div class="ck-item" id="cki_${idx}_${ii}" style="opacity:0;transform:translateY(26px);">
+        <div class="ck-icon" id="ckb_${idx}_${ii}" style="transform:scale(0.4);">✓</div>
+        <div>
+          <div class="ck-ititle">${esc(it.title || '')}</div>
+          ${it.sub ? `<div class="ck-isub">${esc(it.sub)}</div>` : ''}
+        </div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="glass-card ck-card">
+        <div class="ck-head">
+          <div class="ck-title">${esc(sc.title || 'ACTION CHECKLIST')}</div>
+          <div class="ck-sub">${esc(sc.subtitle || 'FOLLOW THIS BEFORE EVERY DECISION')}</div>
+        </div>
+        <div class="ck-list">${itemsHtml}</div>
+      </div>`;
+  } else if (sc.type === 'chapter_intro') {
+    el.innerHTML = `
+      <div class="ci-wrap">
+        <div class="ci-emblem" id="cie_${idx}" style="opacity:0;transform:scale(0.5);">◈</div>
+        <div class="ci-pill" id="cip_${idx}" style="opacity:0;transform:translateY(16px);">${esc(sc.module_badge || sc.tag || 'MODULE 01 • LESSON 01')}</div>
+        <div class="ci-title" id="cit_${idx}" style="opacity:0;transform:translateY(26px);">${esc(sc.headline || SB.title)}</div>
+        <div class="ci-line-track"><div class="ci-line-fill" id="cil_${idx}"></div></div>
+        <div class="ci-sub" id="cis_${idx}" style="opacity:0;transform:translateY(14px);">${esc(sc.subtitle || 'BUTTERFLY ACADEMY • VISUAL GUIDE')}</div>
+      </div>`;
+  } else if (sc.type === 'lesson_outro') {
+    el.innerHTML = `
+      <div class="lo-wrap">
+        <div class="glass-card lo-main" id="lom_${idx}" style="opacity:0;transform:scale(0.92);">
+          <div class="lo-check" id="loc_${idx}" style="transform:scale(0.3);">✓</div>
+          <div class="lo-kicker">${esc(sc.kicker || 'LESSON COMPLETE')}</div>
+          <div class="lo-head">${esc(sc.headline || 'Now Lock In What You Learned')}</div>
+          <div class="lo-sub">${esc(sc.subtitle || 'Read the written Indian ₹ examples & take the quick quiz below.')}</div>
+        </div>
+        <div class="lo-next" id="lon_${idx}" style="opacity:0;transform:translateY(26px);">
+          <div>
+            <div class="lo-nlbl">${esc(sc.next_badge || 'UP NEXT IN PATHWAY')}</div>
+            <div class="lo-ntitle">${esc(sc.next_title || 'Lesson 02 — How NSE & BSE Actually Work')}</div>
+          </div>
+          <div class="lo-arrow">→</div>
+        </div>
+        <div class="lo-hint" id="loh_${idx}" style="opacity:0;">${esc(sc.close_hint || 'TAP ✕ ABOVE TO CONTINUE READING')}</div>
+      </div>`;
+  } else if (sc.type === 'orb_reveal') {
+    el.innerHTML = `
+      <div class="orb-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'INTRODUCING')}</div>
+        <div class="orb-ring" id="orbr_${idx}" style="opacity:0;transform:scale(0.4);">
+          <div class="orb-inner">${esc(sc.orb_symbol || '◈')}</div>
+        </div>
+        <div class="orb-h1" id="orbh_${idx}" style="opacity:0;transform:translateY(24px);">
+          ${esc(sc.headline || SB.title)} <span class="orb-accent">${esc(sc.accent_word || '')}</span>
+        </div>
+        ${sc.subtitle ? `<div class="orb-sub" id="orbs_${idx}" style="opacity:0;transform:translateY(16px);">${esc(sc.subtitle)}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'ui_walkthrough') {
+    const rows = (Array.isArray(sc.rows) && sc.rows.length) ? sc.rows.slice(0, 4) : [
+      { label: 'NIFTY 50 Paper Order', sub: '₹10,00,000 Virtual Capital', pill: 'LIVE' },
+      { label: 'Stop-Loss Guard', sub: 'Auto 1:3 Risk-Reward Check', pill: 'ACTIVE' },
+      { label: '120-Lesson Academy', sub: 'Zero Jargon • Hindi & English', pill: 'FREE' }
+    ];
+    const rHtml = rows.map((r, ri) => `
+      <div class="uiw-row" id="uiwr_${idx}_${ri}">
+        <div><div class="uiw-rlbl">${esc(r.label)}</div><div class="uiw-rsub">${esc(r.sub || '')}</div></div>
+        <div class="uiw-rpill">${esc(r.pill || 'OK')}</div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="kicker-pill" style="margin-bottom:18px;">${esc(sc.kicker || sc.tag || 'LIVE PRODUCT')}</div>
+      <div class="uiw-stage">
+        <div class="uiw-window" id="uiww_${idx}">
+          <div class="uiw-bar">
+            <div class="uiw-dots">
+              <div class="uiw-dot" style="background:#EF4444;"></div>
+              <div class="uiw-dot" style="background:#F59E0B;"></div>
+              <div class="uiw-dot" style="background:#10B981;"></div>
+            </div>
+            <div class="uiw-wtitle">${esc(sc.window_title || 'BUTTERFLY • MARKET ACADEMY')}</div>
+          </div>
+          <div class="uiw-body">
+            ${rHtml}
+            <div class="uiw-cta" id="uiwcta_${idx}">${esc(sc.cta_text || 'Start Free Practice →')}</div>
+          </div>
+          <div class="uiw-ripple" id="uiwrip_${idx}"></div>
+          <svg class="uiw-cursor" id="uiwcur_${idx}" viewBox="0 0 36 36" fill="none">
+            <path d="M6 4L28 16L18 19L14 30L6 4Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>`;
+  } else if (sc.type === 'stat_counter') {
+    const col = toneColor(sc.tone || 'danger');
+    el.innerHTML = `
+      <div class="sc-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'VERIFIED DATA')}</div>
+        <div class="sc-ring-box">
+          <svg width="310" height="310" viewBox="0 0 310 310" style="position:absolute;inset:0;transform:rotate(-90deg);">
+            <circle cx="155" cy="155" r="134" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="16"/>
+            <circle id="scarc_${idx}" cx="155" cy="155" r="134" fill="none" stroke="${col}" stroke-width="16"
+              stroke-linecap="round" stroke-dasharray="842" stroke-dashoffset="842"/>
+          </svg>
+          <div class="sc-num" id="scnum_${idx}" style="color:${col};">${esc(sc.prefix || '')}0${esc(sc.suffix || '%')}</div>
+        </div>
+        <div class="sc-title" id="sct_${idx}" style="opacity:0;transform:translateY(18px);">${esc(sc.headline || SB.title)}</div>
+        ${sc.subtitle ? `<div class="sc-sub" id="scs_${idx}" style="opacity:0;">${esc(sc.subtitle)}</div>` : ''}
+      </div>`;
+  } else if (sc.type === 'visual_metaphor') {
+    const kind = (sc.metaphor || 'loss_scale').toLowerCase();
+    let svgInner = '';
+    if (kind === 'pie_split') {
+      svgInner = `<svg viewBox="0 0 520 340" width="520" height="340">
+        <g id="vmp_${idx}" transform="translate(260,170)">
+          <circle r="118" fill="rgba(16,185,129,0.16)" stroke="#10B981" stroke-width="3"/>
+          <path d="M0,0 L0,-118 A118,118 0 0,1 102,-59 Z" fill="#10B981" id="vmslice_${idx}"/>
+          <path d="M0,0 L102,-59 A118,118 0 0,1 102,59 Z" fill="rgba(56,189,248,0.55)" stroke="#080C14" stroke-width="3"/>
+          <path d="M0,0 L102,59 A118,118 0 0,1 0,118 Z" fill="rgba(245,158,11,0.45)" stroke="#080C14" stroke-width="3"/>
+          <path d="M0,0 L0,118 A118,118 0 0,1 -118,0 Z" fill="rgba(148,163,184,0.22)" stroke="#080C14" stroke-width="3"/>
+          <path d="M0,0 L-118,0 A118,118 0 0,1 0,-118 Z" fill="rgba(148,163,184,0.14)" stroke="#080C14" stroke-width="3"/>
+          <circle r="34" fill="#080C14" stroke="#34D399" stroke-width="2.5"/>
+          <text y="6" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="16" font-weight="800">₹10 Cr</text>
+        </g>
+      </svg>`;
+    } else if (kind === 'risk_shield') {
+      svgInner = `<svg viewBox="0 0 520 340" width="520" height="340">
+        <path id="vmsh_${idx}" d="M260 36 L376 82 V170 C376 242 324 290 260 314 C196 290 144 242 144 170 V82 Z"
+          fill="rgba(16,185,129,0.18)" stroke="#10B981" stroke-width="4.5"/>
+        <text x="260" y="168" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="24" font-weight="800">STOP LOSS</text>
+        <text x="260" y="202" text-anchor="middle" fill="#E2E8F0" font-family="sans-serif" font-size="16" font-weight="700">MAX RISK: 1%–2%</text>
+        <line id="vmarr_${idx}" x1="40" y1="60" x2="148" y2="140" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+      </svg>`;
+    } else if (kind === 'compounding_curve') {
+      svgInner = `<svg viewBox="0 0 540 340" width="540" height="340">
+        <line x1="48" y1="292" x2="500" y2="292" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <line x1="48" y1="40" x2="48" y2="292" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <path id="vmcc_${idx}" d="M 60 282 C 180 280, 310 260, 488 48" fill="none" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+        <circle id="vmdot_${idx}" cx="488" cy="48" r="11" fill="#F59E0B" opacity="0"/>
+        <text x="150" y="264" fill="#94A3B8" font-family="monospace" font-size="14">YR 1–3: SLOW</text>
+        <text x="392" y="72" fill="#34D399" font-family="monospace" font-size="16" font-weight="800">YR 10+: EXPLOSION</text>
+      </svg>`;
+    } else {
+      // loss_scale (2x Loss Aversion Balance Scale)
+      svgInner = `<svg viewBox="0 0 540 340" width="540" height="340">
+        <polygon points="270,295 235,320 305,320" fill="#475569"/>
+        <rect x="264" y="130" width="12" height="170" rx="6" fill="#64748B"/>
+        <g id="vmbeam_${idx}" transform="rotate(0 270 140)">
+          <rect x="86" y="134" width="368" height="12" rx="6" fill="#E2E8F0"/>
+          <line x1="112" y1="146" x2="112" y2="210" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="52" y="210" width="120" height="58" rx="14" fill="rgba(16,185,129,0.24)" stroke="#10B981" stroke-width="2.5"/>
+          <text x="112" y="236" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="16" font-weight="800">+₹10,000</text>
+          <text x="112" y="256" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="12">1× JOY</text>
+          <line x1="428" y1="146" x2="428" y2="210" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="368" y="210" width="120" height="68" rx="14" fill="rgba(239,68,68,0.28)" stroke="#EF4444" stroke-width="2.5"/>
+          <text x="428" y="240" text-anchor="middle" fill="#FCA5A5" font-family="monospace" font-size="17" font-weight="800">-₹10,000</text>
+          <text x="428" y="262" text-anchor="middle" fill="#FFE4E6" font-family="sans-serif" font-size="13" font-weight="800">2× PAIN</text>
+        </g>
+        <circle cx="270" cy="140" r="14" fill="#F59E0B" stroke="#080C14" stroke-width="3"/>
+      </svg>`;
+    }
+    el.innerHTML = `
+      <div class="vm-wrap">
+        <div class="kicker-pill">${esc(sc.kicker || sc.tag || 'VISUAL MECHANISM')}</div>
+        <div class="vm-title">${esc(sc.headline || SB.title)}</div>
+        <div class="vm-stage">${svgInner}</div>
+        ${sc.subtitle ? `<div class="vm-sub">${esc(sc.subtitle)}</div>` : ''}
       </div>`;
   } else {
     // golden_rule (default closer — hardened against blank quotes & non-trading default chips)
@@ -1047,6 +1586,233 @@ window.renderAt = function(t) {
         wb.style.opacity = (0.45 + (h / 34) * 0.55).toFixed(2);
       }
     }
+  } else if (sc.type === 'lesson_chapter') {
+    const steps = (sc.steps || []).length || 4;
+    for (let si = 0; si < steps; si++) {
+      const elS = document.getElementById(`lcs_${activeIdx}_${si}`);
+      if (elS) {
+        const sp = easeOutBack(clamp((prog - (0.10 + si * 0.14)) / 0.16));
+        elS.style.opacity = clamp(sp).toFixed(3);
+        elS.style.transform = `translateX(${((1 - sp) * -28).toFixed(1)}px)`;
+      }
+    }
+  } else if (sc.type === 'candle_replay') {
+    const g = document.getElementById('crc_' + activeIdx);
+    const ema = document.getElementById('crema_' + activeIdx);
+    if (g) {
+      const candles = Array.isArray(sc.candles) && sc.candles.length ? sc.candles : [
+        [270, 248, 282, 242], [248, 258, 266, 238], [258, 236, 264, 228], [236, 224, 245, 214],
+        [224, 232, 240, 218], [232, 210, 238, 198], [210, 192, 216, 184], [192, 198, 206, 186],
+        [198, 174, 202, 166], [174, 152, 180, 144], [152, 160, 168, 142], [160, 134, 165, 122],
+        [134, 108, 140, 96],  [108, 88,  114, 78]
+      ];
+      const shown = Math.max(1, Math.min(candles.length, Math.floor(clamp(prog / 0.82) * candles.length) + 1));
+      let svgC = '';
+      let pathD = '';
+      for (let i = 0; i < shown; i++) {
+        const [o, c, l, h] = candles[i];
+        const x = 44 + i * 40;
+        const bull = c < o;
+        const col = bull ? '#10B981' : '#EF4444';
+        const top = Math.min(o, c);
+        const bh = Math.max(8, Math.abs(o - c));
+        svgC += `<line x1="${x}" y1="${h}" x2="${x}" y2="${l}" stroke="${col}" stroke-width="2.4"/>`;
+        svgC += `<rect x="${x - 10}" y="${top}" width="20" height="${bh}" rx="3" fill="${col}"/>`;
+        const mid = (o + c) * 0.5;
+        pathD += (i === 0 ? `M ${x} ${mid}` : ` L ${x} ${mid}`);
+      }
+      g.innerHTML = svgC;
+      if (ema) ema.setAttribute('d', pathD);
+    }
+  } else if (sc.type === 'brain_trap') {
+    const fEl = document.getElementById('btf_' + activeIdx);
+    const mEl = document.getElementById('btm_' + activeIdx);
+    const cEl = document.getElementById('btc_' + activeIdx);
+    if (fEl) {
+      const fp = easeOutBack(clamp((prog - 0.08) / 0.18));
+      fEl.style.opacity = clamp(fp).toFixed(3);
+      fEl.style.transform = `translateX(${((1 - fp) * -34).toFixed(1)}px)`;
+    }
+    if (mEl) {
+      const mp = easeOutBack(clamp((prog - 0.34) / 0.18));
+      mEl.style.opacity = clamp(mp).toFixed(3);
+      mEl.style.transform = `translateX(${((1 - mp) * 34).toFixed(1)}px)`;
+    }
+    if (cEl) {
+      const cp = easeOutBack(clamp((prog - 0.62) / 0.16));
+      cEl.style.opacity = clamp(cp).toFixed(3);
+      cEl.style.transform = `scale(${(0.92 + 0.08 * cp).toFixed(3)})`;
+    }
+  } else if (sc.type === 'checklist_steps') {
+    const cnt = (sc.items || []).length || 3;
+    for (let ii = 0; ii < cnt; ii++) {
+      const it = document.getElementById(`cki_${activeIdx}_${ii}`);
+      const ic = document.getElementById(`ckb_${activeIdx}_${ii}`);
+      if (it) {
+        const ip = easeOutCubic(clamp((prog - (0.08 + ii * 0.18)) / 0.15));
+        it.style.opacity = ip.toFixed(3);
+        it.style.transform = `translateY(${((1 - ip) * 26).toFixed(1)}px)`;
+      }
+      if (ic) {
+        const bp = easeOutBack(clamp((prog - (0.14 + ii * 0.18)) / 0.14));
+        ic.style.transform = `scale(${(0.4 + 0.6 * clamp(bp)).toFixed(3)})`;
+      }
+    }
+  } else if (sc.type === 'chapter_intro') {
+    const eEl = document.getElementById('cie_' + activeIdx);
+    const pEl = document.getElementById('cip_' + activeIdx);
+    const tEl = document.getElementById('cit_' + activeIdx);
+    const lEl = document.getElementById('cil_' + activeIdx);
+    const sEl = document.getElementById('cis_' + activeIdx);
+    if (eEl) {
+      const ep = easeOutBack(clamp(prog / 0.25));
+      eEl.style.opacity = clamp(ep).toFixed(3);
+      eEl.style.transform = `scale(${(0.5 + 0.5 * ep).toFixed(3)})`;
+    }
+    if (pEl) {
+      const pp = easeOutCubic(clamp((prog - 0.12) / 0.22));
+      pEl.style.opacity = pp.toFixed(3);
+      pEl.style.transform = `translateY(${((1 - pp) * 16).toFixed(1)}px)`;
+    }
+    if (tEl) {
+      const tp = easeOutCubic(clamp((prog - 0.22) / 0.26));
+      tEl.style.opacity = tp.toFixed(3);
+      tEl.style.transform = `translateY(${((1 - tp) * 26).toFixed(1)}px)`;
+    }
+    if (lEl) {
+      const lp = easeOutCubic(clamp((prog - 0.36) / 0.28)) * 100;
+      lEl.style.width = lp.toFixed(1) + '%';
+    }
+    if (sEl) {
+      const sp = easeOutCubic(clamp((prog - 0.48) / 0.22));
+      sEl.style.opacity = sp.toFixed(3);
+      sEl.style.transform = `translateY(${((1 - sp) * 14).toFixed(1)}px)`;
+    }
+  } else if (sc.type === 'lesson_outro') {
+    const mEl = document.getElementById('lom_' + activeIdx);
+    const cEl = document.getElementById('loc_' + activeIdx);
+    const nEl = document.getElementById('lon_' + activeIdx);
+    const hEl = document.getElementById('loh_' + activeIdx);
+    if (mEl) {
+      const mp = easeOutCubic(clamp(prog / 0.24));
+      mEl.style.opacity = mp.toFixed(3);
+      mEl.style.transform = `scale(${(0.92 + 0.08 * mp).toFixed(3)})`;
+    }
+    if (cEl) {
+      const cp = easeOutBack(clamp((prog - 0.12) / 0.24));
+      cEl.style.transform = `scale(${(0.3 + 0.7 * cp).toFixed(3)})`;
+    }
+    if (nEl) {
+      const np = easeOutBack(clamp((prog - 0.34) / 0.24));
+      nEl.style.opacity = clamp(np).toFixed(3);
+      nEl.style.transform = `translateY(${((1 - np) * 26).toFixed(1)}px)`;
+    }
+    if (hEl) {
+      const hp = easeOutCubic(clamp((prog - 0.56) / 0.20));
+      hEl.style.opacity = hp.toFixed(3);
+    }
+  } else if (sc.type === 'orb_reveal') {
+    const rEl = document.getElementById('orbr_' + activeIdx);
+    const hEl = document.getElementById('orbh_' + activeIdx);
+    const sEl = document.getElementById('orbs_' + activeIdx);
+    if (rEl) {
+      const rp = easeOutBack(clamp(prog / 0.28));
+      const pulse = 1 + 0.045 * Math.sin(t * 4.5);
+      rEl.style.opacity = clamp(rp).toFixed(3);
+      rEl.style.transform = `scale(${((0.4 + 0.6 * rp) * pulse).toFixed(3)}) rotate(${(t * 36).toFixed(1)}deg)`;
+    }
+    if (hEl) {
+      const hp = easeOutCubic(clamp((prog - 0.16) / 0.24));
+      hEl.style.opacity = hp.toFixed(3);
+      hEl.style.transform = `translateY(${((1 - hp) * 24).toFixed(1)}px)`;
+    }
+    if (sEl) {
+      const sp = easeOutCubic(clamp((prog - 0.34) / 0.22));
+      sEl.style.opacity = sp.toFixed(3);
+      sEl.style.transform = `translateY(${((1 - sp) * 16).toFixed(1)}px)`;
+    }
+  } else if (sc.type === 'ui_walkthrough') {
+    const win = document.getElementById('uiww_' + activeIdx);
+    const cur = document.getElementById('uiwcur_' + activeIdx);
+    const rip = document.getElementById('uiwrip_' + activeIdx);
+    const cta = document.getElementById('uiwcta_' + activeIdx);
+    const rowsCnt = (sc.rows || []).length || 3;
+    const activeRow = Math.min(rowsCnt - 1, Math.floor(clamp((prog - 0.08) / 0.52) * rowsCnt));
+    for (let ri = 0; ri < rowsCnt; ri++) {
+      const rEl = document.getElementById(`uiwr_${activeIdx}_${ri}`);
+      if (rEl) { if (ri === activeRow && prog < 0.66) rEl.classList.add('active'); else rEl.classList.remove('active'); }
+    }
+    if (win) {
+      const zoomW = 0.94 + 0.12 * easeOutCubic(clamp((prog - 0.55) / 0.35));
+      const ry = (0.5 - prog) * 10;
+      const rx = 5 - prog * 5;
+      win.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${zoomW.toFixed(3)})`;
+    }
+    if (cur) {
+      // Smooth cursor glide from top-right -> active row -> CTA button at prog 0.68
+      const cx = prog < 0.65 ? (510 - prog * 240) : 330;
+      const cy = prog < 0.65 ? (110 + prog * 310) : (110 + 0.65 * 310 + easeOutCubic(clamp((prog - 0.65) / 0.15)) * 75);
+      const clickScale = (prog > 0.76 && prog < 0.84) ? 0.82 : 1.0;
+      cur.style.left = cx.toFixed(1) + 'px';
+      cur.style.top = cy.toFixed(1) + 'px';
+      cur.style.transform = `scale(${clickScale})`;
+      if (rip) {
+        if (prog >= 0.77 && prog <= 0.94) {
+          const rp = (prog - 0.77) / 0.17;
+          rip.style.left = (cx - 26).toFixed(1) + 'px';
+          rip.style.top = (cy - 26).toFixed(1) + 'px';
+          rip.style.opacity = (1 - rp).toFixed(3);
+          rip.style.transform = `scale(${(0.4 + rp * 1.4).toFixed(3)})`;
+        } else {
+          rip.style.opacity = '0';
+        }
+      }
+    }
+    if (cta) {
+      cta.style.transform = (prog > 0.76 && prog < 0.85) ? 'scale(0.96)' : 'scale(1)';
+    }
+  } else if (sc.type === 'stat_counter') {
+    const numEl = document.getElementById('scnum_' + activeIdx);
+    const arcEl = document.getElementById('scarc_' + activeIdx);
+    const tEl = document.getElementById('sct_' + activeIdx);
+    const sEl = document.getElementById('scs_' + activeIdx);
+    const startV = Number(sc.start_val || 0);
+    const endV = Number(sc.end_val !== undefined ? sc.end_val : 87.7);
+    const dec = Number(sc.decimals !== undefined ? sc.decimals : (String(endV).includes('.') ? 1 : 0));
+    const pct = Number(sc.ring_pct !== undefined ? sc.ring_pct : Math.min(100, endV));
+    const cp = easeOutCubic(clamp(prog / 0.56));
+    if (numEl) {
+      const val = startV + (endV - startV) * cp;
+      numEl.textContent = `${sc.prefix || ''}${val.toFixed(dec)}${sc.suffix !== undefined ? sc.suffix : '%'}`;
+    }
+    if (arcEl) {
+      arcEl.style.strokeDashoffset = (842 * (1 - (pct / 100) * cp)).toFixed(1);
+    }
+    if (tEl) {
+      const tp = easeOutCubic(clamp((prog - 0.25) / 0.24));
+      tEl.style.opacity = tp.toFixed(3);
+      tEl.style.transform = `translateY(${((1 - tp) * 18).toFixed(1)}px)`;
+    }
+    if (sEl) {
+      sEl.style.opacity = easeOutCubic(clamp((prog - 0.44) / 0.22)).toFixed(3);
+    }
+  } else if (sc.type === 'visual_metaphor') {
+    const beam = document.getElementById('vmbeam_' + activeIdx);
+    if (beam) {
+      const ang = easeOutBack(clamp((prog - 0.12) / 0.42)) * 16;
+      beam.setAttribute('transform', `rotate(${ang.toFixed(2)} 270 140)`);
+    }
+    const sl = document.getElementById('vmslice_' + activeIdx);
+    if (sl) {
+      const dx = easeOutBack(clamp((prog - 0.15) / 0.35)) * 22;
+      sl.setAttribute('transform', `translate(${dx.toFixed(1)}, ${(-dx * 0.7).toFixed(1)})`);
+    }
+    const cc = document.getElementById('vmcc_' + activeIdx);
+    if (cc) {
+      cc.style.strokeDashoffset = (600 * (1 - easeOutCubic(clamp(prog / 0.65)))).toFixed(1);
+      const dt = document.getElementById('vmdot_' + activeIdx);
+      if (dt) dt.setAttribute('opacity', prog > 0.62 ? '1' : '0');
+    }
   } else {
     for (let ci = 0; ci < 10; ci++) {
       const cell = document.getElementById(`pc_${activeIdx}_${ci}`);
@@ -1059,6 +1825,14 @@ window.renderAt = function(t) {
     const rp = easeOutBack(clamp((prog - 0.42) / 0.16));
     const rb = document.getElementById('rb_' + activeIdx);
     if (rb) { rb.style.opacity = clamp(rp).toFixed(3); rb.style.transform = `scale(${(0.86 + 0.14 * rp).toFixed(3)})`; }
+  }
+
+  // Living Aurora Mesh Animation (7350.mp4 Silicon Launch World)
+  if (WORLD === 'aurora_launch') {
+    const b1 = document.getElementById('ab1'), b2 = document.getElementById('ab2'), b3 = document.getElementById('ab3');
+    if (b1) b1.style.transform = `translate(${(Math.sin(t * 0.9) * 90).toFixed(1)}px, ${(Math.cos(t * 0.7) * 70).toFixed(1)}px)`;
+    if (b2) b2.style.transform = `translate(${(Math.cos(t * 0.8) * -100).toFixed(1)}px, ${(Math.sin(t * 0.6) * 85).toFixed(1)}px)`;
+    if (b3) b3.style.transform = `translate(${(Math.sin(t * 1.1) * 80).toFixed(1)}px, ${(Math.cos(t * 0.9) * -65).toFixed(1)}px)`;
   }
 
   // Dynamic Multi-Atmosphere Canvas FX (rain, embers, fog, grid_sparks, gold_dust, none)

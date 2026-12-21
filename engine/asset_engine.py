@@ -122,9 +122,11 @@ def fetch_hf_vault_media(
         return None
 
     used = used_ids if used_ids is not None else set()
+    allow_video = os.getenv("ALLOW_VAULT_VIDEO", "0").strip() == "1"
+    allowed_types = ("video", "image") if allow_video else ("image",)
     candidates = [
         it for it in manifest.get("items", [])
-        if it.get("type") in ("video", "image") and it.get("path") and it.get("id") not in used
+        if it.get("type") in allowed_types and it.get("path") and it.get("id") not in used
     ]
     if not candidates:
         return None

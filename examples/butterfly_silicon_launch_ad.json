@@ -1,0 +1,70 @@
+{
+  "title": "Meet Butterfly — Trading Made Honest",
+  "preset": "silicon_launch",
+  "tag": "BUTTERFLY • LAUNCH",
+  "language": "en-US",
+  "scenes": [
+    {
+      "type": "orb_reveal",
+      "transition_in": "cut",
+      "tag": "INTRODUCING",
+      "kicker": "ZERO SCAMS • ZERO FEES",
+      "orb_symbol": "◈",
+      "headline": "Meet Butterfly.",
+      "accent_word": "Trading made honest.",
+      "subtitle": "India's free 120-lesson market academy & simulator.",
+      "narration": "Learning the stock market is tough. We just made it crystal clear. Meet Butterfly."
+    },
+    {
+      "type": "ui_walkthrough",
+      "transition_in": "split_curtain",
+      "tag": "LIVE PRODUCT",
+      "kicker": "HOW IT WORKS",
+      "window_title": "BUTTERFLY • MARKET ACADEMY",
+      "rows": [
+        {
+          "label": "120-Lesson India Roadmap",
+          "sub": "SEBI-safe • Hindi & English",
+          "pill": "FREE"
+        },
+        {
+          "label": "₹10L Paper Trading Dojo",
+          "sub": "Practice risk-free before real money",
+          "pill": "LIVE"
+        },
+        {
+          "label": "Psychology & Book Shorts",
+          "sub": "Master FOMO & Loss Aversion",
+          "pill": "DAILY"
+        }
+      ],
+      "cta_text": "Start Free Academy →",
+      "narration": "Pick your level, practice with virtual capital, and master real risk discipline before risking one rupee."
+    },
+    {
+      "type": "stat_counter",
+      "transition_in": "zoom_punch",
+      "tag": "SEBI FY26 DATA",
+      "kicker": "THE HARD TRUTH",
+      "start_val": 0,
+      "end_val": 87.7,
+      "decimals": 1,
+      "suffix": "%",
+      "ring_pct": 87.7,
+      "tone": "danger",
+      "headline": "Individual F&O Traders Lost Money in FY26",
+      "subtitle": "Don't learn by losing real savings. Learn the math first.",
+      "narration": "SEBI data shows 87.7 percent of individual F and O traders lost money. Learn the rules before you trade."
+    },
+    {
+      "type": "visual_metaphor",
+      "transition_in": "iris_wipe",
+      "tag": "BRAIN TRAP",
+      "kicker": "DANIEL KAHNEMAN • LOSS AVERSION",
+      "metaphor": "loss_scale",
+      "headline": "Why Losses Hurt 2× More Than Gains",
+      "subtitle": "Butterfly trains your psychology before your first real trade.",
+      "narration": "Your brain feels losses twice as painfully as gains. Butterfly trains your discipline first."
+    }
+  ]
+}
