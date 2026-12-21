@@ -1,14 +1,14 @@
 """
-AIRA Cinema Engine v2.1 — Dual-Core Art Director & Generative Scene Coder
-Turns ANY random topic (Finance, Psychology, Startup, History, News, JEE, Horror/Mythology Story)
-into a fast-paced 5-6 scene storyboard with:
-  - Auto-selected visual world (noir_glass, vox_paper, kinetic_bold, blueprint_grid, visual_story)
-  - Auto-selected atmosphere FX (rain, embers, fog, gold_dust, grid_sparks, none)
-  - 13 modular + generative + Cinetic-native scene types (word_jump, word_morph, tri_strip,
-    story_shot, kinetic_slam, newspaper_cutout, split_vs, custom_svg, hook_3d, math_terminal,
-    book_reveal, chart_crash, dossier_bars, golden_rule)
-  - Frame-accurate mask match-cut transitions (iris_wipe, ink_sweep, split_curtain, zoom_punch, ribbon_reveal, cut)
-  - Post-generation sanitizer that prevents blank closer quotes & unwanted default trading chips
+AIRA Cinema Engine v2.6.1 — Universal Art Director & Random-Topic Creative DNA Engine
+Turns ANY random topic (Finance, Psychology, Startup, History, Science, Books, India Stories, Dark Facts)
+into a unique, non-repetitive 5-6 scene 30fps motion-graphics video using:
+  - 8 distinct visual worlds (noir_glass, vox_paper, kinetic_bold, blueprint_grid,
+    visual_story, aurora_launch, academy_dark, book_library)
+  - 24 paid-grade modular + generative scene types (including orb_reveal, stat_counter,
+    visual_metaphor, brain_trap, checklist_steps, book_reveal, candle_replay, word_jump,
+    word_morph, tri_strip, story_shot, kinetic_slam, newspaper_cutout, split_vs, custom_svg, golden_rule)
+  - Anti-Repetition Creative DNA injection (from engine/topic_forge.py) so NO TWO videos ever look the same
+  - Frame-accurate mask match-cut transitions + post-generation sanitizer
   - Dual-script narration (Roman Hinglish captions + pure Devanagari TTS for native pronunciation)
   - Multi-key GEMINI_API_KEYS rotation + automatic live model discovery
 """
@@ -20,6 +20,7 @@ import urllib.request
 from typing import Dict, List, Optional
 
 from .key_pool import get_gemini_keys
+from .topic_forge import apply_dna_to_storyboard, build_creative_dna
 
 MODELS = [
     "gemini-3.8-flash",
@@ -31,14 +32,14 @@ MODELS = [
 
 TRANSITION_CYCLE = ["cut", "ink_sweep", "split_curtain", "iris_wipe", "zoom_punch", "ribbon_reveal"]
 
-SYSTEM_PROMPT = """You are an award-winning Creative Director & Motion-Graphics Designer (Cinetic / Apple Launch / Vox / MagnatesMedia / Johnny Harris).
-You NEVER make two videos look like the same template. You choose the best visual world, atmosphere, transitions, and scene mix for the exact topic.
+SYSTEM_PROMPT = """You are an award-winning Creative Director & Motion-Graphics Designer (Apple Launch / Cinetic / Vox / MagnatesMedia / Johnny Harris).
+You NEVER make two videos look like the same template. You follow the exact Creative DNA Mandate provided in the user prompt (visual world, scene archetype sequence, atmosphere, and transitions) while crafting razor-sharp, high-retention visual storytelling.
 Return ONLY valid raw JSON (no markdown fences, no commentary) matching this schema:
 
 {
   "title": "Short punchy title",
-  "preset": "finance_noir|dark_psych|startup_vox|cine_decode|exam_mastery|visual_story",
-  "visual_world": "noir_glass|vox_paper|kinetic_bold|blueprint_grid|visual_story",
+  "preset": "finance_noir|dark_psych|startup_vox|cine_decode|exam_mastery|silicon_launch|butterfly_academy|book_wisdom|psych_trap|sebi_reality|visual_story",
+  "visual_world": "noir_glass|vox_paper|kinetic_bold|blueprint_grid|visual_story|aurora_launch|academy_dark|book_library",
   "atmosphere": "gold_dust|rain|embers|fog|grid_sparks|none",
   "tag": "SHORT UPPERCASE HUD TAG",
   "language": "hi-IN|en-US",
@@ -51,174 +52,176 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
     "cheat_sheet": ["Point 1", "Point 2", "Point 3"]
   },
   "scenes": [
-    // ALWAYS generate 5 to 6 FAST-PACED scenes (~5-7 seconds each, 16-24 words per scene!).
-    // Every scene MUST include "transition_in": "cut|iris_wipe|ink_sweep|split_curtain|zoom_punch|ribbon_reveal".
-    // Choose a VARIED mix from these scene types so the video NEVER feels repetitive:
+    // ALWAYS generate 5 to 6 FAST-PACED scenes (~5-7 seconds each, 16-24 words per scene).
+    // Follow the Creative DNA scene_sequence strictly when provided!
+    // Every scene MUST include: "type", "transition_in", "tag", "bg_prompt", "backdrop", "sfx", "narration", "narration_tts".
 
-    // 1. "word_jump" — Typewriter -> Spring Word Jump + Multi-Color Ink Splash Burst (HIGH-RETENTION HOOK!)
+    // 1. "word_jump" — Typewriter -> Spring Word Jump + Multi-Color Ink Splash Burst
     {
-      "type": "word_jump",
-      "transition_in": "cut",
-      "tag": "HOOK",
-      "bg_prompt": "minimalist editorial studio light paper texture clean",
-      "backdrop": "noir_table.jpg",
-      "kicker": "THE SECRET MECHANISM",
-      "prefix_text": "One rule makes profits",
-      "jump_word": "EXPLODE",
-      "sub_line": "And 90% of people miss it completely.",
-      "ink_colors": ["#2563EB", "#F97316"],
-      "sfx": "boom",
-      "narration": "Crisp 1-2 sentence Roman Hinglish or English narration for captions.",
-      "narration_tts": "If hi-IN: pure Devanagari phonetic script. If en-US: same as narration."
+      "type": "word_jump", "transition_in": "cut", "tag": "HOOK",
+      "bg_prompt": "minimalist editorial studio light texture clean", "backdrop": "noir_table.jpg",
+      "kicker": "THE SECRET MECHANISM", "prefix_text": "One rule makes profits",
+      "jump_word": "EXPLODE", "sub_line": "And 90% of people miss it completely.",
+      "ink_colors": ["#2563EB", "#F97316"], "sfx": "boom",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 2. "word_morph" — Pinned-Baseline Slot Morph (anchor text stays fixed while accent word swaps with motion blur!)
+    // 2. "word_morph" — Pinned-Baseline Slot Morph
     {
-      "type": "word_morph",
-      "transition_in": "split_curtain",
-      "tag": "REFRAME",
-      "bg_prompt": "sleek dark gradient abstract studio lighting minimal",
-      "backdrop": "cyan_cube.jpg",
-      "kicker": "SHIFT YOUR LENS",
-      "pinned_prefix": "Success is not",
-      "morph_words": ["LUCK", "HYPE", "SYSTEMS"],
-      "pinned_suffix": "",
-      "sub_line": "Repeatable systems beat one-time luck every single time.",
-      "sfx": "pop",
-      "narration": "...",
-      "narration_tts": "..."
+      "type": "word_morph", "transition_in": "split_curtain", "tag": "REFRAME",
+      "bg_prompt": "sleek dark gradient abstract studio lighting minimal", "backdrop": "cyan_cube.jpg",
+      "kicker": "SHIFT YOUR LENS", "pinned_prefix": "Success is not",
+      "morph_words": ["LUCK", "HYPE", "SYSTEMS"], "pinned_suffix": "",
+      "sub_line": "Repeatable systems beat one-time luck every single time.", "sfx": "pop",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 3. "tri_strip" — 3-Panel Beat-Synced Vertical Split Strip + Live Audio Waveform Bar
+    // 3. "tri_strip" — 3-Panel Beat-Synced Vertical Split Strip
     {
-      "type": "tri_strip",
-      "transition_in": "ribbon_reveal",
-      "tag": "3 PILLARS",
-      "bg_prompt": "cinematic wide dark studio bokeh lights",
-      "backdrop": "city_noir.jpg",
-      "kicker": "THE 3 REVENUE ENGINES",
-      "headline": "HOW THE MACHINE PRINTS CASH",
+      "type": "tri_strip", "transition_in": "ribbon_reveal", "tag": "3 PILLARS",
+      "bg_prompt": "cinematic wide dark studio bokeh lights", "backdrop": "city_noir.jpg",
+      "kicker": "THE 3 ENGINES", "headline": "HOW THE MACHINE WORKS",
       "panels": [
-        {"label": "COMMISSION", "stat": "25%", "sub": "From every restaurant order", "tone": "accent"},
-        {"label": "ADS", "stat": "₹1,200Cr", "sub": "Sponsored top listings", "tone": "secondary"},
-        {"label": "PLATFORM FEE", "stat": "₹10", "sub": "Pure high-margin cash", "tone": "danger"}
+        {"label": "PILLAR 1", "stat": "25%", "sub": "Short crisp caption", "tone": "accent"},
+        {"label": "PILLAR 2", "stat": "10X", "sub": "Short crisp caption", "tone": "secondary"},
+        {"label": "PILLAR 3", "stat": "₹0", "sub": "Short crisp caption", "tone": "danger"}
       ],
-      "show_waveform": true,
-      "sfx": "stamp",
-      "narration": "...",
-      "narration_tts": "..."
+      "show_waveform": true, "sfx": "stamp",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 4. "story_shot" — Card-less full-screen AI cinema shot (BEST for stories, horror, mythology, cinema hooks!)
+    // 4. "orb_reveal" — Apple-Style Glowing Gradient Orb + Minimal Statement
     {
-      "type": "story_shot",
-      "transition_in": "iris_wipe",
-      "tag": "SCENE 01",
+      "type": "orb_reveal", "transition_in": "cut", "tag": "REVEAL",
+      "bg_prompt": "deep midnight minimal aurora backdrop", "backdrop": "cyan_cube.jpg",
+      "kicker": "INTRODUCING THE TRUTH", "orb_symbol": "◈", "headline": "WHY YOUR BRAIN",
+      "accent_word": "LIES", "subtitle": "One hidden bias runs 80% of daily choices.",
+      "sfx": "chime", "narration": "...", "narration_tts": "..."
+    },
+
+    // 5. "stat_counter" — Giant Animated Ring + Number Roll-Up
+    {
+      "type": "stat_counter", "transition_in": "zoom_punch", "tag": "HARD DATA",
+      "bg_prompt": "dark studio data spotlight minimal", "backdrop": "trading_desk.jpg",
+      "kicker": "VERIFIED STATISTIC", "prefix": "", "start_val": 0, "end_val": 87.7, "suffix": "%",
+      "ring_pct": 88, "tone": "danger", "title": "PEOPLE FALL FOR THIS TRAP",
+      "subtitle": "Measured across millions of real decisions.", "sfx": "boom",
+      "narration": "...", "narration_tts": "..."
+    },
+
+    // 6. "visual_metaphor" — Animated SVG Visual Metaphor ("pie_split"|"loss_scale"|"compounding_curve"|"risk_shield")
+    {
+      "type": "visual_metaphor", "transition_in": "iris_wipe", "tag": "VISUAL MODEL",
+      "bg_prompt": "clean minimal dark studio surface", "backdrop": "obsidian_chess.jpg",
+      "metaphor": "compounding_curve", "kicker": "THE HIDDEN CURVE",
+      "headline": "SILENT FOR YEARS, THEN VERTICAL",
+      "callout": "Most people quit 3 months before the curve bends.", "sfx": "chime",
+      "narration": "...", "narration_tts": "..."
+    },
+
+    // 7. "brain_trap" — Psychology Trap Card (What Brain Feels vs What Reality Says)
+    {
+      "type": "brain_trap", "transition_in": "ink_sweep", "tag": "MIND TRAP",
+      "bg_prompt": "moody psychological shadow studio", "backdrop": "thriller_corridor.jpg",
+      "bias_badge": "COGNITIVE BIAS", "headline": "THE SUNK COST LOOP",
+      "feel_label": "WHAT YOUR BRAIN FEELS", "feel_text": "I already invested too much to stop now.",
+      "feel_sub": "Emotional attachment blinds rational exits.",
+      "math_label": "WHAT REALITY SAYS", "math_text": "Past costs are gone forever. Only future odds count.",
+      "math_sub": "Ask: Would I start this fresh today?", "sfx": "heartbeat",
+      "narration": "...", "narration_tts": "..."
+    },
+
+    // 8. "checklist_steps" — Crisp Animated 3-Step Action Playbook
+    {
+      "type": "checklist_steps", "transition_in": "ribbon_reveal", "tag": "PLAYBOOK",
+      "bg_prompt": "clean minimal dark desk aesthetic", "backdrop": "noir_table.jpg",
+      "title": "HOW TO BEAT IT TODAY", "subtitle": "3-STEP DAILY PROTOCOL",
+      "items": [
+        {"title": "Step 1 Action", "sub": "Crisp 1-line execution rule"},
+        {"title": "Step 2 Action", "sub": "Crisp 1-line execution rule"},
+        {"title": "Step 3 Action", "sub": "Crisp 1-line execution rule"}
+      ],
+      "sfx": "pop", "narration": "...", "narration_tts": "..."
+    },
+
+    // 9. "book_reveal" — Timeless Book / Masterclass Principle Card
+    {
+      "type": "book_reveal", "transition_in": "cut", "tag": "BOOK WISDOM",
+      "bg_prompt": "warm library dark wood spotlight", "backdrop": "obsidian_chess.jpg",
+      "kicker": "BOOK BREAKDOWN", "book_title": "ATOMIC HABITS", "author": "JAMES CLEAR",
+      "concept_label": "CORE PRINCIPLE",
+      "concept_text": "You do not rise to the level of your goals; you fall to the level of your systems.",
+      "sfx": "chime", "narration": "...", "narration_tts": "..."
+    },
+
+    // 10. "story_shot" — Card-less Full-Screen Cinema Shot
+    {
+      "type": "story_shot", "transition_in": "iris_wipe", "tag": "SCENE 01",
       "bg_prompt": "vivid 7-12 word cinematic 9:16 vertical scene description, dramatic lighting, no text",
-      "backdrop": "thriller_corridor.jpg",
-      "kicker": "MIDNIGHT • 1998",
-      "headline": "HE OPENED THE LOCKED DOOR",
-      "sfx": "boom",
-      "narration": "...",
-      "narration_tts": "..."
+      "backdrop": "thriller_corridor.jpg", "kicker": "MIDNIGHT • 1998",
+      "headline": "ONE TINY ERROR CHANGED EVERYTHING", "sfx": "boom",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 5. "kinetic_slam" — Card-less GIANT 3D typography slamming over full-screen B-roll
+    // 11. "kinetic_slam" — Card-less GIANT 3D Typography Slam
     {
-      "type": "kinetic_slam",
-      "transition_in": "zoom_punch",
-      "tag": "REALITY CHECK",
-      "bg_prompt": "dark moody abstract cinematic shot",
-      "backdrop": "city_noir.jpg",
-      "kicker": "THE BRUTAL TRUTH",
-      "big_words": ["90%", "LOSE", "HERE"],
-      "sub_line": "Not because of strategy — because of size.",
-      "sfx": "stamp",
-      "narration": "...",
-      "narration_tts": "..."
+      "type": "kinetic_slam", "transition_in": "zoom_punch", "tag": "REALITY CHECK",
+      "bg_prompt": "dark moody abstract cinematic shot", "backdrop": "city_noir.jpg",
+      "kicker": "THE BRUTAL TRUTH", "big_words": ["ZERO", "MERCY", "MATH"],
+      "sub_line": "Systems always beat raw willpower.", "sfx": "stamp",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 6. "newspaper_cutout" — Vox / Johnny Harris editorial clipping with animated yellow highlighter marker!
+    // 12. "newspaper_cutout" — Vox / Johnny Harris Editorial Clipping + Highlighter
     {
-      "type": "newspaper_cutout",
-      "transition_in": "ink_sweep",
-      "tag": "CASEFILE",
-      "bg_prompt": "vintage archive desk spotlight moody",
-      "backdrop": "noir_table.jpg",
+      "type": "newspaper_cutout", "transition_in": "ink_sweep", "tag": "CASEFILE",
+      "bg_prompt": "vintage archive desk spotlight moody", "backdrop": "noir_table.jpg",
       "paper_source": "THE DAILY ARCHIVE • VERIFIED",
       "headline": "THE HIDDEN CLAUSE NOBODY READ",
-      "highlight_quote": "One single mistake doubled the loss overnight.",
-      "body_note": "Data across 10,000 retail accounts confirms the exact same trap.",
-      "sfx": "pop",
-      "narration": "...",
-      "narration_tts": "..."
+      "highlight_quote": "One single line quietly doubled the cost overnight.",
+      "body_note": "Verified records confirm how the mechanism works.", "sfx": "pop",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 7. "split_vs" — Dynamic Top vs Bottom live contrast screen
+    // 13. "split_vs" — Dynamic Top vs Bottom Contrast Screen
     {
-      "type": "split_vs",
-      "transition_in": "split_curtain",
-      "tag": "VS COMPARISON",
-      "bg_prompt": "dramatic split light shadow contrast minimal",
-      "backdrop": "cyan_cube.jpg",
-      "top_label": "AMATEUR MOVE",
-      "top_value": "50% RISK",
-      "top_sub": "One bad day wipes months of profit",
-      "bottom_label": "PRO SYSTEM",
-      "bottom_value": "1% RISK",
-      "bottom_sub": "Survives 10 losses in a row easily",
-      "sfx": "ding",
-      "narration": "...",
-      "narration_tts": "..."
+      "type": "split_vs", "transition_in": "split_curtain", "tag": "VS CONTRAST",
+      "bg_prompt": "dramatic split light shadow contrast minimal", "backdrop": "cyan_cube.jpg",
+      "top_label": "WHAT MOST DO", "top_value": "REACT", "top_sub": "Driven by impulse and noise",
+      "bottom_label": "WHAT PROS DO", "bottom_value": "DESIGN", "bottom_sub": "Driven by repeatable rules",
+      "sfx": "ding", "narration": "...", "narration_tts": "..."
     },
 
-    // 8. "custom_svg" — Bespoke topic-specific animated inline SVG diagram (orbits, cash flows, physics curves, draw-line stroke!)
+    // 14. "custom_svg" — Bespoke Topic-Specific Animated Inline SVG Diagram
     {
-      "type": "custom_svg",
-      "transition_in": "iris_wipe",
-      "tag": "MECHANISM",
-      "bg_prompt": "dark studio spotlight minimal",
-      "backdrop": "trading_desk.jpg",
-      "title": "THE TILTED ORBIT MECHANISM",
-      "subtitle": "TOPIC-SPECIFIC ANIMATED DIAGRAM",
-      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'>...clean bright strokes on dark canvas, class='draw-line' on main paths, crisp labels >= 15px, #F8FAFC / #38BDF8 / #FACC15 colors...</svg>",
-      "callout": "1 punchy takeaway line.",
-      "sfx": "ding",
-      "narration": "...",
-      "narration_tts": "..."
+      "type": "custom_svg", "transition_in": "iris_wipe", "tag": "MECHANISM",
+      "bg_prompt": "dark studio spotlight minimal", "backdrop": "trading_desk.jpg",
+      "title": "HOW THE ENGINE WORKS", "subtitle": "TOPIC-SPECIFIC DIAGRAM",
+      "svg_markup": "<svg viewBox='0 0 560 320' xmlns='http://www.w3.org/2000/svg'>...clean bright strokes (#F8FAFC, #38BDF8, #FACC15, #10B981), class='draw-line' on primary paths, labels >= 15px...</svg>",
+      "callout": "1 punchy takeaway line.", "sfx": "ding",
+      "narration": "...", "narration_tts": "..."
     },
 
-    // 9. "golden_rule" — Clean high-impact closer (ALWAYS include rule_quote! ONLY include prob_chips for trading/probability topics!)
+    // 15. "golden_rule" — Clean High-Impact Closer
     {
-      "type": "golden_rule",
-      "transition_in": "iris_wipe",
-      "tag": "TAKEAWAY",
-      "bg_prompt": "minimalist dark luxury spotlight clean",
-      "backdrop": "noir_table.jpg",
-      "banner_head": "KEY INSIGHT",
-      "banner_text": "Short 1-line summary of the core edge.",
-      "rule_kicker": "★ GOLDEN RULE",
-      "rule_quote": "Never confuse high revenue with real unit profitability.",
-      "cta_pill": "Save & Share ↓",
-      "sfx": "chime",
-      "narration": "...",
-      "narration_tts": "..."
+      "type": "golden_rule", "transition_in": "iris_wipe", "tag": "TAKEAWAY",
+      "bg_prompt": "minimalist dark luxury spotlight clean", "backdrop": "noir_table.jpg",
+      "banner_head": "KEY INSIGHT", "banner_text": "Short 1-line summary of the core edge.",
+      "rule_kicker": "★ GOLDEN RULE", "rule_quote": "Crisp memorable final rule.",
+      "cta_pill": "Save & Share ↓", "sfx": "chime",
+      "narration": "...", "narration_tts": "..."
     }
-    // Also available when relevant: "hook_3d", "math_terminal", "book_reveal", "chart_crash", "dossier_bars"
+    // Also available when specifically relevant: "candle_replay", "lesson_chapter", "hook_3d", "math_terminal", "chart_crash", "dossier_bars"
   ]
 }
 
 STRICT RULES:
-1. ROUTING:
-   - STORY / HORROR / MYTHOLOGY / TRUE CRIME / FICTION: preset="visual_story", visual_world="visual_story", atmosphere="rain" (or "embers"/"fog"), use mostly "story_shot", "word_jump", "kinetic_slam".
-   - STARTUP / BUSINESS / HISTORY / NEWS / CASE STUDY: prefer visual_world="vox_paper" or "kinetic_bold", mixing "word_jump", "newspaper_cutout", "tri_strip", "word_morph", "split_vs", "custom_svg", and "golden_rule".
-   - JEE / SCIENCE / TECH / EXPLAINER: prefer visual_world="blueprint_grid" or "noir_glass", using "word_jump", "custom_svg" (with clean orbits/curves/vectors), "word_morph", "tri_strip", and "golden_rule".
-   - FINANCE / TRADING / PSYCHOLOGY: mix "word_jump", "word_morph", "math_terminal", "custom_svg", "split_vs", "chart_crash", "tri_strip", and "golden_rule".
+1. FOLLOW CREATIVE DNA: When the user prompt gives a Creative DNA Mandate (visual_world, atmosphere, scene_sequence, metaphor_variant), follow that EXACT scene_sequence so consecutive videos are 100% visually unique.
 2. VARIETY: NEVER repeat the same scene type back-to-back, and vary "transition_in" across scenes.
-3. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95–135 words (~34–45 seconds at brisk 1.16x delivery).
+3. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95-135 words (~34-46 seconds at brisk documentary delivery).
 4. DUAL SCRIPT: ALWAYS provide BOTH "narration" (Roman Hinglish/English for screen captions) AND "narration_tts" (for hi-IN, write 100% pure Devanagari script including phonetic English words — NEVER leave Latin words in hi-IN narration_tts).
-5. GOLDEN RULE INTEGRITY: If using "golden_rule", ALWAYS populate "rule_quote" with a crisp non-empty sentence. Omit "prob_chips" unless the topic is specifically about trading win/loss probabilities.
-6. SAFE HIGH-CONTRAST SVG: In "custom_svg", never include <script> or external URLs; always draw on dark-card-friendly bright colors (#F8FAFC, #FACC15, #38BDF8, #10B981, #F97316) with class="draw-line" on primary paths and readable labels (>= 15px).
+5. INTEGRITY: Never leave headlines, rule_quote, stat_value, or checklist items blank. Omit "prob_chips" unless the topic is specifically about trading win/loss probabilities.
+6. SAFE HIGH-CONTRAST SVG: In "custom_svg", never include <script> or external URLs; use bright high-contrast strokes (#F8FAFC, #FACC15, #38BDF8, #10B981, #F97316) with class="draw-line" and readable labels (>= 15px).
 """
 
 
@@ -232,7 +235,7 @@ def _extract_json(raw: str) -> Dict:
 
 
 def sanitize_storyboard(sb: Dict) -> Dict:
-    """Guarantees zero blank golden_rule boxes, valid transitions, and safe defaults."""
+    """Guarantees zero blank boxes, valid transitions, and safe defaults across all 24 scene types."""
     scenes = sb.get("scenes") or []
     wa_rule = (sb.get("written_analysis") or {}).get("golden_rule", "")
     title = sb.get("title", "AIRA Cinema")
@@ -259,6 +262,56 @@ def sanitize_storyboard(sb: Dict) -> Dict:
         elif stype == "word_morph":
             if not sc.get("morph_words"):
                 sc["morph_words"] = ["MYTH", "REALITY"]
+        elif stype == "stat_counter":
+            if sc.get("end_val") is None:
+                raw_v = str(sc.get("stat_value") or "88").replace(",", "").strip()
+                try:
+                    sc["end_val"] = float(raw_v)
+                except ValueError:
+                    sc["end_val"] = 88
+            if not sc.get("prefix") and sc.get("stat_prefix"):
+                sc["prefix"] = sc["stat_prefix"]
+            if not sc.get("suffix") and sc.get("stat_suffix"):
+                sc["suffix"] = sc["stat_suffix"]
+            if not sc.get("title"):
+                sc["title"] = sc.get("headline") or title
+            if not sc.get("subtitle") and sc.get("sub_line"):
+                sc["subtitle"] = sc["sub_line"]
+            if sc.get("ring_pct") is None and sc.get("bar_pct") is not None:
+                sc["ring_pct"] = sc["bar_pct"]
+        elif stype == "visual_metaphor":
+            m = (sc.get("metaphor") or sc.get("variant") or "compounding_curve").lower()
+            sc["metaphor"] = m if m in ("pie_split", "loss_scale", "compounding_curve", "risk_shield") else "compounding_curve"
+            if not str(sc.get("headline") or "").strip():
+                sc["headline"] = title
+        elif stype == "brain_trap":
+            sc["headline"] = sc.get("headline") or sc.get("trap_name") or title
+            sc["bias_badge"] = sc.get("bias_badge") or sc.get("kicker") or "PSYCHOLOGY TRAP"
+            sc["feel_text"] = sc.get("feel_text") or sc.get("trap_text") or "Emotional impulse hits first."
+            sc["feel_sub"] = sc.get("feel_sub") or sc.get("trigger_text") or ""
+            sc["math_text"] = sc.get("math_text") or sc.get("fix_text") or "Pause and follow your written rule."
+        elif stype == "checklist_steps":
+            sc["title"] = sc.get("title") or sc.get("headline") or "ACTION CHECKLIST"
+            sc["subtitle"] = sc.get("subtitle") or sc.get("kicker") or "3-STEP PROTOCOL"
+            items = sc.get("items") or []
+            if not items:
+                items = [
+                    {"title": "Spot the Pattern", "sub": "Notice the trigger before acting."},
+                    {"title": "Apply the Rule", "sub": "Use simple math over impulse."},
+                    {"title": "Repeat Daily", "sub": "Consistency beats intensity."},
+                ]
+            else:
+                for it in items:
+                    if not it.get("sub") and it.get("detail"):
+                        it["sub"] = it["detail"]
+            sc["items"] = items
+        elif stype == "book_reveal":
+            sc["concept_text"] = sc.get("concept_text") or sc.get("quote") or sc.get("headline") or title
+        elif stype == "orb_reveal":
+            if not str(sc.get("headline") or "").strip():
+                sc["headline"] = title
+            if not sc.get("subtitle") and sc.get("sub_line"):
+                sc["subtitle"] = sc["sub_line"]
     return sb
 
 
@@ -266,7 +319,7 @@ def _discover_available_models(key: str) -> List[str]:
     url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=50"
     req = urllib.request.Request(
         url,
-        headers={"x-goog-api-key": key, "User-Agent": "AIRA-Cinema-Engine/2.1"},
+        headers={"x-goog-api-key": key, "User-Agent": "AIRA-Cinema-Engine/2.6.1"},
         method="GET",
     )
     try:
@@ -296,7 +349,7 @@ def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
         headers={
             "Content-Type": "application/json",
             "x-goog-api-key": key,
-            "User-Agent": "AIRA-Cinema-Engine/2.1",
+            "User-Agent": "AIRA-Cinema-Engine/2.6.1",
         },
         method="POST",
     )
@@ -309,30 +362,38 @@ def generate_storyboard(
     preset: str = "auto",
     language: str = "hi-IN",
     api_key: Optional[str] = None,
+    dna: Optional[Dict] = None,
+    category: str = "any",
+    variety_seed: Optional[str] = None,
 ) -> Dict:
     keys = get_gemini_keys(api_key)
     if not keys:
         raise RuntimeError("GEMINI_API_KEY (or GEMINI_API_KEYS) is required for live storyboard generation")
 
-    preset_hint = (
-        "AUTO-SELECT the best preset & visual_world for this exact topic!"
-        if (not preset or preset.lower() == "auto")
-        else f"Preferred preset: {preset} (you may still vary scene types and visual world creatively)."
-    )
+    if dna is None:
+        dna = build_creative_dna(topic=topic, preset=preset, category=category, seed=variety_seed)
+
+    seq_str = " -> ".join(dna["scene_sequence"])
+    trans_str = ", ".join(dna["transitions"])
 
     user_prompt = (
         f"Topic: {topic}\n"
-        f"{preset_hint}\n"
         f"Language: {language}\n"
-        f"Create 5-6 fast-paced, high-retention scenes (95-135 total words). "
-        f"Use varied transition_in mask match-cuts and include Cinetic-style motion scenes "
-        f"(like word_jump, word_morph, or tri_strip) where they elevate the story."
+        f"CREATIVE DNA MANDATE (DO NOT IGNORE — ensures zero visual repetition):\n"
+        f"- DNA ID: {dna['dna_id']} | Archetype: {dna['archetype_label']} ({dna['archetype_id']})\n"
+        f"- Preset: {dna['preset']} | Visual World: {dna['visual_world']} | Atmosphere: {dna['atmosphere']}\n"
+        f"- Hook Direction: {dna['hook_directive']}\n"
+        f"- EXACT 5-Scene Sequence to follow: {seq_str}\n"
+        f"- Preferred visual_metaphor variant (if used): {dna['metaphor_variant']}\n"
+        f"- Transition rhythm: {trans_str}\n"
+        f"Create a razor-sharp, high-retention 5-scene video (95-135 total words). "
+        f"Make it feel like a bespoke documentary/explainer built exclusively for this topic."
     )
 
     payload = json.dumps({
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.72, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.78, "responseMimeType": "application/json"},
     }).encode("utf-8")
 
     errors: List[str] = []
@@ -346,21 +407,19 @@ def generate_storyboard(
                     continue
                 tried.add(model)
                 try:
-                    print(f"[Director] Key#{ki + 1} trying {model}...", flush=True)
+                    print(f"[Director] Key#{ki + 1} trying {model} (DNA={dna['dna_id']} | {dna['archetype_id']} | {dna['visual_world']})...", flush=True)
                     data = _call_gemini(model, key, payload)
                     text = data["candidates"][0]["content"]["parts"][0]["text"]
                     sb = _extract_json(text)
-                    if preset and preset.lower() != "auto":
-                        sb.setdefault("preset", preset)
-                    else:
-                        sb.setdefault("preset", "finance_noir")
+                    sb["preset"] = dna["preset"] if (not preset or preset.lower() == "auto") else preset.lower()
                     sb.setdefault("language", language)
                     if not sb.get("scenes"):
                         raise ValueError("Storyboard returned 0 scenes")
+                    sb = apply_dna_to_storyboard(sb, dna)
                     sb = sanitize_storyboard(sb)
                     print(
-                        f"[Director] OK ({model} | world={sb.get('visual_world', 'auto')} | "
-                        f"atmo={sb.get('atmosphere', 'auto')} | {len(sb['scenes'])} scenes)",
+                        f"[Director] OK ({model} | DNA={dna['dna_id']} | world={sb.get('visual_world')} | "
+                        f"palette={dna['palette_id']} | voice={dna['voice']} | {len(sb['scenes'])} scenes)",
                         flush=True,
                     )
                     return sb

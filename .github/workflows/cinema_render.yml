@@ -1,14 +1,29 @@
-name: AIRA Cinema Engine v2.2 — Cloud Render
+name: AIRA Cinema Engine v2.6.1 — Random Topic & Cloud Render
 
 on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "ANY topic or story (Finance, Startup, JEE, Horror, News, Psychology)"
-        required: true
-        default: "How Zomato and Swiggy actually make money"
+        description: "ANY topic or leave as RANDOM to auto-generate a fresh unique viral video!"
+        required: false
+        default: "RANDOM"
+      category:
+        description: "Topic genre (used when topic is RANDOM or blank)"
+        required: false
+        default: "any"
+        type: choice
+        options:
+          - any
+          - psychology
+          - finance
+          - startup
+          - science
+          - history
+          - books
+          - india_hidden
+          - dark_facts
       preset:
-        description: "Visual/Audio Preset (use 'auto' to let Gemini Art Director choose!)"
+        description: "Visual/Audio Preset (keep 'auto' for maximum anti-repetition variety!)"
         required: false
         default: "auto"
         type: choice
@@ -19,6 +34,11 @@ on:
           - startup_vox
           - cine_decode
           - exam_mastery
+          - silicon_launch
+          - butterfly_academy
+          - book_wisdom
+          - psych_trap
+          - sebi_reality
           - visual_story
       lang:
         description: "Narration language"
@@ -34,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout AIRA Cinema Engine v2.2
+      - name: Checkout AIRA Cinema Engine v2.6.1
         uses: actions/checkout@v4
 
       - name: Setup Python 3.11
@@ -52,25 +72,40 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Render AIRA Cinema v2.2 Video (HF Vault + -14 LUFS + Auto Pace Audit)
+      - name: Render AIRA Cinema v2.6.1 Video (30fps + Creative DNA + Telegram Alert)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           mkdir -p output
-          python3 cli.py \
-            --topic "${{ github.event.inputs.topic }}" \
-            --preset "${{ github.event.inputs.preset }}" \
-            --lang "${{ github.event.inputs.lang }}" \
-            --out output/aira_cinema_video.mp4
+          TOPIC_IN="${{ github.event.inputs.topic }}"
+          if [ -z "$TOPIC_IN" ] || [ "$TOPIC_IN" = "RANDOM" ] || [ "$TOPIC_IN" = "random" ]; then
+            python3 cli.py \
+              --random \
+              --category "${{ github.event.inputs.category }}" \
+              --preset "${{ github.event.inputs.preset }}" \
+              --lang "${{ github.event.inputs.lang }}" \
+              --fps 30 \
+              --out output/aira_cinema_video.mp4
+          else
+            python3 cli.py \
+              --topic "$TOPIC_IN" \
+              --category "${{ github.event.inputs.category }}" \
+              --preset "${{ github.event.inputs.preset }}" \
+              --lang "${{ github.event.inputs.lang }}" \
+              --fps 30 \
+              --out output/aira_cinema_video.mp4
+          fi
 
       - name: Upload Rendered Video + Audited Storyboard JSON
         uses: actions/upload-artifact@v4
         with:
-          name: aira-cinema-v2-2-render
+          name: aira-cinema-v2-6-1-render
           path: |
             output/aira_cinema_video.mp4
             output/aira_cinema_video.json

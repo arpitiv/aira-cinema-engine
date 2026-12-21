@@ -188,7 +188,7 @@ def render_storyboard(
     prebuilt_audio: Optional[Path] = None,
     bgm_path: Optional[Path] = None,
     allow_dynamic_art: bool = True,
-    fps: int = 24,
+    fps: int = 30,
 ) -> Path:
     """Full end-to-end AIRA Cinema v2.2 render from a storyboard dictionary to MP4."""
     out_mp4 = Path(out_mp4).resolve()
@@ -202,6 +202,25 @@ def render_storyboard(
         preset["visual_world"] = storyboard["visual_world"]
     if storyboard.get("atmosphere"):
         preset["atmosphere"] = storyboard["atmosphere"]
+    brand_override = storyboard.get("brand_override")
+    if isinstance(brand_override, dict):
+        for k in (
+            "brand_label",
+            "accent_primary",
+            "accent_secondary",
+            "accent_danger",
+            "bg_tint",
+            "aurora_colors",
+            "title_font",
+            "body_font",
+            "caption_active",
+            "caption_glow",
+            "gemini_voice",
+            "gemini_style",
+            "voice_tempo",
+        ):
+            if brand_override.get(k) is not None:
+                preset[k] = brand_override[k]
 
     lang = storyboard.get("language", "hi-IN")
     voice_name = preset["voice_hi"] if lang.lower().startswith("hi") else preset["voice_en"]
