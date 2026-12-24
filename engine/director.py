@@ -218,7 +218,8 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this sch
 STRICT RULES:
 1. FOLLOW CREATIVE DNA: When the user prompt gives a Creative DNA Mandate (visual_world, atmosphere, scene_sequence, metaphor_variant), follow that EXACT scene_sequence so consecutive videos are 100% visually unique.
 2. VARIETY: NEVER repeat the same scene type back-to-back, and vary "transition_in" across scenes.
-3. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95-135 words (~34-46 seconds at brisk documentary delivery).
+3. ZERO-JARGON MATH CLARITY (MANDATORY FOR FINANCE/TRADING): Whenever a topic involves math, ratios, percentages, Greeks, tax, or charts, explain it from ABSOLUTE ZERO like teaching a smart Class 10 student — use ONE concrete small Indian ₹ example (like ₹10,000 capital or ₹100 chai-shop sales), show MAX 1 simple equation per scene, and clearly contrast the right habit vs the #1 beginner trap.
+4. PACING: Generate 5 to 6 fast scenes. Total narration across ALL scenes MUST be 95-135 words (~34-46 seconds at brisk documentary delivery).
 4. DUAL SCRIPT: ALWAYS provide BOTH "narration" (Roman Hinglish/English for screen captions) AND "narration_tts" (for hi-IN, write 100% pure Devanagari script including phonetic English words — NEVER leave Latin words in hi-IN narration_tts).
 5. INTEGRITY: Never leave headlines, rule_quote, stat_value, or checklist items blank. Omit "prob_chips" unless the topic is specifically about trading win/loss probabilities.
 6. SAFE HIGH-CONTRAST SVG: In "custom_svg", never include <script> or external URLs; use bright high-contrast strokes (#F8FAFC, #FACC15, #38BDF8, #10B981, #F97316) with class="draw-line" and readable labels (>= 15px).

@@ -1,10 +1,9 @@
-name: Butterfly Academy Autopilot — 120 Lessons + 60 Shorts
+name: Butterfly Academy Autopilot v2.6.4 — 121 Chapters + 60 Shorts
 
 on:
-  # PAUSED until final video production quality & Launch Ad Video are confirmed by Arpit!
-  # Uncomment the 2 lines below when ready for 100% zero-touch daily autopilot (07:30 AM IST):
-  # schedule:
-  #   - cron: "0 2 * * *"
+  # ACTIVE: 100% zero-touch daily autopilot at 07:30 AM IST (02:00 UTC)
+  schedule:
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -33,6 +32,9 @@ on:
         options:
           - hi-IN
           - en-US
+
+permissions:
+  contents: write
 
 jobs:
   butterfly-autopilot:
@@ -64,6 +66,9 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BUTTERFLY_YT_CLIENT_ID: ${{ secrets.BUTTERFLY_YT_CLIENT_ID }}
+          BUTTERFLY_YT_CLIENT_SECRET: ${{ secrets.BUTTERFLY_YT_CLIENT_SECRET }}
+          BUTTERFLY_YT_REFRESH_TOKEN: ${{ secrets.BUTTERFLY_YT_REFRESH_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -76,3 +81,13 @@ jobs:
             --lesson-batch "$LB" \
             --short-batch "$SB" \
             --lang "$LANG"
+
+      - name: Commit 1-Year Keep-Alive Heartbeat
+        run: |
+          if [ -f data/autopilot_heartbeat.json ]; then
+            git config user.name "aira-cinema-bot"
+            git config user.email "bot@butterfly-apk.pages.dev"
+            git add data/autopilot_heartbeat.json
+            git diff --staged --quiet || git commit -m "chore: butterfly autopilot heartbeat [skip ci]"
+            git push || true
+          fi
