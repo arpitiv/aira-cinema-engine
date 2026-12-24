@@ -19,9 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engine.compositor import render_storyboard
-from engine.director import generate_storyboard
-from engine.topic_forge import build_creative_dna
+# Engine modules are lazy-imported inside render functions so --mode reset-legacy needs only huggingface_hub.
 
 CDN_REPO = os.getenv("BUTTERFLY_CDN_REPO", "airastudieo/butterfly-academy-cdn")
 CDN_JSON_URL = f"https://huggingface.co/datasets/{CDN_REPO}/resolve/main/butterfly_videos.json"
@@ -201,6 +199,9 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
         )
         print(f"\n[Autopilot] Rendering Lesson {lid}: {ls['title']}...", flush=True)
         try:
+            from engine.compositor import render_storyboard
+            from engine.director import generate_storyboard
+            from engine.topic_forge import build_creative_dna
             dna = build_creative_dna(topic=ls["title"], preset="butterfly_academy", category="finance")
             sb = generate_storyboard(topic=topic_prompt, preset="butterfly_academy", language=lang, dna=dna)
             out_mp4 = work_dir / f"lesson_{lid}.mp4"
@@ -263,6 +264,9 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
         preset = s.get("preset", "book_wisdom")
         print(f"\n[Autopilot] Rendering Short {sid} ({preset}): {s['title']}...", flush=True)
         try:
+            from engine.compositor import render_storyboard
+            from engine.director import generate_storyboard
+            from engine.topic_forge import build_creative_dna
             dna = build_creative_dna(topic=s["title"], preset=preset, category="psychology")
             sb = generate_storyboard(topic=s["title"], preset=preset, language=lang, dna=dna)
             out_mp4 = work_dir / f"short_{sid}.mp4"
