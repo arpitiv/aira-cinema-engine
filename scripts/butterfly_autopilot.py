@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AIRA Cinema Engine v2.6.4 — Butterfly Academy 121-Chapter (~185-Video) + 60-Shorts Autopilot
+AIRA Cinema Engine v2.7.0 — Butterfly Academy 121-Chapter (~185-Video) + 60-Shorts Autopilot
 - Renders paid-grade 30fps HD Lesson Videos directly into HuggingFace Dataset
   `airastudieo/butterfly-academy-cdn` and updates `butterfly_videos.json` (auto-detected by Butterfly v50.2).
 - Optional dedicated Butterfly YouTube Channel auto-upload when BUTTERFLY_YT_* secrets are set.
@@ -25,7 +25,7 @@ from engine.topic_forge import build_creative_dna
 
 CDN_REPO = os.getenv("BUTTERFLY_CDN_REPO", "airastudieo/butterfly-academy-cdn")
 CDN_JSON_URL = f"https://huggingface.co/datasets/{CDN_REPO}/resolve/main/butterfly_videos.json"
-LESSONS_CAT = ROOT / "data" / "butterfly_182_catalog.json"
+LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
 
@@ -62,8 +62,8 @@ def _load_manifest() -> dict:
     except Exception as e:
         print(f"[CDN] Starting fresh manifest ({e})", flush=True)
     return {
-        "version": "2.6.4",
-        "engine": "AIRA Cinema Engine v2.6.4",
+        "version": "2.7.0",
+        "engine": "AIRA Cinema Engine v2.7.0",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
         "shorts": [],
@@ -87,8 +87,8 @@ def _upload_to_hf(local_path: Path, path_in_repo: str, commit_msg: str) -> str:
 
 
 def _save_manifest(manifest: dict, work_dir: Path, msg: str) -> None:
-    manifest["version"] = "2.6.4"
-    manifest["engine"] = "AIRA Cinema Engine v2.6.4"
+    manifest["version"] = "2.7.0"
+    manifest["engine"] = "AIRA Cinema Engine v2.7.0"
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
     tmp = work_dir / "butterfly_videos.json"
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -154,7 +154,7 @@ def _write_heartbeat(total_lessons: int, total_catalog: int, total_shorts: int) 
     HEARTBEAT_FILE.write_text(
         json.dumps({
             "updated_at": datetime.now(timezone.utc).isoformat(),
-            "engine": "AIRA Cinema Engine v2.6.4",
+            "engine": "AIRA Cinema Engine v2.7.0",
             "lessons_done": total_lessons,
             "lessons_total": total_catalog,
             "shorts_done": total_shorts,
@@ -165,17 +165,17 @@ def _write_heartbeat(total_lessons: int, total_catalog: int, total_shorts: int) 
 
 def run_reset_legacy(work_dir: Path) -> None:
     clean = {
-        "version": "2.6.4",
-        "engine": "AIRA Cinema Engine v2.6.4",
+        "version": "2.7.0",
+        "engine": "AIRA Cinema Engine v2.7.0",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
         "shorts": [],
     }
-    _save_manifest(clean, work_dir, "Reset legacy test videos for AIRA Cinema Engine v2.6.4")
+    _save_manifest(clean, work_dir, "Reset legacy test videos for AIRA Cinema Engine v2.7.0")
     _send_telegram("🧹 *Butterfly CDN Reset Complete*\nReady for 121-Chapter HD Lesson Library + 60 Shorts!")
 
 
-def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 2) -> None:
+def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) -> None:
     cat_doc = json.loads(LESSONS_CAT.read_text(encoding="utf-8"))
     cat = cat_doc["lessons"]
     total_cat = len(cat)
@@ -196,7 +196,7 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 2) 
         topic_prompt = (
             f"Butterfly Market Academy Chapter {ls.get('chapter_num', '')} (Module {ls['module_num']}: {ls['module_title']}): "
             f"{ls['title']}. Key teaching points: {pts_txt}. "
-            f"Explain from absolute zero with 1 crystal-clear Indian ₹ example, crisp takeaway outro pointing to butterfly-apk.pages.dev. "
+            f"Explain from absolute zero with 1 crystal-clear Indian ₹ example, clean closing takeaway mentioning Butterfly app (link in bio) — NEVER speak or display any .pages.dev URL. "
             f"Strictly SEBI-safe educational content."
         )
         print(f"\n[Autopilot] Rendering Lesson {lid}: {ls['title']}...", flush=True)
@@ -204,7 +204,7 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 2) 
             dna = build_creative_dna(topic=ls["title"], preset="butterfly_academy", category="finance")
             sb = generate_storyboard(topic=topic_prompt, preset="butterfly_academy", language=lang, dna=dna)
             out_mp4 = work_dir / f"lesson_{lid}.mp4"
-            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=30)
+            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=24, allow_dynamic_art=False)
             url = _upload_to_hf(out_mp4, f"lessons/{lid}.mp4", f"Add Butterfly HD Lesson {lid}")
             dur = round(float(sb.get("_total_duration", 48.0)), 1)
 
@@ -229,7 +229,7 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 2) 
                 "video_url": url,
                 "yt_id": yt_id,
                 "duration": dur,
-                "engine": "v2.6.4",
+                "engine": "v2.7.0",
                 "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             }
             _save_manifest(manifest, work_dir, f"Update manifest with Lesson {lid}")
@@ -239,8 +239,8 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 2) 
 
     _write_heartbeat(len(done_lessons), total_cat, len(manifest.get("shorts", [])))
     _send_telegram(
-        f"🦋 *Butterfly Lesson Batch Complete (v2.6.4)*\n"
-        f"• Rendered now: *{rendered}* HD 30fps lessons (YT uploaded: {yt_uploaded})\n"
+        f"🦋 *Butterfly Lesson Batch Complete (v2.7.0)*\n"
+        f"• Rendered now: *{rendered}* Apple Editorial HD 24fps masterclasses (YT uploaded: {yt_uploaded})\n"
         f"• Total CDN Lessons: *{len(done_lessons)} / {total_cat}*"
     )
 
@@ -266,7 +266,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
             dna = build_creative_dna(topic=s["title"], preset=preset, category="psychology")
             sb = generate_storyboard(topic=s["title"], preset=preset, language=lang, dna=dna)
             out_mp4 = work_dir / f"short_{sid}.mp4"
-            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=30)
+            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=24, allow_dynamic_art=False)
             url = _upload_to_hf(out_mp4, f"shorts/{sid}.mp4", f"Add Butterfly Short {sid}")
             dur = round(float(sb.get("_total_duration", 45.0)), 1)
             yt_id = ""
@@ -281,7 +281,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
                 "video_url": url,
                 "yt_id": yt_id,
                 "duration": dur,
-                "engine": "v2.6.4",
+                "engine": "v2.7.0",
                 "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             })
             _save_manifest(manifest, work_dir, f"Update manifest with Short {sid}")
@@ -297,7 +297,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
 
 def main():
-    p = argparse.ArgumentParser(description="Butterfly Academy 121-Chapter Autopilot v2.6.4")
+    p = argparse.ArgumentParser(description="Butterfly Academy 121-Chapter Autopilot v2.7.0")
     p.add_argument("--mode", choices=["lessons", "shorts", "both", "reset-legacy"], default="both")
     p.add_argument("--lesson-batch", type=int, default=6)
     p.add_argument("--short-batch", type=int, default=1)

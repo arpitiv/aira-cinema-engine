@@ -377,19 +377,32 @@ def generate_storyboard(
     seq_str = " -> ".join(dna["scene_sequence"])
     trans_str = ", ".join(dna["transitions"])
 
-    user_prompt = (
-        f"Topic: {topic}\n"
-        f"Language: {language}\n"
-        f"CREATIVE DNA MANDATE (DO NOT IGNORE — ensures zero visual repetition):\n"
-        f"- DNA ID: {dna['dna_id']} | Archetype: {dna['archetype_label']} ({dna['archetype_id']})\n"
-        f"- Preset: {dna['preset']} | Visual World: {dna['visual_world']} | Atmosphere: {dna['atmosphere']}\n"
-        f"- Hook Direction: {dna['hook_directive']}\n"
-        f"- EXACT 5-Scene Sequence to follow: {seq_str}\n"
-        f"- Preferred visual_metaphor variant (if used): {dna['metaphor_variant']}\n"
-        f"- Transition rhythm: {trans_str}\n"
-        f"Create a razor-sharp, high-retention 5-scene video (95-135 total words). "
-        f"Make it feel like a bespoke documentary/explainer built exclusively for this topic."
-    )
+    if preset == "butterfly_academy" or dna.get("preset") == "butterfly_academy":
+        user_prompt = (
+            f"Topic: {topic}\n"
+            f"Language: {language}\n"
+            f"BUTTERFLY ACADEMY v2.7 PURE-WHITE APPLE EDITORIAL MASTERCLASS MANDATE (OVERRIDES 5-SCENE SHORT LIMIT):\n"
+            f"- Set preset='butterfly_academy', visual_world='apple_editorial', atmosphere='none'.\n"
+            f"- ADAPTIVE TEACHING LENGTH: For complex/math/ratio/Greeks/chart/tax/valuation chapters generate 9 to 11 kinetic scenes (340-460 total words, ~2.3-3.5 minutes). For simpler foundation/mindset chapters generate 7 to 8 kinetic scenes (220-300 total words, ~1.5-2.2 minutes).\n"
+            f"- ALLOWED SCENE TYPES ONLY (clean Apple Editorial kinetic motion graphics, NEVER repeat back-to-back):\n"
+            f"  word_jump (hook, prefix_text <= 9 words, jump_word 1 punchy word), lesson_chapter (4-step roadmap), split_vs (everyday Indian analogy or side-by-side comparison), math_terminal (step-by-step ₹ calculation matching spoken numbers 100%), word_morph (3-word kinetic mental shift), tri_strip (3-column breakdown), brain_trap (beginner mistake vs reality + callout), checklist_steps (3 crisp rules), stat_counter, dossier_bars, and lesson_outro (ALWAYS final scene).\n"
+            f"- STRICT BANS: NEVER use visual_metaphor, custom_svg, book_reveal, story_shot, or newspaper_cutout. NEVER use emojis or cheap stickers. NEVER speak or display 'butterfly-apk.pages.dev' or any '.pages.dev' URL anywhere — always close cleanly with 'Butterfly app par free milega, link bio me hai' and lesson_outro showing 'Free on Butterfly · Link in Bio'.\n"
+            f"- ZERO-JARGON TEACHING: Explain from absolute zero like a calm, crisp Indian educator teaching a smart Class 10 student with 1 everyday Indian analogy + exact ₹ math + #1 beginner trap.\n"
+        )
+    else:
+        user_prompt = (
+            f"Topic: {topic}\n"
+            f"Language: {language}\n"
+            f"CREATIVE DNA MANDATE (DO NOT IGNORE — ensures zero visual repetition):\n"
+            f"- DNA ID: {dna['dna_id']} | Archetype: {dna['archetype_label']} ({dna['archetype_id']})\n"
+            f"- Preset: {dna['preset']} | Visual World: {dna['visual_world']} | Atmosphere: {dna['atmosphere']}\n"
+            f"- Hook Direction: {dna['hook_directive']}\n"
+            f"- EXACT 5-Scene Sequence to follow: {seq_str}\n"
+            f"- Preferred visual_metaphor variant (if used): {dna['metaphor_variant']}\n"
+            f"- Transition rhythm: {trans_str}\n"
+            f"Create a razor-sharp, high-retention 5-scene video (95-135 total words). "
+            f"Make it feel like a bespoke documentary/explainer built exclusively for this topic."
+        )
 
     payload = json.dumps({
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},

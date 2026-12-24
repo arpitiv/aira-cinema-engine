@@ -1,4 +1,4 @@
-name: Butterfly Academy Autopilot v2.6.4 — 121 Chapters + 60 Shorts
+name: Butterfly Academy Autopilot v2.7.0 — 121 Chapters + 60 Shorts
 
 on:
   # ACTIVE: 100% zero-touch daily autopilot at 07:30 AM IST (02:00 UTC)
@@ -9,7 +9,7 @@ on:
       mode:
         description: "Run mode (use 'reset-legacy' once to wipe old test video!)"
         required: true
-        default: "both"
+        default: "lessons"
         type: choice
         options:
           - both
@@ -19,7 +19,7 @@ on:
       lesson_batch:
         description: "How many Lesson Videos to render in this run (recommended 4-8)"
         required: false
-        default: "6"
+        default: "4"
       short_batch:
         description: "How many Evergreen Shorts to render in this run (recommended 2-4)"
         required: false
@@ -39,9 +39,9 @@ permissions:
 jobs:
   butterfly-autopilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 95
     steps:
-      - name: Checkout AIRA Cinema Engine v2.6.2
+      - name: Checkout AIRA Cinema Engine v2.7.0
         uses: actions/checkout@v4
 
       - name: Setup Python 3.11
@@ -52,7 +52,7 @@ jobs:
       - name: Install System FFmpeg, Chromium & Fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-dejavu-core fonts-liberation fonts-inter
 
       - name: Install Python Dependencies
         run: |
@@ -72,8 +72,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'both' }}"
-          LB="${{ github.event.inputs.lesson_batch || '6' }}"
+          MODE="${{ github.event.inputs.mode || 'lessons' }}"
+          LB="${{ github.event.inputs.lesson_batch || '4' }}"
           SB="${{ github.event.inputs.short_batch || '2' }}"
           LANG="${{ github.event.inputs.lang || 'hi-IN' }}"
           python3 scripts/butterfly_autopilot.py \
