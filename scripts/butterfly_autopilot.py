@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AIRA Cinema Engine v2.7.0 — Butterfly Academy 121-Chapter (~185-Video) + 60-Shorts Autopilot
+AIRA Cinema Engine v2.7.1 — Butterfly Academy 121-Chapter (~185-Video) + 60-Shorts Autopilot
 - Renders paid-grade 30fps HD Lesson Videos directly into HuggingFace Dataset
   `airastudieo/butterfly-academy-cdn` and updates `butterfly_videos.json` (auto-detected by Butterfly v50.2).
 - Optional dedicated Butterfly YouTube Channel auto-upload when BUTTERFLY_YT_* secrets are set.
@@ -62,8 +62,8 @@ def _load_manifest() -> dict:
     except Exception as e:
         print(f"[CDN] Starting fresh manifest ({e})", flush=True)
     return {
-        "version": "2.7.0",
-        "engine": "AIRA Cinema Engine v2.7.0",
+        "version": "2.7.1",
+        "engine": "AIRA Cinema Engine v2.7.1",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
         "shorts": [],
@@ -87,8 +87,8 @@ def _upload_to_hf(local_path: Path, path_in_repo: str, commit_msg: str) -> str:
 
 
 def _save_manifest(manifest: dict, work_dir: Path, msg: str) -> None:
-    manifest["version"] = "2.7.0"
-    manifest["engine"] = "AIRA Cinema Engine v2.7.0"
+    manifest["version"] = "2.7.1"
+    manifest["engine"] = "AIRA Cinema Engine v2.7.1"
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
     tmp = work_dir / "butterfly_videos.json"
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -154,7 +154,7 @@ def _write_heartbeat(total_lessons: int, total_catalog: int, total_shorts: int) 
     HEARTBEAT_FILE.write_text(
         json.dumps({
             "updated_at": datetime.now(timezone.utc).isoformat(),
-            "engine": "AIRA Cinema Engine v2.7.0",
+            "engine": "AIRA Cinema Engine v2.7.1",
             "lessons_done": total_lessons,
             "lessons_total": total_catalog,
             "shorts_done": total_shorts,
@@ -165,13 +165,13 @@ def _write_heartbeat(total_lessons: int, total_catalog: int, total_shorts: int) 
 
 def run_reset_legacy(work_dir: Path) -> None:
     clean = {
-        "version": "2.7.0",
-        "engine": "AIRA Cinema Engine v2.7.0",
+        "version": "2.7.1",
+        "engine": "AIRA Cinema Engine v2.7.1",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
         "shorts": [],
     }
-    _save_manifest(clean, work_dir, "Reset legacy test videos for AIRA Cinema Engine v2.7.0")
+    _save_manifest(clean, work_dir, "Reset legacy test videos for AIRA Cinema Engine v2.7.1")
     _send_telegram("🧹 *Butterfly CDN Reset Complete*\nReady for 121-Chapter HD Lesson Library + 60 Shorts!")
 
 
@@ -229,7 +229,7 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
                 "video_url": url,
                 "yt_id": yt_id,
                 "duration": dur,
-                "engine": "v2.7.0",
+                "engine": "v2.7.1",
                 "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             }
             _save_manifest(manifest, work_dir, f"Update manifest with Lesson {lid}")
@@ -239,7 +239,7 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
 
     _write_heartbeat(len(done_lessons), total_cat, len(manifest.get("shorts", [])))
     _send_telegram(
-        f"🦋 *Butterfly Lesson Batch Complete (v2.7.0)*\n"
+        f"🦋 *Butterfly Lesson Batch Complete (v2.7.1)*\n"
         f"• Rendered now: *{rendered}* Apple Editorial HD 24fps masterclasses (YT uploaded: {yt_uploaded})\n"
         f"• Total CDN Lessons: *{len(done_lessons)} / {total_cat}*"
     )
@@ -281,7 +281,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
                 "video_url": url,
                 "yt_id": yt_id,
                 "duration": dur,
-                "engine": "v2.7.0",
+                "engine": "v2.7.1",
                 "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             })
             _save_manifest(manifest, work_dir, f"Update manifest with Short {sid}")
@@ -297,7 +297,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
 
 def main():
-    p = argparse.ArgumentParser(description="Butterfly Academy 121-Chapter Autopilot v2.7.0")
+    p = argparse.ArgumentParser(description="Butterfly Academy 121-Chapter Autopilot v2.7.1")
     p.add_argument("--mode", choices=["lessons", "shorts", "both", "reset-legacy"], default="both")
     p.add_argument("--lesson-batch", type=int, default=6)
     p.add_argument("--short-batch", type=int, default=1)

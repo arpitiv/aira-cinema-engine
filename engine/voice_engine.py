@@ -22,9 +22,9 @@ from typing import Dict, List, Optional, Tuple
 from .key_pool import get_gemini_keys
 
 GEMINI_TTS_MODELS = [
-    "gemini-3.8-flash-tts",
-    "gemini-3.8-flash-lite-tts",
+    "gemini-2.5-flash-preview-tts",
     "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-pro-preview-tts",
 ]
 
 
@@ -266,20 +266,52 @@ def synthesize_scene_narration(
         scenes, total_dur = _align_scenes_to_whole_audio(scenes, combined_wav)
         return combined_wav, scenes, total_dur
 
-    # Mode B: 1-Call Whole-Video Gemini Native TTS
+    # Mode B: Per-Scene Gemini Native TTS (100% exact scene-locked sync, zero drift, zero long-audio repetition!)
     keys = get_gemini_keys() if prefer_gemini_tts else []
     if keys:
-        tts_segments = []
-        for sc in scenes:
-            t = (sc.get("narration_tts") or sc.get("narration") or sc.get("headline") or "").strip()
-            if t:
-                tts_segments.append(t)
-        full_script = " <short pause> ".join(tts_segments)
-        raw_whole = work_dir / "gemini_whole_raw.wav"
-        if _gemini_tts_whole_video(full_script, raw_whole, keys=keys, voice_name=gemini_voice, style=gemini_style):
-            _master_voice(raw_whole, combined_wav, tempo=voice_tempo, pad_tail=0.35)
-            scenes, total_dur = _align_scenes_to_whole_audio(scenes, combined_wav)
-            return combined_wav, scenes, total_dur
+        import time as _time
+        concat_list = work_dir / "concat_gemini.txt"
+        seg_files: List[Path] = []
+        cursor = 0.0
+        gemini_hits = 0
+        for idx, sc in enumerate(scenes):
+            cap = (sc.get("narration") or sc.get("headline") or "Key insight.").strip()
+            tts = (sc.get("narration_tts") or cap).strip()
+            # Rotate starting key per scene to spread RPM smoothly
+            rot_keys = keys[idx % len(keys):] + keys[:idx % len(keys)]
+            raw_wav = work_dir / f"scene_{idx:02d}_gem_raw.wav"
+            wav_path = work_dir / f"scene_{idx:02d}.wav"
+            ok = _gemini_tts_whole_video(tts, raw_wav, keys=rot_keys, voice_name=gemini_voice, style=gemini_style)
+            if ok:
+                gemini_hits += 1
+                _master_voice(raw_wav, wav_path, tempo=voice_tempo, pad_tail=0.28)
+                dur = probe_duration(wav_path)
+                sc["start"] = round(cursor, 3)
+                sc["end"] = round(cursor + dur, 3)
+                sc["word_timings"] = _align_caption_words(cap, cursor + 0.04, max(0.45, dur - 0.30))
+                cursor += dur
+                seg_files.append(wav_path)
+                if idx < len(scenes) - 1:
+                    _time.sleep(0.8)
+            else:
+                # Per-scene Edge-TTS fallback if Gemini quota hit on this scene
+                raw_mp3 = work_dir / f"scene_{idx:02d}_edge_raw.mp3"
+                edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+10%"))
+                _master_voice(raw_mp3, wav_path, tempo=1.02, pad_tail=0.28)
+                dur = probe_duration(wav_path)
+                sc["start"] = round(cursor, 3)
+                sc["end"] = round(cursor + dur, 3)
+                sc["word_timings"] = _align_caption_words(cap, cursor + 0.04, max(0.45, dur - 0.30))
+                cursor += dur
+                seg_files.append(wav_path)
+
+        print(f"[Voice] Per-Scene Sync Complete: {gemini_hits}/{len(scenes)} Gemini ({gemini_voice}) scenes, total={cursor:.1f}s", flush=True)
+        concat_list.write_text("\n".join(f"file '{p.resolve()}'" for p in seg_files), encoding="utf-8")
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(combined_wav)],
+            check=True,
+        )
+        return combined_wav, scenes, round(cursor + 0.45, 3)
 
     # Mode C: Unlimited Devanagari Edge-TTS fallback (per-scene for exact timing)
     print("[Voice] Using Devanagari Edge-TTS fallback (+14% crisp pace)...", flush=True)
