@@ -1,0 +1,35 @@
+name: Butterfly CDN Wipe (Reset Legacy Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: butterfly-autopilot
+  cancel-in-progress: true
+
+jobs:
+  wipe-legacy-cdn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout AIRA Cinema Engine
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Minimal CDN Dependency
+        run: pip install huggingface_hub
+
+      - name: Wipe Legacy CDN Manifest Only (Zero Renders)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 scripts/butterfly_autopilot.py --mode reset-legacy

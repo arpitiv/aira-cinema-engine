@@ -32,7 +32,7 @@ BGM_DIR = ROOT_DIR / "assets" / "bgm"
 
 
 
-def _notify_telegram_render(title: str, preset_id: str, out_mp4: Path, duration: float, scene_count: int) -> None:
+def _notify_telegram_render(title: str, preset_id: str, out_mp4: Path, duration: float, scene_count: int, fps: int = 24) -> None:
     """Send optional Telegram render progress alert if TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID are set."""
     import os
     tok = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -45,7 +45,7 @@ def _notify_telegram_render(title: str, preset_id: str, out_mp4: Path, duration:
             f"🎬 *AIRA Cinema Core — Render Ready*\n"
             f"• Title: {title}\n"
             f"• Preset: `{preset_id}` ({scene_count} scenes)\n"
-            f"• Specs: {duration:.1f}s | {mb:.2f} MB | 30fps"
+            f"• Specs: {duration:.1f}s | {mb:.2f} MB | {fps}fps"
         )
         payload = json.dumps({"chat_id": chat, "text": msg, "parse_mode": "Markdown"}).encode("utf-8")
         req = urllib.request.Request(
@@ -391,5 +391,5 @@ def render_storyboard(
 
     meta_out = out_mp4.with_suffix(".json")
     meta_out.write_text(json.dumps(payload_sb, indent=2, ensure_ascii=False), encoding="utf-8")
-    _notify_telegram_render(storyboard.get('title', out_mp4.stem), preset['id'], out_mp4, total_dur, len(scenes))
+    _notify_telegram_render(storyboard.get('title', out_mp4.stem), preset['id'], out_mp4, total_dur, len(scenes), fps=fps)
     return out_mp4

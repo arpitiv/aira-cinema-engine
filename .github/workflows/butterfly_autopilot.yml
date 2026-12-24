@@ -1,4 +1,4 @@
-name: Butterfly Academy Autopilot v2.7.0 — 121 Chapters + 60 Shorts
+name: Butterfly Academy Autopilot v2.7.2 — 121 Chapters + 60 Shorts
 
 on:
   # ACTIVE: 100% zero-touch daily autopilot at 07:30 AM IST (02:00 UTC)
@@ -36,12 +36,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: butterfly-autopilot
+  cancel-in-progress: true
+
 jobs:
   butterfly-autopilot:
     runs-on: ubuntu-latest
     timeout-minutes: 95
     steps:
-      - name: Checkout AIRA Cinema Engine v2.7.0
+      - name: Checkout AIRA Cinema Engine v2.7.2
         uses: actions/checkout@v4
 
       - name: Setup Python 3.11
@@ -76,6 +80,11 @@ jobs:
           LB="${{ github.event.inputs.lesson_batch || '4' }}"
           SB="${{ github.event.inputs.short_batch || '2' }}"
           LANG="${{ github.event.inputs.lang || 'hi-IN' }}"
+          if [ "$MODE" = "reset-legacy" ]; then
+            echo "[Autopilot] Reset-legacy mode: wiping CDN manifest only (zero renders)."
+            python3 scripts/butterfly_autopilot.py --mode reset-legacy
+            exit 0
+          fi
           python3 scripts/butterfly_autopilot.py \
             --mode "$MODE" \
             --lesson-batch "$LB" \

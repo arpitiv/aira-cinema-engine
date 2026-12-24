@@ -291,7 +291,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
     _send_telegram(
         f"🎬 *Butterfly Evergreen Shorts Batch Complete*\n"
-        f"• Rendered now: *{rendered}* HD 30fps shorts (YT uploaded: {yt_uploaded})\n"
+        f"• Rendered now: *{rendered}* HD 24fps shorts (YT uploaded: {yt_uploaded})\n"
         f"• Total CDN Shorts: *{len(shorts_list)} / 60*"
     )
 
@@ -309,6 +309,7 @@ def main():
 
     if args.mode == "reset-legacy":
         run_reset_legacy(work_dir)
+        sys.exit(0)
     elif args.mode == "lessons":
         run_lessons_batch(args.lesson_batch, args.lang, work_dir)
     elif args.mode == "shorts":
