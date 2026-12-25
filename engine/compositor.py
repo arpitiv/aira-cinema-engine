@@ -171,7 +171,10 @@ async def _cdp_render_frames(html_file: Path, total_frames: int, fps: int, ff_st
                 ts = f / float(fps)
                 await call("Runtime.evaluate", {"expression": f"window.renderAt({ts:.4f})"})
                 res = await call("Page.captureScreenshot", {"format": "jpeg", "quality": 88})
-                ff_stdin.write(base64.b64decode(res["data"]))
+                try:
+                    ff_stdin.write(base64.b64decode(res["data"]))
+                except BrokenPipeError:
+                    break
                 if f > 0 and f % 240 == 0:
                     print(f"[Compositor] {f}/{total_frames} frames ({time.time()-t0:.1f}s)", flush=True)
     finally:
@@ -371,7 +374,7 @@ def render_storyboard(
             "-i", str(sfx_wav),
             "-filter_complex", filter_complex,
             "-map", "0:v", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
             str(out_mp4),
         ],
@@ -379,7 +382,10 @@ def render_storyboard(
         stderr=subprocess.PIPE,
     )
     asyncio.run(_cdp_render_frames(render_html, total_frames=total_frames, fps=fps, ff_stdin=ff.stdin))
-    ff.stdin.close()
+    try:
+        ff.stdin.close()
+    except BrokenPipeError:
+        pass
     rc = ff.wait()
     err = ff.stderr.read().decode("utf-8", errors="ignore")
     if rc != 0:
