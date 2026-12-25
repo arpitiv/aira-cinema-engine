@@ -1,4 +1,4 @@
-name: Butterfly Academy Autopilot v2.7.2 — 121 Chapters + 60 Shorts
+name: Butterfly Academy Autopilot v2.8.0 — 121 Chapters + 60 Shorts
 
 on:
   # ACTIVE: 100% zero-touch daily autopilot at 07:30 AM IST (02:00 UTC)
@@ -43,9 +43,9 @@ concurrency:
 jobs:
   butterfly-autopilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 90
     steps:
-      - name: Checkout AIRA Cinema Engine v2.7.2
+      - name: Checkout AIRA Cinema Engine v2.8.0
         uses: actions/checkout@v4
 
       - name: Setup Python 3.11

@@ -323,7 +323,7 @@
 
   /* Cinetic Kinetic Scenes (word_jump, word_morph, tri_strip, kinetic_slam) */
   body.world-apple_editorial .wj-stage { gap: 28px; }
-  body.world-apple_editorial .wj-prefix { color: #475569; text-shadow: none; font-size: 30px; max-width: 560px; margin-bottom: 48px; line-height: 1.28; }
+  body.world-apple_editorial .wj-prefix { color: #475569; text-shadow: none; font-size: 30px; max-width: 560px; margin-bottom: 68px; line-height: 1.28; }
   body.world-apple_editorial .wj-word { color: #059669; text-shadow: none; }
   body.world-apple_editorial .wj-word.splashed { color: #0F172A; text-shadow: none; }
   body.world-apple_editorial .wj-cursor { background: #059669; box-shadow: 0 0 12px rgba(5,150,105,0.35); }
@@ -1722,7 +1722,7 @@ window.renderAt = function(t) {
       } else if (prog >= 0.38 && prog < 0.55) {
         const jp = (prog - 0.38) / 0.17;
         const arc = Math.sin(jp * Math.PI);
-        ty = -142 * arc;
+        ty = (WORLD === 'apple_editorial' ? -22 : -54) * arc;
         sx = 1 - 0.08 * arc; sy = 1 + 0.16 * arc;
         rot = Math.sin(jp * Math.PI * 2) * 3.5;
       } else if (prog >= 0.55 && prog < 0.65) {

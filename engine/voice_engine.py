@@ -133,7 +133,7 @@ def _gemini_tts_whole_video(
     full_text: str,
     out_wav: Path,
     keys: List[str],
-    voice_name: str = "Charon",
+    voice_name: str = "Aoede",
     style: str = "Sharp, punchy, authoritative documentary narrator",
 ) -> bool:
     """Single-call whole-video Gemini Native TTS across all configured keys & TTS models."""
@@ -204,7 +204,7 @@ def _gemini_tts_whole_video(
     return False
 
 
-async def _edge_tts_synth(text: str, voice: str, out_mp3: Path, rate: str = "+14%") -> List[Dict]:
+async def _edge_tts_synth(text: str, voice: str, out_mp3: Path, rate: str = "+3%") -> List[Dict]:
     import edge_tts
 
     comm = edge_tts.Communicate(text, voice=voice, rate=rate, boundary="WordBoundary")
@@ -245,7 +245,7 @@ def synthesize_scene_narration(
     voice: str,
     work_dir: Path,
     prebuilt_audio: Optional[Path] = None,
-    gemini_voice: str = "Charon",
+    gemini_voice: str = "Aoede",
     gemini_style: str = "Sharp, punchy, authoritative documentary narrator",
     voice_tempo: float = 1.16,
     language: str = "hi-IN",
@@ -296,8 +296,8 @@ def synthesize_scene_narration(
             else:
                 # Per-scene Edge-TTS fallback if Gemini quota hit on this scene
                 raw_mp3 = work_dir / f"scene_{idx:02d}_edge_raw.mp3"
-                edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+10%"))
-                _master_voice(raw_mp3, wav_path, tempo=1.02, pad_tail=0.28)
+                edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+3%"))
+                _master_voice(raw_mp3, wav_path, tempo=1.00, pad_tail=0.30)
                 dur = probe_duration(wav_path)
                 sc["start"] = round(cursor, 3)
                 sc["end"] = round(cursor + dur, 3)
@@ -323,8 +323,8 @@ def synthesize_scene_narration(
         tts = (sc.get("narration_tts") or cap).strip()
         raw_mp3 = work_dir / f"scene_{idx:02d}_raw.mp3"
         wav_path = work_dir / f"scene_{idx:02d}.wav"
-        edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+14%"))
-        _master_voice(raw_mp3, wav_path, tempo=1.02, pad_tail=0.22)
+        edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+3%"))
+        _master_voice(raw_mp3, wav_path, tempo=1.00, pad_tail=0.28)
         dur = probe_duration(wav_path)
         sc["start"] = round(cursor, 3)
         sc["end"] = round(cursor + dur, 3)
