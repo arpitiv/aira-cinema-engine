@@ -373,6 +373,7 @@ def _sync_yt_in_order(manifest: dict, cat: list, work_dir: Path, max_uploads: in
             item[id_field] = yt_id
             uploaded += 1
             _save_manifest(manifest, work_dir, f"YT {yt_lang.upper()} in-order upload for Lesson {lid}")
+            if uploaded < max_uploads: time.sleep(25)
         else:
             print(f"[YT In-Order] Upload failed for {lid} — STRICT STOP (Chapter N+1 will NOT skip ahead).", flush=True)
             break
