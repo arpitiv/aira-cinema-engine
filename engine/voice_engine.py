@@ -21,6 +21,10 @@ from typing import Dict, List, Optional, Tuple
 
 from .key_pool import get_gemini_keys
 
+class QuotaPauseError(RuntimeError):
+    """Raised when Gemini TTS quota is exhausted under strict_gemini_only mode (no robotic fallback)."""
+
+
 GEMINI_TTS_MODELS = [
     "gemini-2.5-flash-preview-tts",
     "gemini-3.1-flash-tts-preview",
@@ -251,6 +255,7 @@ def synthesize_scene_narration(
     voice_tempo: float = 1.16,
     language: str = "hi-IN",
     prefer_gemini_tts: bool = True,
+    strict_gemini_only: bool = False,
 ) -> Tuple[Path, List[Dict], float]:
     """
     Synthesizes full video narration:
@@ -271,6 +276,8 @@ def synthesize_scene_narration(
     # - Uses 7x LESS API quota (1 call per video instead of 7)
     # - 100% consistent single human voice & natural cadence from start to finish (ZERO mid-video voice mix!)
     keys = get_gemini_keys() if prefer_gemini_tts else []
+    if strict_gemini_only and not keys:
+        raise QuotaPauseError("No Gemini API keys configured under strict_gemini_only mode")
     if keys:
         scene_texts = []
         for sc in scenes:
@@ -300,8 +307,12 @@ def synthesize_scene_narration(
                 )
                 return combined_wav, scenes, total_dur
             else:
+                if strict_gemini_only:
+                    raise QuotaPauseError(f"Gemini TTS returned truncated audio ({raw_dur:.1f}s) — stopping cleanly (no Edge-TTS fallback)")
                 print(f"[Voice] Whole-video Gemini audio too short ({raw_dur:.1f}s) — falling back cleanly to 100% single-voice Edge-TTS", flush=True)
         else:
+            if strict_gemini_only:
+                raise QuotaPauseError("Gemini TTS quota exhausted across all keys — pausing cleanly (no robotic Edge-TTS fallback)")
             print("[Voice] Gemini TTS quota unavailable across all keys — falling back cleanly to 100% single-voice Edge-TTS (no mixed voices)", flush=True)
 
     # Mode C: Unlimited Devanagari Edge-TTS fallback (per-scene for exact timing)

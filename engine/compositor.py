@@ -262,6 +262,7 @@ def render_storyboard(
         gemini_style=preset.get("gemini_style", "Sharp, confident documentary narrator"),
         voice_tempo=preset.get("voice_tempo", 1.05),
         language=lang,
+        strict_gemini_only=(preset.get("id") == "butterfly_academy" or bool(storyboard.get("strict_gemini_only"))),
     )
 
     # 3. Build Real Studio / HF Vault ACE-Step BGM + Real Studio SFX Soundscape

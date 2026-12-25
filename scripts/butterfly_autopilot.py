@@ -21,14 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engine.voice_engine import probe_duration
+from engine.voice_engine import probe_duration, QuotaPauseError
 
 HF_REPO = os.getenv("HF_BUTTERFLY_REPO", "airastudieo/butterfly-academy-cdn").strip()
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.4"
+ENGINE_VER = "2.9.5"
 
 
 def _send_telegram(text: str) -> None:
@@ -66,7 +66,7 @@ def _load_manifest() -> dict:
         "engine": f"AIRA Cinema Engine v{ENGINE_VER}",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
-        "shorts": [],
+        "shorts": [], "deep_dives": [],
     }
 
 
@@ -192,7 +192,7 @@ def run_reset_legacy(work_dir: Path) -> None:
         "engine": f"AIRA Cinema Engine v{ENGINE_VER}",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "lessons": {},
-        "shorts": [],
+        "shorts": [], "deep_dives": [],
     }
     _save_manifest(clean, work_dir, f"Reset legacy videos for AIRA Cinema Engine v{ENGINE_VER} (Dual EN+HI)")
     _send_telegram(f"🧹 *Butterfly CDN Reset Complete (v{ENGINE_VER})*\nReady for 121 Dual-Language (EN+HI) Lessons + 60 Shorts!")
@@ -353,6 +353,15 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
             }
             _save_manifest(manifest, work_dir, f"Update manifest with Dual EN+HI Lesson {lid}")
             rendered += 1
+        except QuotaPauseError as qe:
+            print(f"[Autopilot v{ENGINE_VER}] PAUSED cleanly at Lesson {lid}: {qe}", flush=True)
+            _send_telegram(
+                f"⏸️ *Butterfly Batch Paused Cleanly (v{ENGINE_VER})*\n"
+                f"• Stopped at Chapter {ls.get('chapter_num', lid)} because Gemini TTS quota hit (no robotic Edge-TTS fallback).\n"
+                f"• Saved cleanly so far: *{rendered}* lessons today | Total CDN: *{len(done_lessons)} / {total_cat}*\n"
+                f"• Next scheduled batch will auto-resume from Chapter {ls.get('chapter_num', lid)}."
+            )
+            break
         except Exception as e:
             print(f"[Autopilot] Lesson {lid} failed: {e}", flush=True)
 
@@ -443,7 +452,7 @@ def main():
         run_shorts_batch(args.short_batch, args.lang, work_dir)
     else:
         run_lessons_batch(args.lesson_batch, args.lang, work_dir)
-        run_shorts_batch(args.short_batch, args.lang, work_dir)
+        print(f"[Autopilot v{ENGINE_VER}] Skipping generic book shorts — Butterfly Official YT is reserved for 121 Academy Lessons & Phase-2 Crash/Company Deep-Dives.", flush=True)
 
 
 if __name__ == "__main__":
