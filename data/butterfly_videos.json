@@ -1,7 +1,7 @@
 {
-  "version": "2.9.6",
-  "engine": "AIRA Cinema Engine v2.9.6",
-  "updated_at": "2026-12-25T12:17:09.641142+00:00",
+  "version": "2.9.9",
+  "engine": "AIRA Cinema Engine v2.9.9",
+  "updated_at": "2026-12-25T17:53:11.839734+00:00",
   "lessons": {
     "m0_1": {
       "id": "m0_1",
@@ -21,7 +21,9 @@
       "duration_hi": 47.0,
       "engine": "v2.9.6",
       "approved": true,
-      "date": "2026-12-25"
+      "date": "2026-12-25",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_1_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_1_hi.mp4"
     },
     "m0_2": {
       "id": "m0_2",
@@ -41,7 +43,9 @@
       "duration_hi": 57.4,
       "engine": "v2.9.6",
       "approved": true,
-      "date": "2026-12-25"
+      "date": "2026-12-25",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_2_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_2_hi.mp4"
     },
     "m0_3": {
       "id": "m0_3",
@@ -61,7 +65,9 @@
       "duration_hi": 47.4,
       "engine": "v2.9.6",
       "approved": true,
-      "date": "2026-12-25"
+      "date": "2026-12-25",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_3_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_3_hi.mp4"
     },
     "m0_4": {
       "id": "m0_4",
@@ -81,7 +87,9 @@
       "duration_hi": 72.7,
       "engine": "v2.9.6",
       "approved": true,
-      "date": "2026-12-25"
+      "date": "2026-12-25",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_4_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/lesson_m0_4_hi.mp4"
     }
   },
   "shorts": [],
