@@ -362,10 +362,11 @@ def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
 def _refine_butterfly_clarity(sb: dict, model: str, key: str, language: str) -> dict:
     """Pass-2 Feynman / Beginner Clarity Critic for Butterfly Academy lessons (graceful fallback to Pass 1)."""
     try:
+        is_hi = language.lower().startswith("hi")
         lang_note = (
-            "Write natural conversational Hinglish (Latin script, everyday Indian speech)."
-            if language.lower().startswith("hi")
-            else "Write crystal-clear, warm conversational English suitable for Indian beginners."
+            "STRICT HINDI/HINGLISH: Update BOTH `narration` (natural Roman Hinglish for captions) AND `narration_tts` (100% pure Devanagari Hindi for native voice)."
+            if is_hi
+            else "STRICT 100% ENGLISH ONLY: Update BOTH `narration` AND `narration_tts` to identical, crystal-clear warm English. ZERO Hindi words, ZERO Hinglish, ZERO Devanagari script anywhere."
         )
         critic_prompt = (
             "You are a Master Finance Educator & Clarity Critic (Feynman Technique) reviewing a 60-second Butterfly Academy lesson storyboard JSON.\n"
@@ -414,16 +415,29 @@ def generate_storyboard(
     trans_str = ", ".join(dna["transitions"])
 
     if preset == "butterfly_academy" or dna.get("preset") == "butterfly_academy":
+        is_hi_lang = language.lower().startswith("hi")
+        if is_hi_lang:
+            lang_mandate = (
+                "- STRICT HINDI/HINGLISH LANGUAGE LOCK: Write natural conversational Indian Hinglish (Latin script) in `narration` for clean on-screen captions, AND 100% pure Devanagari Hindi in `narration_tts` for crystal-clear native Hindi TTS. "
+                "Close cleanly with: 'Ye lesson English aur Hindi dono me, aur live practice ke saath, free on Butterfly.'\n"
+            )
+        else:
+            lang_mandate = (
+                "- STRICT 100% ENGLISH-ONLY LANGUAGE LOCK (MANDATORY): Write 100% pure, natural English in EVERY field (`title`, `headline`, `narration`, `narration_tts`). "
+                "ZERO Hindi words, ZERO Hinglish, ZERO Devanagari script anywhere! Make `narration_tts` identical clean English to `narration`. "
+                "Close cleanly with: 'Learn this in English or Hindi, and practice live, free on Butterfly.'\n"
+            )
         user_prompt = (
             f"Topic: {topic}\n"
             f"Language: {language}\n"
-            f"BUTTERFLY ACADEMY v2.7 PURE-WHITE APPLE EDITORIAL MASTERCLASS MANDATE (OVERRIDES 5-SCENE SHORT LIMIT):\n"
-            f"- Set preset='butterfly_academy', visual_world='apple_editorial', atmosphere='none'.\n"
+            f"BUTTERFLY ACADEMY v2.9.6 PURE-WHITE APPLE EDITORIAL MASTERCLASS MANDATE (OVERRIDES 5-SCENE SHORT LIMIT):\n"
+            f"- Set preset='butterfly_academy', visual_world='apple_editorial', atmosphere='none', language='{language}'.\n"
+            f"{lang_mandate}"
             f"- ADAPTIVE TEACHING LENGTH: For complex/math/ratio/Greeks/chart/tax/valuation chapters generate 9 to 11 kinetic scenes (340-460 total words, ~2.3-3.5 minutes). For simpler foundation/mindset chapters generate 7 to 8 kinetic scenes (220-300 total words, ~1.5-2.2 minutes).\n"
             f"- ALLOWED SCENE TYPES ONLY (clean Apple Editorial kinetic motion graphics, NEVER repeat back-to-back):\n"
             f"  word_jump (hook, prefix_text <= 9 words, jump_word 1 punchy word), lesson_chapter (4-step roadmap), split_vs (everyday Indian analogy or side-by-side comparison), math_terminal (step-by-step ₹ calculation matching spoken numbers 100%), word_morph (3-word kinetic mental shift), tri_strip (3-column breakdown), brain_trap (beginner mistake vs reality + callout), checklist_steps (3 crisp rules), stat_counter, dossier_bars, and lesson_outro (ALWAYS final scene).\n"
-            f"- STRICT BANS: NEVER use visual_metaphor, custom_svg, book_reveal, story_shot, or newspaper_cutout. NEVER use emojis or cheap stickers. NEVER speak or display 'butterfly-apk.pages.dev' or any '.pages.dev' URL anywhere — always close cleanly with 'Butterfly app par free milega, link bio me hai' and lesson_outro showing 'Free on Butterfly · Link in Bio'.\n"
-            f"- ZERO-JARGON TEACHING: Explain from absolute zero like a calm, crisp Indian educator teaching a smart Class 10 student with 1 everyday Indian analogy + exact ₹ math + #1 beginner trap.\n"
+            f"- STRICT BANS: NEVER use visual_metaphor, custom_svg, book_reveal, story_shot, or newspaper_cutout. NEVER use emojis or cheap stickers. NEVER speak or display 'butterfly-apk.pages.dev' or any '.pages.dev' URL anywhere; lesson_outro must show 'Free on Butterfly · Link in Bio'.\n"
+            f"- ZERO-JARGON TEACHING: Explain from absolute zero like a calm, crisp educator teaching a smart Class 10 student with 1 everyday Indian analogy + exact ₹ math + #1 beginner trap.\n"
         )
     else:
         user_prompt = (
@@ -467,6 +481,12 @@ def generate_storyboard(
                         raise ValueError("Storyboard returned 0 scenes")
                     if sb.get("preset") == "butterfly_academy":
                         sb = _refine_butterfly_clarity(sb, model, key, language)
+                    sb["language"] = language
+                    if not language.lower().startswith("hi"):
+                        for _sc in (sb.get("scenes") or []):
+                            _tts = str(_sc.get("narration_tts") or "")
+                            if any("\u0900" <= ch <= "\u097f" for ch in _tts):
+                                _sc["narration_tts"] = _sc.get("narration") or _sc.get("headline") or ""
                     sb = apply_dna_to_storyboard(sb, dna)
                     sb = sanitize_storyboard(sb)
                     print(

@@ -28,7 +28,7 @@ HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.5"
+ENGINE_VER = "2.9.6"
 
 
 def _send_telegram(text: str) -> None:
