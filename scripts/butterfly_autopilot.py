@@ -1,3 +1,4 @@
+import re
 """
 Butterfly Academy Autonomous Masterclass & Shorts Autopilot v2.8.0
 - Dual-Language (English Primary + Hindi/Hinglish Secondary) for all 121 lessons
@@ -27,7 +28,7 @@ HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.0"
+ENGINE_VER = "2.9.2"
 
 
 def _send_telegram(text: str) -> None:
@@ -111,7 +112,7 @@ def _maybe_upload_butterfly_yt(mp4_path: Path, title: str, description: str, ret
             req = urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST")
             access_token = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))["access_token"]
 
-            clean_title = title.strip()[:92]
+            clean_title = re.sub(r"[<>\r\n]+", " ", title).strip()[:88]
             if "#shorts" not in clean_title.lower():
                 clean_title = f"{clean_title} #shorts"
 
@@ -152,6 +153,18 @@ def _maybe_upload_butterfly_yt(mp4_path: Path, title: str, description: str, ret
             if vid_id:
                 print(f"[Butterfly YT] Uploaded (attempt {attempt}) -> https://youtube.com/shorts/{vid_id}", flush=True)
                 return vid_id
+        except urllib.error.HTTPError as e:
+            err_body = ""
+            try:
+                err_body = e.read().decode("utf-8", errors="ignore")[:360]
+            except Exception:
+                pass
+            print(f"[Butterfly YT] Attempt {attempt}/{retries} HTTP {e.code}: {err_body or e.reason}", flush=True)
+            if "invalid_grant" in err_body.lower():
+                _send_telegram("⚠️ *Butterfly YT OAuth Expired (`invalid_grant`)* — Publish OAuth App in Google Cloud & update `BUTTERFLY_YT_REFRESH_TOKEN`.")
+                return ""
+            if attempt < retries:
+                time.sleep(6 * attempt)
         except Exception as e:
             print(f"[Butterfly YT] Attempt {attempt}/{retries} failed ({e})", flush=True)
             if attempt < retries:
@@ -185,36 +198,82 @@ def run_reset_legacy(work_dir: Path) -> None:
     _send_telegram(f"🧹 *Butterfly CDN Reset Complete (v{ENGINE_VER})*\nReady for 121 Dual-Language (EN+HI) Lessons + 60 Shorts!")
 
 
-def _catchup_missed_yt_uploads(manifest: dict, work_dir: Path, max_catchup: int = 2) -> int:
-    """Auto catch-up any already-rendered lesson whose YouTube upload previously failed."""
+def _sync_yt_in_order(manifest: dict, cat: list, work_dir: Path, max_uploads: int = 4, yt_lang: str = "en") -> int:
+    """Strict In-Order YouTube Upload Gate: walks 0.1 -> 14.x in exact catalog order.
+    If Chapter N fails to upload, IMMEDIATELY stops so Chapter N+1 NEVER jumps ahead!
+    Supports yt_lang='en' (primary) and future yt_lang='hi' (Hindi playlist from saved HF videos)."""
     done_lessons = manifest.get("lessons", {})
-    missing = [v for v in done_lessons.values() if isinstance(v, dict) and v.get("video_url") and not v.get("yt_id")]
-    if not missing:
-        return 0
+    id_field = "yt_id_hi" if yt_lang == "hi" else "yt_id"
+    url_field = "video_url_hi" if yt_lang == "hi" else "video_url_en"
     uploaded = 0
-    for item in missing[:max_catchup]:
-        lid = item.get("id", "lesson")
-        src_url = item.get("video_url_en") or item.get("video_url")
-        tmp_mp4 = work_dir / f"catchup_{lid}.mp4"
-        try:
-            print(f"[YT Catch-Up] Downloading {lid} for YouTube upload...", flush=True)
-            req = urllib.request.Request(src_url, headers={"User-Agent": "AIRA-Cinema-Engine/2.8"})
-            if HF_TOKEN:
-                req.add_header("Authorization", f"Bearer {HF_TOKEN}")
-            with urllib.request.urlopen(req, timeout=90) as r:
-                tmp_mp4.write_bytes(r.read())
-            yt_id = _maybe_upload_butterfly_yt(
-                tmp_mp4,
-                title=f"{item.get('title', lid)} | Butterfly Academy",
-                description=f"Chapter {item.get('chapter_num', '')} — {item.get('title', '')}",
-            )
-            if yt_id:
-                item["yt_id"] = yt_id
-                uploaded += 1
-                _save_manifest(manifest, work_dir, f"YT catch-up upload for Lesson {lid}")
-        except Exception as e:
-            print(f"[YT Catch-Up] Skipped {lid}: {e}", flush=True)
+
+    for ls in cat:
+        if uploaded >= max_uploads:
+            break
+        lid = ls["id"]
+        item = done_lessons.get(lid)
+        if not isinstance(item, dict):
+            # Strict order: stop at first unrendered chapter so later chapters never jump ahead
+            break
+        if item.get(id_field):
+            continue  # Already uploaded in order
+
+        src_url = item.get(url_field) or (item.get("video_url") if yt_lang == "en" else "")
+        if not src_url:
+            print(f"[YT In-Order] Stopping at {lid}: missing {url_field} in HF manifest.", flush=True)
+            break
+
+        local_mp4 = work_dir / f"lesson_{lid}_{yt_lang}.mp4"
+        if not local_mp4.exists():
+            try:
+                print(f"[YT In-Order] Pulling saved {yt_lang.upper()} video for {lid} from HF CDN...", flush=True)
+                req = urllib.request.Request(src_url, headers={"User-Agent": f"AIRA-Cinema-Engine/{ENGINE_VER}"})
+                if HF_TOKEN:
+                    req.add_header("Authorization", f"Bearer {HF_TOKEN}")
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    local_mp4.write_bytes(r.read())
+            except Exception as e:
+                print(f"[YT In-Order] Download failed for {lid} ({e}) — holding queue in strict order.", flush=True)
+                break
+
+        ch_num = item.get("chapter_num") or ls.get("chapter_num") or ""
+        prefix = f"Ch {ch_num}: " if ch_num else ""
+        suffix = " (Hindi) | Butterfly Academy" if yt_lang == "hi" else " | Butterfly Academy"
+        yt_title = f"{prefix}{item.get('title', ls.get('title', lid))}{suffix}"
+        yt_desc = f"Chapter {ch_num} — {ls.get('hook') or item.get('title', '')}"
+
+        yt_id = _maybe_upload_butterfly_yt(local_mp4, title=yt_title, description=yt_desc)
+        if yt_id:
+            item[id_field] = yt_id
+            uploaded += 1
+            _save_manifest(manifest, work_dir, f"YT {yt_lang.upper()} in-order upload for Lesson {lid}")
+        else:
+            print(f"[YT In-Order] Upload failed for {lid} — STRICT STOP (Chapter N+1 will NOT skip ahead).", flush=True)
+            break
     return uploaded
+
+
+def run_yt_sync(work_dir: Path, yt_lang: str = "en", max_uploads: int = 4) -> None:
+    """Lightweight Afternoon/Evening Auto-Crawler (zero renders, strict in-order YT sync)."""
+    cat_doc = json.loads(LESSONS_CAT.read_text(encoding="utf-8"))
+    cat = cat_doc["lessons"]
+    manifest = _load_manifest()
+    done_lessons = manifest.get("lessons", {})
+    id_field = "yt_id_hi" if yt_lang == "hi" else "yt_id"
+
+    pending_yt = [ls["id"] for ls in cat if isinstance(done_lessons.get(ls["id"]), dict) and not done_lessons[ls["id"]].get(id_field)]
+    if not pending_yt:
+        print(f"[YT Auto-Crawl v{ENGINE_VER}] All rendered {yt_lang.upper()} lessons are already synced on YouTube. Exiting cleanly!", flush=True)
+        return
+
+    print(f"[YT Auto-Crawl v{ENGINE_VER}] Found {len(pending_yt)} pending {yt_lang.upper()} YT upload(s), starting from {pending_yt[0]}...", flush=True)
+    uploaded = _sync_yt_in_order(manifest, cat, work_dir, max_uploads=max_uploads, yt_lang=yt_lang)
+    if uploaded > 0:
+        _send_telegram(
+            f"🔄 *Butterfly YT Auto-Crawl ({yt_lang.upper()} · v{ENGINE_VER})*\n"
+            f"• Uploaded *{uploaded}* pending lesson(s) in strict chapter order!\n"
+            f"• Remaining pending YT queue: *{max(0, len(pending_yt) - uploaded)}*"
+        )
 
 
 def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) -> None:
@@ -224,11 +283,11 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
     manifest = _load_manifest()
     done_lessons = manifest.setdefault("lessons", {})
 
-    yt_uploaded = _catchup_missed_yt_uploads(manifest, work_dir, max_catchup=max(1, yt_limit - batch + 2))
-
+    yt_uploaded = 0
     pending = [ls for ls in cat if ls["id"] not in done_lessons]
     if not pending:
-        print(f"[Autopilot v{ENGINE_VER}] All {total_cat} Butterfly lessons (EN + HI) complete — auto-stopping cleanly!", flush=True)
+        yt_uploaded = _sync_yt_in_order(manifest, cat, work_dir, max_uploads=yt_limit, yt_lang="en")
+        print(f"[Autopilot v{ENGINE_VER}] All {total_cat} Butterfly lessons (EN + HI) complete (YT synced: {yt_uploaded}) — auto-stopping cleanly!", flush=True)
         _write_heartbeat(len(done_lessons), total_cat, len(manifest.get("shorts", [])))
         return
 
@@ -272,16 +331,6 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
             dur_hi = round(probe_duration(out_hi), 1)
             url_hi = _upload_to_hf(out_hi, f"lessons/{lid}_hi.mp4", f"Add Butterfly HI Lesson {lid} (v{ENGINE_VER})")
 
-            yt_id = ""
-            if yt_uploaded < yt_limit:
-                yt_id = _maybe_upload_butterfly_yt(
-                    out_en,
-                    title=f"{ls['title']} | Butterfly Academy",
-                    description=f"Chapter {ls.get('chapter_num', '')} — {ls.get('hook', '')}",
-                )
-                if yt_id:
-                    yt_uploaded += 1
-
             done_lessons[lid] = {
                 "id": lid,
                 "chapter_id": ls.get("chapter_id", lid),
@@ -293,7 +342,8 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
                 "video_url": url_en,
                 "video_url_en": url_en,
                 "video_url_hi": url_hi,
-                "yt_id": yt_id,
+                "yt_id": "",
+                "yt_id_hi": "",
                 "duration": dur_en,
                 "duration_en": dur_en,
                 "duration_hi": dur_hi,
@@ -306,6 +356,8 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
         except Exception as e:
             print(f"[Autopilot] Lesson {lid} failed: {e}", flush=True)
 
+    # Strict In-Order YouTube Upload Gate (never skips Chapter N to upload Chapter N+1)
+    yt_uploaded = _sync_yt_in_order(manifest, cat, work_dir, max_uploads=yt_limit, yt_lang="en")
     _write_heartbeat(len(done_lessons), total_cat, len(manifest.get("shorts", [])))
     _send_telegram(
         f"🦋 *Butterfly Lesson Batch Complete (v{ENGINE_VER})*\n"
@@ -369,7 +421,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "shorts", "reset_legacy", "reset-legacy"], default="daily_batch")
+    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "shorts", "yt_sync", "yt_sync_hi", "reset_legacy", "reset-legacy"], default="daily_batch")
     p.add_argument("--lesson-batch", type=int, default=4)
     p.add_argument("--short-batch", type=int, default=1)
     p.add_argument("--lang", type=str, default="en-US")
@@ -380,6 +432,10 @@ def main():
 
     if args.mode in ("reset_legacy", "reset-legacy"):
         run_reset_legacy(work_dir)
+    elif args.mode == "yt_sync":
+        run_yt_sync(work_dir, yt_lang="en", max_uploads=args.lesson_batch)
+    elif args.mode == "yt_sync_hi":
+        run_yt_sync(work_dir, yt_lang="hi", max_uploads=args.lesson_batch)
     elif args.mode == "lessons":
         run_lessons_batch(args.lesson_batch, args.lang, work_dir)
     elif args.mode == "shorts":

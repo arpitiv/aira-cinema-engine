@@ -382,7 +382,7 @@ def _refine_butterfly_clarity(sb: dict, model: str, key: str, language: str) -> 
             "contents": [{"role": "user", "parts": [{"text": critic_prompt}]}],
             "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"},
         }
-        cdata = _call_gemini(model, key, critic_payload)
+        cdata = _call_gemini(model, key, json.dumps(critic_payload).encode("utf-8"))
         ctext = cdata["candidates"][0]["content"]["parts"][0]["text"]
         refined = _extract_json(ctext)
         if isinstance(refined, dict) and isinstance(refined.get("scenes"), list) and len(refined["scenes"]) >= max(2, len(sb["scenes"]) - 1):

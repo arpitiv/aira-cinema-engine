@@ -512,6 +512,13 @@ def apply_dna_to_storyboard(sb: Dict, dna: Dict) -> Dict:
     bo = dict(dna["brand_override"])
     if isinstance(sb.get("brand_override"), dict):
         bo.update(sb["brand_override"])
+    if (sb.get("preset") or "").lower() == "butterfly_academy":
+        bo["gemini_voice"] = "Aoede"
+        bo["voice_tempo"] = 1.00
+        bo["gemini_style"] = (
+            "Warm, crystal-clear, natural human female educator teaching finance like a friendly mentor — "
+            "calm conversational pace, gentle micro-pause before key numbers and takeaways, zero robotic or rushed tone"
+        )
     sb["brand_override"] = bo
 
     transitions = dna.get("transitions") or ["cut", "ink_sweep", "split_curtain", "iris_wipe", "zoom_punch"]

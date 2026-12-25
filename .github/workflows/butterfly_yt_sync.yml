@@ -1,0 +1,58 @@
+name: Butterfly YT In-Order Auto-Crawler (2 PM & 7 PM IST)
+
+on:
+  schedule:
+    - cron: "30 8 * * *"   # 2:00 PM IST
+    - cron: "30 13 * * *"  # 7:00 PM IST
+  workflow_dispatch:
+    inputs:
+      yt_lang:
+        description: "YouTube playlist language to sync in strict order (en = default, hi = after EN completes)"
+        required: true
+        default: "en"
+        type: choice
+        options:
+          - en
+          - hi
+      max_uploads:
+        description: "Max in-order uploads per crawl (default 4)"
+        required: false
+        default: "4"
+
+concurrency:
+  group: butterfly-yt-sync
+  cancel-in-progress: false
+
+jobs:
+  yt-auto-crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout AIRA Cinema Engine v2.9.2
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Lightweight HF Hub Only (Zero Render Deps)
+        run: pip install -q huggingface_hub
+
+      - name: Run Strict In-Order YouTube Auto-Crawler
+        env:
+          HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BUTTERFLY_YT_CLIENT_ID: ${{ secrets.BUTTERFLY_YT_CLIENT_ID }}
+          BUTTERFLY_YT_CLIENT_SECRET: ${{ secrets.BUTTERFLY_YT_CLIENT_SECRET }}
+          BUTTERFLY_YT_REFRESH_TOKEN: ${{ secrets.BUTTERFLY_YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          YT_LANG="${{ github.event.inputs.yt_lang || 'en' }}"
+          MAX_UP="${{ github.event.inputs.max_uploads || '4' }}"
+          if [ "$YT_LANG" = "hi" ]; then
+            python3 scripts/butterfly_autopilot.py --mode yt_sync_hi --lesson-batch "$MAX_UP"
+          else
+            python3 scripts/butterfly_autopilot.py --mode yt_sync --lesson-batch "$MAX_UP"
+          fi
