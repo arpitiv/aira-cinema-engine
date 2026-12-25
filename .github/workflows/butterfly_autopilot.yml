@@ -13,6 +13,7 @@ on:
         type: choice
         options:
           - both
+          - daily_batch
           - lessons
           - shorts
           - reset-legacy
@@ -27,7 +28,7 @@ on:
       lang:
         description: "Narration language"
         required: false
-        default: "hi-IN"
+        default: "en-US"
         type: choice
         options:
           - hi-IN
@@ -84,7 +85,7 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'lessons' }}"
           LB="${{ github.event.inputs.lesson_batch || '4' }}"
           SB="${{ github.event.inputs.short_batch || '2' }}"
-          LANG="${{ github.event.inputs.lang || 'hi-IN' }}"
+          LANG="${{ github.event.inputs.lang || 'en-US' }}"
           if [ "$MODE" = "reset-legacy" ]; then
             echo "[Autopilot] Reset-legacy mode: wiping CDN manifest only (zero renders)."
             python3 scripts/butterfly_autopilot.py --mode reset-legacy

@@ -369,7 +369,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["daily_batch", "lessons", "shorts", "reset_legacy", "reset-legacy"], default="daily_batch")
+    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "shorts", "reset_legacy", "reset-legacy"], default="daily_batch")
     p.add_argument("--lesson-batch", type=int, default=4)
     p.add_argument("--short-batch", type=int, default=1)
     p.add_argument("--lang", type=str, default="en-US")
