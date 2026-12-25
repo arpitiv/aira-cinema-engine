@@ -28,7 +28,7 @@ HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.2"
+ENGINE_VER = "2.9.3"
 
 
 def _send_telegram(text: str) -> None:
@@ -370,8 +370,9 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
     manifest = _load_manifest()
     shorts_list = manifest.setdefault("shorts", [])
     done_ids = {s.get("id") for s in shorts_list if isinstance(s, dict)}
-    cat = json.loads(SHORTS_CAT.read_text(encoding="utf-8"))
-    pending = [s for s in cat if s["id"] not in done_ids]
+    raw_cat = json.loads(SHORTS_CAT.read_text(encoding="utf-8"))
+    cat = raw_cat.get("shorts", []) if isinstance(raw_cat, dict) else raw_cat
+    pending = [s for s in cat if isinstance(s, dict) and s.get("id") and s["id"] not in done_ids]
     if not pending:
         print(f"[Autopilot v{ENGINE_VER}] All {len(cat)} Evergreen Shorts complete — auto-stopping!", flush=True)
         return
