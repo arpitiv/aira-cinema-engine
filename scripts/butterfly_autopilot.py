@@ -32,7 +32,7 @@ SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 DEEP_DIVES_CAT = ROOT / "data" / "butterfly_deep_dives_catalog.json"
 LOCAL_MANIFEST_MIRROR = ROOT / "data" / "butterfly_videos.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.9"
+ENGINE_VER = "2.9.12"
 GH_MIRROR_TAG = "butterfly-vault-mp4"
 GH_REPO = os.getenv("GITHUB_REPOSITORY", "arpitiv/aira-cinema-engine").strip()
 
@@ -162,14 +162,19 @@ def _delete_from_gh_release(asset_name: str) -> bool:
     return res.returncode == 0
 
 
-def _delete_butterfly_yt(video_id: str) -> bool:
+def _delete_butterfly_yt(video_id: str, channel: str = "main") -> bool:
     """Deletes a specific video from Butterfly Official YouTube using OAuth refresh token."""
     vid = (video_id or "").strip()
     if not vid:
         return True
-    cid = os.getenv("BUTTERFLY_YT_CLIENT_ID", "").strip()
-    csec = os.getenv("BUTTERFLY_YT_CLIENT_SECRET", "").strip()
-    rtok = os.getenv("BUTTERFLY_YT_REFRESH_TOKEN", "").strip()
+    if channel == "main":
+        cid = (os.getenv("BUTTERFLY_MAIN_YT_CLIENT_ID") or os.getenv("BUTTERFLY_YT_CLIENT_ID") or "").strip()
+        csec = (os.getenv("BUTTERFLY_MAIN_YT_CLIENT_SECRET") or os.getenv("BUTTERFLY_YT_CLIENT_SECRET") or "").strip()
+        rtok = os.getenv("BUTTERFLY_MAIN_YT_REFRESH_TOKEN", "").strip()
+    else:
+        cid = os.getenv("BUTTERFLY_YT_CLIENT_ID", "").strip()
+        csec = os.getenv("BUTTERFLY_YT_CLIENT_SECRET", "").strip()
+        rtok = os.getenv("BUTTERFLY_YT_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok):
         print("[Butterfly YT] Missing OAuth secrets for delete.", flush=True)
         return False
@@ -220,13 +225,21 @@ def _save_manifest(manifest: dict, work_dir: Path, msg: str) -> None:
     _upload_to_hf(tmp, "butterfly_videos.json", msg)
 
 
-def _maybe_upload_butterfly_yt(mp4_path: Path, title: str, description: str, retries: int = 3) -> str:
+def _maybe_upload_butterfly_yt(mp4_path: Path, title: str, description: str, retries: int = 3, channel: str = "academy") -> str:
     """Zero-crash upload to dedicated Butterfly YouTube channel with 3x retry."""
-    cid = os.getenv("BUTTERFLY_YT_CLIENT_ID", "").strip()
-    csec = os.getenv("BUTTERFLY_YT_CLIENT_SECRET", "").strip()
-    rtok = os.getenv("BUTTERFLY_YT_REFRESH_TOKEN", "").strip()
-    if not (cid and csec and rtok):
-        return ""
+    if channel == "main":
+        cid = (os.getenv("BUTTERFLY_MAIN_YT_CLIENT_ID") or os.getenv("BUTTERFLY_YT_CLIENT_ID") or "").strip()
+        csec = (os.getenv("BUTTERFLY_MAIN_YT_CLIENT_SECRET") or os.getenv("BUTTERFLY_YT_CLIENT_SECRET") or "").strip()
+        rtok = os.getenv("BUTTERFLY_MAIN_YT_REFRESH_TOKEN", "").strip()
+        if not (cid and csec and rtok):
+            print("[Butterfly Main YT] BUTTERFLY_MAIN_YT_REFRESH_TOKEN not set — skipping YT upload (never touches @ButterflyAcademyin).", flush=True)
+            return ""
+    else:
+        cid = os.getenv("BUTTERFLY_YT_CLIENT_ID", "").strip()
+        csec = os.getenv("BUTTERFLY_YT_CLIENT_SECRET", "").strip()
+        rtok = os.getenv("BUTTERFLY_YT_REFRESH_TOKEN", "").strip()
+        if not (cid and csec and rtok):
+            return ""
     for attempt in range(1, retries + 1):
         try:
             tok_data = urllib.parse.urlencode({
@@ -635,7 +648,7 @@ def run_delete_deep_dive(target_id: str, work_dir: Path) -> None:
     yt_id = (match or {}).get("yt_id", "")
     title = (match or {}).get("short_title") or (match or {}).get("title") or tid
 
-    yt_ok = _delete_butterfly_yt(yt_id) if yt_id else True
+    yt_ok = _delete_butterfly_yt(yt_id, channel="main") if yt_id else True
     hf_en_ok = _delete_from_hf(f"deep_dives/{tid}_en.mp4", f"Delete Butterfly EN Deep-Dive {tid}")
     hf_hi_ok = _delete_from_hf(f"deep_dives/{tid}_hi.mp4", f"Delete Butterfly HI Deep-Dive {tid}")
     _delete_from_gh_release(f"deepdive_{tid}_en.mp4")
@@ -717,7 +730,7 @@ def run_deep_dives_batch(
         prompt_en = (
             f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 9 to 11 crisp kinetic scenes, 340 to 420 words total): "
             f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
-            f"Explain clearly in sharp, engaging English like an elite Apple-editorial finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
+            f"Explain clearly in sharp, engaging English like an elite Apple-editorial finance documentary — cover euphoria, exact trigger dates, peak crash/growth numbers, real fallout/bank failures, survivors, and lasting investor rule. Populate `steps` on `lesson_chapter`, `rows` + `formula_big` on `math_terminal`, `bars` + `callout` on `dossier_bars`, and set `next_title` on `lesson_outro` to the next Crash/Company report (NEVER Lesson 02). "
             f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
             f"'You can explore this full interactive report, 121 free market chapters in English and Hindi, and daily AI News Ripple analysis inside Butterfly — 100% free with zero login or paywall. Link is in the description.' "
             f"NEVER speak any raw .pages.dev URL aloud. Strictly SEBI-safe educational content."
@@ -725,7 +738,7 @@ def run_deep_dives_batch(
         prompt_hi = (
             f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 9 to 11 crisp kinetic scenes, 340 to 420 words total): "
             f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
-            f"Explain clearly in natural, conversational Indian Hinglish like an elite finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
+            f"Explain clearly in natural, conversational Indian Hinglish like an elite finance documentary — cover euphoria, exact trigger dates, peak crash/growth numbers, real fallout/bank failures, survivors, and lasting investor rule. Populate `steps` on `lesson_chapter`, `rows` + `formula_big` on `math_terminal`, `bars` + `callout` on `dossier_bars`, and set `next_title` on `lesson_outro` to the next Crash/Company report (NEVER Lesson 02). "
             f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
             f"'Iska poora interactive report, 121 free stock market chapters English aur Hindi dono me, aur daily AI News Ripple analysis aapko Butterfly app pe mil jayega — 100% free, bina login aur bina paywall. Link bio ya description me hai.' "
             f"NEVER speak any raw .pages.dev URL aloud. Strictly SEBI-safe educational content."
@@ -760,7 +773,7 @@ def run_deep_dives_batch(
                     f"Educational content only. Not SEBI-registered investment advice.\n"
                     f"#Butterfly #StockMarket #Finance #MarketCrash #CompanyAnalysis"
                 )
-                yt_id = _maybe_upload_butterfly_yt(out_en, yt_title, yt_desc)
+                yt_id = _maybe_upload_butterfly_yt(out_en, yt_title, yt_desc, channel="main")
                 if yt_id:
                     yt_uploaded += 1
 

@@ -1032,20 +1032,38 @@ SCENES.forEach((sc, idx) => {
         <div class="dock-col"><div class="dock-num" style="color:${toneColor(sr.tone)}">${esc(sr.value)}</div><div class="dock-lbl">${esc(sr.label)}</div></div>
       </div>`;
   } else if (sc.type === 'math_terminal') {
-    const rowsHtml = (sc.rows || []).map((r, ri) => `
+    const rawRows = sc.rows || sc.steps || sc.lines || sc.items || sc.entries || [];
+    let normRows = (Array.isArray(rawRows) ? rawRows : []).map((r, ri) => {
+      if (typeof r === 'string') {
+        const parts = r.split(/[:=→]/);
+        return { label: (parts[0] || r).trim(), sub: '', value: parts.slice(1).join(' ').trim() || ('Step ' + (ri + 1)), tone: ri === rawRows.length - 1 ? 'accent' : 'primary' };
+      }
+      return {
+        label: r.label || r.title || r.step || r.name || ('Step ' + (ri + 1)),
+        sub: r.sub || r.detail || r.note || '',
+        value: r.value !== undefined ? String(r.value) : (r.val || r.amount || r.result || ''),
+        tone: r.tone || (ri === rawRows.length - 1 ? 'accent' : 'primary')
+      };
+    }).filter(r => r.label || r.value).slice(0, 4);
+    if (!normRows.length && sc.narration) {
+      const sents = String(sc.narration).split(/[.!?]+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+      normRows = sents.map((s, ri) => ({ label: 'STEP 0' + (ri + 1), sub: s.slice(0, 72), value: '✓', tone: ri === sents.length - 1 ? 'accent' : 'primary' }));
+    }
+    const fBig = sc.formula_big || sc.result || sc.formula || sc.answer || sc.summary || (normRows.length ? normRows[normRows.length - 1].value : '');
+    const rowsHtml = normRows.map((r, ri) => `
       <div class="m-row" id="mr_${idx}_${ri}" style="opacity:0;transform:translateY(24px);">
         <div><div class="m-lbl">${esc(r.label)}</div><div class="m-sub">${esc(r.sub || '')}</div></div>
         <div class="m-val" style="color:${toneColor(r.tone)}">${esc(r.value)}</div>
       </div>`).join('');
     el.innerHTML = `
       <div class="glass-card">
-        <div class="card-head"><div class="ch-title">${esc(sc.header || 'THE REAL MATH')}</div><div class="ch-badge">${esc(sc.badge || 'VERIFIED')}</div></div>
+        <div class="card-head"><div class="ch-title">${esc(sc.header || sc.title || 'THE REAL MATH')}</div><div class="ch-badge">${esc(sc.badge || 'VERIFIED')}</div></div>
         <div class="card-body">
           ${rowsHtml}
-          <div class="m-formula" id="mf_${idx}" style="opacity:0;transform:scale(0.86);">
-            <div class="mf-top">${esc(sc.formula_top || 'RESULT')}</div>
-            <div class="mf-big">${esc(sc.formula_big || '')}</div>
-          </div>
+          ${fBig ? `<div class="m-formula" id="mf_${idx}" style="opacity:0;transform:scale(0.86);">
+            <div class="mf-top">${esc(sc.formula_top || 'NET OUTCOME')}</div>
+            <div class="mf-big">${esc(fBig)}</div>
+          </div>` : ''}
         </div>
       </div>`;
   } else if (sc.type === 'book_reveal') {
@@ -1079,17 +1097,35 @@ SCENES.forEach((sc, idx) => {
         </div>
       </div>`;
   } else if (sc.type === 'dossier_bars') {
-    const barsHtml = (sc.bars || []).map((b, bi) => `
+    const rawBars = sc.bars || sc.items || sc.milestones || sc.stats || sc.rows || [];
+    let normBars = (Array.isArray(rawBars) ? rawBars : []).map((b, bi) => {
+      if (typeof b === 'string') {
+        const parts = b.split(/[:–—-]/);
+        return { label: (parts[0] || b).trim(), value: parts.slice(1).join(' ').trim() || '', pct: Math.min(95, 35 + bi * 22), tone: bi === rawBars.length - 1 ? 'danger' : 'accent' };
+      }
+      return {
+        label: b.label || b.title || b.era || b.year || ('Phase ' + (bi + 1)),
+        value: b.value !== undefined ? String(b.value) : (b.val || b.move || b.stat || ''),
+        pct: Number(b.pct || b.percent || Math.min(96, 38 + bi * 22)),
+        tone: b.tone || (bi === rawBars.length - 1 ? 'danger' : 'accent')
+      };
+    }).filter(b => b.label || b.value).slice(0, 4);
+    if (!normBars.length && sc.narration) {
+      const sents = String(sc.narration).split(/[.!?]+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+      normBars = sents.map((s, bi) => ({ label: s.slice(0, 48), value: '0' + (bi + 1), pct: Math.min(95, 42 + bi * 25), tone: bi === sents.length - 1 ? 'danger' : 'accent' }));
+    }
+    const callTxt = sc.callout || sc.takeaway || sc.summary || '';
+    const barsHtml = normBars.map((b, bi) => `
       <div class="bar-group">
-        <div class="bg-lbl"><span style="color:#E2E8F0;">${esc(b.label)}</span><span style="font-family:var(--mono-font);color:${toneColor(b.tone)};">${esc(b.value)}</span></div>
+        <div class="bg-lbl"><span style="color:var(--ink, #0F172A);font-weight:700;">${esc(b.label)}</span><span style="font-family:var(--mono-font);font-weight:800;color:${toneColor(b.tone)};">${esc(b.value)}</span></div>
         <div class="bg-outer"><div class="bg-inner" id="bar_${idx}_${bi}" data-pct="${Number(b.pct || 50)}" style="background:${toneColor(b.tone)};"></div></div>
       </div>`).join('');
     el.innerHTML = `
       <div class="glass-card" style="padding:28px 26px;">
-        <div style="font-family:var(--title-font);font-size:40px;font-weight:700;text-align:center;margin-bottom:6px;">${esc(sc.title || 'MECHANISM')}</div>
-        <div style="font-family:var(--mono-font);font-size:12.5px;color:#94A3B8;text-align:center;letter-spacing:1.8px;margin-bottom:24px;">${esc(sc.subtitle || '')}</div>
+        <div style="font-family:var(--title-font);font-size:38px;font-weight:800;text-align:center;margin-bottom:6px;">${esc(sc.title || sc.headline || 'TIMELINE & DATA')}</div>
+        <div style="font-family:var(--mono-font);font-size:12.5px;color:#64748B;text-align:center;letter-spacing:1.8px;margin-bottom:22px;">${esc(sc.subtitle || '')}</div>
         ${barsHtml}
-        <div class="callout-pill" id="call_${idx}" style="opacity:0;transform:scale(0.9);">${esc(sc.callout || '')}</div>
+        ${callTxt ? `<div class="callout-pill" id="call_${idx}" style="opacity:0;transform:scale(0.9);">${esc(callTxt)}</div>` : ''}
       </div>`;
   } else if (sc.type === 'story_shot') {
     el.innerHTML = `
@@ -1188,8 +1224,10 @@ SCENES.forEach((sc, idx) => {
         ${sc.show_waveform !== false ? `<div class="tri-wave">${waveBars}</div>` : ''}
       </div>`;
   } else if (sc.type === 'lesson_chapter') {
-    const steps = (Array.isArray(sc.steps) && sc.steps.length) ? sc.steps.slice(0, 4) : [
-      'Core Concept', 'Real Indian ₹ Example', 'Common Beginner Trap', 'Action Rule & Quiz'
+    const rawSteps = sc.steps || sc.items || sc.points || sc.milestones || [];
+    const normSteps = (Array.isArray(rawSteps) ? rawSteps : []).map(x => typeof x === 'string' ? x : (x.title || x.label || x.text || '')).filter(Boolean).slice(0, 4);
+    const steps = normSteps.length ? normSteps : [
+      'The Setup & Euphoria', 'The Trigger Point', 'Real Numbers & Fallout', 'Timeless Investor Rule'
     ];
     const stHtml = steps.map((s, si) => `
       <div class="lc-step" id="lcs_${idx}_${si}" style="opacity:0;transform:translateX(-28px);">
@@ -1290,12 +1328,12 @@ SCENES.forEach((sc, idx) => {
           <div class="lo-check" id="loc_${idx}" style="transform:scale(0.3);">✓</div>
           <div class="lo-kicker">${esc(sc.kicker || 'LESSON COMPLETE')}</div>
           <div class="lo-head">${esc(sc.headline || 'Now Lock In What You Learned')}</div>
-          <div class="lo-sub">${esc(sc.subtitle || 'Read the written Indian ₹ examples & take the quick quiz below.')}</div>
+          <div class="lo-sub">${esc(sc.subtitle || 'Explore the full interactive report, 121 free chapters & AI News Ripple on Butterfly.')}</div>
         </div>
         <div class="lo-next" id="lon_${idx}" style="opacity:0;transform:translateY(26px);">
           <div>
             <div class="lo-nlbl">${esc(sc.next_badge || 'UP NEXT IN PATHWAY')}</div>
-            <div class="lo-ntitle">${esc(sc.next_title || 'Lesson 02 — How NSE & BSE Actually Work')}</div>
+            <div class="lo-ntitle">${esc(sc.next_title || 'Explore Full Report & 121 Free Chapters on Butterfly')}</div>
           </div>
           <div class="lo-arrow">→</div>
         </div>

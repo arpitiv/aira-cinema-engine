@@ -366,28 +366,30 @@ def render_storyboard(
         "[v_mix][bed_duck]amix=inputs=2:duration=longest:normalize=0,"
         "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
     )
-    ff = subprocess.Popen(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(fps), "-i", "pipe:0",
-            "-i", str(voice_wav),
-            "-i", str(sfx_wav),
-            "-filter_complex", filter_complex,
-            "-map", "0:v", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
-            str(out_mp4),
-        ],
-        stdin=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    asyncio.run(_cdp_render_frames(render_html, total_frames=total_frames, fps=fps, ff_stdin=ff.stdin))
-    try:
-        ff.stdin.close()
-    except BrokenPipeError:
-        pass
-    rc = ff.wait()
-    err = ff.stderr.read().decode("utf-8", errors="ignore")
+    ff_log = work_dir / "ffmpeg_mux.log"
+    with open(ff_log, "wb") as err_fh:
+        ff = subprocess.Popen(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(fps), "-i", "pipe:0",
+                "-i", str(voice_wav),
+                "-i", str(sfx_wav),
+                "-filter_complex", filter_complex,
+                "-map", "0:v", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
+                str(out_mp4),
+            ],
+            stdin=subprocess.PIPE,
+            stderr=err_fh,
+        )
+        asyncio.run(_cdp_render_frames(render_html, total_frames=total_frames, fps=fps, ff_stdin=ff.stdin))
+        try:
+            ff.stdin.close()
+        except BrokenPipeError:
+            pass
+        rc = ff.wait()
+    err = ff_log.read_text(encoding="utf-8", errors="ignore")
     if rc != 0:
         raise RuntimeError(f"FFmpeg mux failed ({rc}): {err}")
 
