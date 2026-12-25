@@ -27,7 +27,7 @@ HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.8.0"
+ENGINE_VER = "2.9.0"
 
 
 def _send_telegram(text: str) -> None:
@@ -262,13 +262,13 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
 
             sb_en = generate_storyboard(topic=prompt_en, preset="butterfly_academy", language="en-US", dna=dna)
             out_en = work_dir / f"lesson_{lid}_en.mp4"
-            render_storyboard(storyboard=sb_en, out_mp4=out_en, fps=24, allow_dynamic_art=False)
+            render_storyboard(storyboard=sb_en, out_mp4=out_en, fps=30, allow_dynamic_art=False)
             dur_en = round(probe_duration(out_en), 1)
             url_en = _upload_to_hf(out_en, f"lessons/{lid}_en.mp4", f"Add Butterfly EN Lesson {lid} (v{ENGINE_VER})")
 
             sb_hi = generate_storyboard(topic=prompt_hi, preset="butterfly_academy", language="hi-IN", dna=dna)
             out_hi = work_dir / f"lesson_{lid}_hi.mp4"
-            render_storyboard(storyboard=sb_hi, out_mp4=out_hi, fps=24, allow_dynamic_art=False)
+            render_storyboard(storyboard=sb_hi, out_mp4=out_hi, fps=30, allow_dynamic_art=False)
             dur_hi = round(probe_duration(out_hi), 1)
             url_hi = _upload_to_hf(out_hi, f"lessons/{lid}_hi.mp4", f"Add Butterfly HI Lesson {lid} (v{ENGINE_VER})")
 
@@ -337,7 +337,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
             dna = build_creative_dna(topic=s["title"], preset=preset, category="finance")
             sb = generate_storyboard(topic=s["title"], preset=preset, language="en-US", dna=dna)
             out_mp4 = work_dir / f"short_{sid}.mp4"
-            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=24, allow_dynamic_art=False)
+            render_storyboard(storyboard=sb, out_mp4=out_mp4, fps=30, allow_dynamic_art=False)
             dur = round(probe_duration(out_mp4), 1)
             url = _upload_to_hf(out_mp4, f"shorts/{sid}.mp4", f"Add Butterfly Short {sid} (v{ENGINE_VER})")
             yt_id = ""
@@ -362,7 +362,7 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
     _send_telegram(
         f"⚡ *Butterfly Evergreen Shorts Batch (v{ENGINE_VER})*\n"
-        f"• Rendered now: *{rendered}* HD 24fps shorts (YT uploaded: {yt_uploaded})\n"
+        f"• Rendered now: *{rendered}* HD 30fps shorts (YT uploaded: {yt_uploaded})\n"
         f"• Total Shorts: *{len(shorts_list)} / {len(cat)}*"
     )
 

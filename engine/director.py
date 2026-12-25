@@ -358,6 +358,42 @@ def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+
+def _refine_butterfly_clarity(sb: dict, model: str, key: str, language: str) -> dict:
+    """Pass-2 Feynman / Beginner Clarity Critic for Butterfly Academy lessons (graceful fallback to Pass 1)."""
+    try:
+        lang_note = (
+            "Write natural conversational Hinglish (Latin script, everyday Indian speech)."
+            if language.lower().startswith("hi")
+            else "Write crystal-clear, warm conversational English suitable for Indian beginners."
+        )
+        critic_prompt = (
+            "You are a Master Finance Educator & Clarity Critic (Feynman Technique) reviewing a 60-second Butterfly Academy lesson storyboard JSON.\n"
+            "Polish ONLY the spoken narration (`narration` / `voiceover` / `text`) and on-screen headlines so that a 16-year-old beginner understands it on the FIRST watch:\n"
+            "1. Eliminate any unexplained finance jargon — explain every term with a simple everyday Indian example (Rs 500, chai, SIP, Nifty, monthly pocket money/salary).\n"
+            "2. Enforce a crisp 4-beat teaching arc: Hook -> 1 Core Concept -> 1 Real Rupee Example -> 1 Memorable Takeaway.\n"
+            "3. Keep spoken sentences short (10-16 words), warm, and conversational with natural pause rhythm (use commas/periods before key numbers).\n"
+            "4. Keep the EXACT same JSON structure, keys, scene count, and visual types — do NOT drop scenes or change keys.\n"
+            f"5. {lang_note}\n"
+            "Return ONLY the polished JSON object, no markdown fences.\n\n"
+            "STORYBOARD JSON:\n" + json.dumps(sb, ensure_ascii=False)
+        )
+        critic_payload = {
+            "contents": [{"role": "user", "parts": [{"text": critic_prompt}]}],
+            "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"},
+        }
+        cdata = _call_gemini(model, key, critic_payload)
+        ctext = cdata["candidates"][0]["content"]["parts"][0]["text"]
+        refined = _extract_json(ctext)
+        if isinstance(refined, dict) and isinstance(refined.get("scenes"), list) and len(refined["scenes"]) >= max(2, len(sb["scenes"]) - 1):
+            refined["preset"] = sb.get("preset", "butterfly_academy")
+            refined["language"] = sb.get("language", language)
+            print(f"[Director] Pass-2 Clarity Critic refined Butterfly lesson ({len(refined['scenes'])} scenes)", flush=True)
+            return refined
+    except Exception as e:
+        print(f"[Director] Pass-2 Clarity Critic skipped (using Pass-1): {e}", flush=True)
+    return sb
+
 def generate_storyboard(
     topic: str,
     preset: str = "auto",
@@ -429,6 +465,8 @@ def generate_storyboard(
                     sb.setdefault("language", language)
                     if not sb.get("scenes"):
                         raise ValueError("Storyboard returned 0 scenes")
+                    if sb.get("preset") == "butterfly_academy":
+                        sb = _refine_butterfly_clarity(sb, model, key, language)
                     sb = apply_dna_to_storyboard(sb, dna)
                     sb = sanitize_storyboard(sb)
                     print(
