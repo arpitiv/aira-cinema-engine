@@ -56,3 +56,12 @@ jobs:
           else
             python3 scripts/butterfly_autopilot.py --mode yt_sync --lesson-batch "$MAX_UP"
           fi
+
+      - name: Commit Local Manifest Mirror
+        run: |
+          git config user.name "aira-cinema-bot"
+          git config user.email "bot@butterfly-apk.pages.dev"
+          git add data/butterfly_videos.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore(cdn): sync yt_id mirror [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push || true

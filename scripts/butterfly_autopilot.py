@@ -30,7 +30,7 @@ SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 DEEP_DIVES_CAT = ROOT / "data" / "butterfly_deep_dives_catalog.json"
 LOCAL_MANIFEST_MIRROR = ROOT / "data" / "butterfly_videos.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.7"
+ENGINE_VER = "2.9.8"
 
 
 def _send_telegram(text: str) -> None:
@@ -441,8 +441,7 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
     """Phase 2 Daily Deep-Dives (2:30-3:00 min): 10 Crash Reports first -> then 25 Giant Company Analyses.
     Dual-language EN + HI on HuggingFace CDN (Butterfly App + CH-08 Vault), English auto-uploaded to Butterfly Official YT.
     """
-    from engine.cinema_renderer import render_storyboard, probe_duration
-    from engine.voice_engine import QuotaPauseError
+    from engine.compositor import render_storyboard
     from engine.director import generate_storyboard
     from engine.topic_forge import build_creative_dna
 
