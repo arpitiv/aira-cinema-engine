@@ -1,0 +1,292 @@
+[
+  {
+    "id": "crash_1929",
+    "type": "crash",
+    "order": 1,
+    "year": "1929",
+    "title": "The 1929 Great Depression: How -89% Wiped Out Wall Street",
+    "short_title": "1929 Great Depression (-89%)",
+    "focus": "10% margin debt mania, Black Tuesday panic, bank runs, 25-year recovery, and why leverage destroys even good investors."
+  },
+  {
+    "id": "crash_1987",
+    "type": "crash",
+    "order": 2,
+    "year": "1987",
+    "title": "Black Monday 1987: The Day Markets Dropped -22.6% in Hours",
+    "short_title": "1987 Black Monday (-22.6%/1d)",
+    "focus": "Automated portfolio insurance feedback loops, liquidity freeze, birth of circuit breakers, and 2-year recovery."
+  },
+  {
+    "id": "crash_1992",
+    "type": "crash",
+    "order": 3,
+    "year": "1992",
+    "title": "Harshad Mehta 1992: How Bank Receipts Inflated Sensex & Crashed -54%",
+    "short_title": "1992 Harshad Mehta Scam (-54%)",
+    "focus": "Fake Bank Receipts (BRs), ACC stock surge from Rs 200 to Rs 9,000, Sucheta Dalal expose, SEBI empowerment, and 2.5-year recovery."
+  },
+  {
+    "id": "crash_1997",
+    "type": "crash",
+    "order": 4,
+    "year": "1997",
+    "title": "1997 Asian Financial Crisis: How Currency Pegs Collapsed Economies",
+    "short_title": "1997 Asian Financial Crisis (-60%)",
+    "focus": "Thai Baht peg collapse, dollar-denominated debt contagion across Korea & Indonesia, IMF bailouts, and forex reserve lessons."
+  },
+  {
+    "id": "crash_2000",
+    "type": "crash",
+    "order": 5,
+    "year": "2000",
+    "title": "The 2000 Dot-Com Bubble: Why Nasdaq Lost -78% & Took 15 Years",
+    "short_title": "2000 Dot-Com Bubble (-78%)",
+    "focus": "Eyeballs over profits, Pets.com collapse, even great companies like Amazon dropping 90%, valuation discipline."
+  },
+  {
+    "id": "crash_2001",
+    "type": "crash",
+    "order": 6,
+    "year": "2001",
+    "title": "Ketan Parekh 2001: Circular Trading & The K-10 Stocks Crash",
+    "short_title": "2001 Ketan Parekh Scam (-35%)",
+    "focus": "Madhavpura Co-op Bank pay-order fraud, K-10 operator manipulation, end of Badla system, and rolling settlement reform."
+  },
+  {
+    "id": "crash_2008",
+    "type": "crash",
+    "order": 7,
+    "year": "2008",
+    "title": "2008 Global Financial Crisis: How Subprime Mortgages Broke Lehman Brothers",
+    "short_title": "2008 Global Financial Crisis (-60%)",
+    "focus": "NINJA mortgages, AAA-rated CDO illusion, Lehman collapse, Sensex -60% fall, and why cash + quality survives."
+  },
+  {
+    "id": "crash_2018",
+    "type": "crash",
+    "order": 8,
+    "year": "2018",
+    "title": "IL&FS 2018: India's Shadow Banking & NBFC Liquidity Freeze",
+    "short_title": "2018 IL&FS NBFC Crisis (-45%)",
+    "focus": "Borrowing short-term to fund 15-year infra projects (asset-liability mismatch), AAA default shock, DHFL ripple."
+  },
+  {
+    "id": "crash_2020",
+    "type": "crash",
+    "order": 9,
+    "year": "2020",
+    "title": "COVID-19 2020 Flash Crash: -38% in 33 Days & Fastest Recovery Ever",
+    "short_title": "2020 COVID Flash Crash (-38%)",
+    "focus": "Global lockdowns, panic selling at Nifty 7,500, central bank liquidity flood, retail investor boom, 8-month V-shaped recovery."
+  },
+  {
+    "id": "crash_2022",
+    "type": "crash",
+    "order": 10,
+    "year": "2022",
+    "title": "2022 Tech & Crypto Winter: Rate Hikes, FTX Collapse & Valuation Reset",
+    "short_title": "2022 Tech & Crypto Winter (-77%)",
+    "focus": "Fastest US Fed rate hikes in 40 years, Luna & FTX collapse, unprofitable tech stocks falling 70-85%, return of cash-flow investing."
+  },
+  {
+    "id": "comp_reliance",
+    "type": "company",
+    "order": 11,
+    "title": "Reliance Industries: From Textile Trader to India's Largest Conglomerate",
+    "short_title": "Reliance Industries Rise & Model",
+    "focus": "Dhirubhai Ambani's backward integration, Jamnagar refinery scale, Jio's Rs 0 data disruption, Retail + O2C cash engine, and moat."
+  },
+  {
+    "id": "comp_tcs",
+    "type": "company",
+    "order": 12,
+    "title": "TCS: How Tata Built a Global IT Cash-Flow Fortress",
+    "short_title": "TCS Business Model & Moat",
+    "focus": "1968 origins, Y2K global leap, sticky enterprise banking contracts, industry-leading operating margins, zero-debt ROE discipline."
+  },
+  {
+    "id": "comp_hdfcbank",
+    "type": "company",
+    "order": 13,
+    "title": "HDFC Bank: The Masterclass in Low-Cost Deposits & Risk Discipline",
+    "short_title": "HDFC Bank Rise & Moat",
+    "focus": "Aditya Puri's conservative underwriting, CASA deposit engine, surviving 2008 & 2018 with low NPAs, HDFC merger scale."
+  },
+  {
+    "id": "comp_nvidia",
+    "type": "company",
+    "order": 14,
+    "title": "NVIDIA: How a Gaming GPU Startup Became the AI Monopoly",
+    "short_title": "NVIDIA Rise & CUDA Moat",
+    "focus": "Jensen Huang's 1993 Denny's founding, near-bankruptcy survival, betting early on CUDA software moat, becoming the pickaxe of AI."
+  },
+  {
+    "id": "comp_apple",
+    "type": "company",
+    "order": 15,
+    "title": "Apple: From 90 Days Near Bankruptcy to the World's Tightest Ecosystem",
+    "short_title": "Apple Ecosystem & Margin Moat",
+    "focus": "Steve Jobs' 1997 product focus, iPhone + App Store + Services flywheel, hardware-software lock-in, and pricing power."
+  },
+  {
+    "id": "comp_bajajfin",
+    "type": "company",
+    "order": 16,
+    "title": "Bajaj Finance: How 0% EMI Consumer Tech Built a Compounding Machine",
+    "short_title": "Bajaj Finance Rise & Model",
+    "focus": "Sanjiv Bajaj & Rajeev Jain's 3-minute point-of-sale approval, cross-selling data flywheel, risk analytics."
+  },
+  {
+    "id": "comp_titan",
+    "type": "company",
+    "order": 17,
+    "title": "Titan Company: How Tanishq Turned Unorganized Gold into a Luxury Brand",
+    "short_title": "Titan & Tanishq Rise",
+    "focus": "Tata + TIDCO origin, Karatmeter trust revolution in Indian jewelry, high-margin wedding & watches franchise."
+  },
+  {
+    "id": "comp_dmart",
+    "type": "company",
+    "order": 18,
+    "title": "DMart (Avenue Supermarts): Radhakishan Damani's Quiet Retail Formula",
+    "short_title": "DMart Everyday Low Cost Model",
+    "focus": "Owning store real estate instead of paying rent, fast vendor payments for deeper discounts, cluster-based expansion."
+  },
+  {
+    "id": "comp_asianpaints",
+    "type": "company",
+    "order": 19,
+    "title": "Asian Paints: How Supply Chain & Dealer Data Beat Global Giants",
+    "short_title": "Asian Paints Distribution Moat",
+    "focus": "1942 WWII import gap, buying India's first mainframe computer in 1970, direct-to-dealer 4-hour delivery moat."
+  },
+  {
+    "id": "comp_airtel",
+    "type": "company",
+    "order": 20,
+    "title": "Bharti Airtel: Surviving India's Brutal Telecom War to Build a Duopoly",
+    "short_title": "Bharti Airtel Survival & Moat",
+    "focus": "Sunil Mittal's asset-light tower outsourcing, surviving Jio's free-data shock when 10 rivals died, ARPU & Africa growth."
+  },
+  {
+    "id": "comp_tatamotors",
+    "type": "company",
+    "order": 21,
+    "title": "Tata Motors: JLR Turnaround, Debt Reduction & India's EV Dominance",
+    "short_title": "Tata Motors Turnaround & EV",
+    "focus": "Commercial vehicle roots, 2008 JLR bet, near-crisis debt load, Nexon EV first-mover dominance, balance-sheet comeback."
+  },
+  {
+    "id": "comp_berkshire",
+    "type": "company",
+    "order": 22,
+    "title": "Berkshire Hathaway: How Warren Buffett Turned Insurance Float into an Empire",
+    "short_title": "Berkshire Hathaway Float Model",
+    "focus": "Failed textile mill origin, GEICO insurance float as negative-cost leverage, decentralized compounding philosophy."
+  },
+  {
+    "id": "comp_alphabet",
+    "type": "company",
+    "order": 23,
+    "title": "Alphabet (Google): The Economics of Search, YouTube & Cloud",
+    "short_title": "Google Search & YouTube Moat",
+    "focus": "PageRank to AdWords auction machine, acquiring YouTube & Android, balancing AI transition with ad cash cow."
+  },
+  {
+    "id": "comp_microsoft",
+    "type": "company",
+    "order": 24,
+    "title": "Microsoft: How Satya Nadella Pivoted from Windows to Cloud & AI",
+    "short_title": "Microsoft Cloud & Enterprise Moat",
+    "focus": "PC OS monopoly, lost mobile decade, Azure + Office 365 subscription transformation, OpenAI enterprise leverage."
+  },
+  {
+    "id": "comp_amazon",
+    "type": "company",
+    "order": 25,
+    "title": "Amazon: Why Retail Built the Flywheel & AWS Built the Profits",
+    "short_title": "Amazon Flywheel & AWS Moat",
+    "focus": "Online bookstore to Prime logistics moat, turning internal server infrastructure into AWS cloud profit engine."
+  },
+  {
+    "id": "comp_zomato",
+    "type": "company",
+    "order": 26,
+    "title": "Zomato (Eternal): From Menu PDFs to Quick-Commerce Giant Blinkit",
+    "short_title": "Zomato & Blinkit Business Model",
+    "focus": "Foodiebay origins, surviving brutal cash burn, duopoly profitability, and Blinkit's 10-minute dark-store economics."
+  },
+  {
+    "id": "comp_infosys",
+    "type": "company",
+    "order": 27,
+    "title": "Infosys: How Rs 10,000 Started India's Global Software Revolution",
+    "short_title": "Infosys Rise & Global Delivery",
+    "focus": "Narayana Murthy's 1981 founding, global delivery model, corporate governance & ESOP culture."
+  },
+  {
+    "id": "comp_lt",
+    "type": "company",
+    "order": 28,
+    "title": "Larsen & Toubro (L&T): The Engineering Backbone Building Modern India",
+    "short_title": "L&T Infra & Order-Book Moat",
+    "focus": "1938 Danish founders in Mumbai, unmatched mega-project execution (metros, defense, energy), order-book discipline."
+  },
+  {
+    "id": "comp_sbi",
+    "type": "company",
+    "order": 29,
+    "title": "State Bank of India (SBI): How a 200-Year Giant Powers India's Economy",
+    "short_title": "SBI Scale & Deposit Fortress",
+    "focus": "Bank of Calcutta 1806 lineage, unmatched sovereign trust & low-cost branch network, YONO digital turnaround."
+  },
+  {
+    "id": "comp_hul",
+    "type": "company",
+    "order": 30,
+    "title": "Hindustan Unilever (HUL): Reaching 9 Out of 10 Indian Homes",
+    "short_title": "HUL Distribution & Brand Moat",
+    "focus": "Sachet revolution for rural India, negative working capital economics, 50+ everyday household brands."
+  },
+  {
+    "id": "comp_maruti",
+    "type": "company",
+    "order": 31,
+    "title": "Maruti Suzuki: How One Affordable Car Put India on Four Wheels",
+    "short_title": "Maruti Suzuki Scale & Service Moat",
+    "focus": "Maruti 800 revolution, Suzuki partnership, unbeatable service-center network & resale value moat."
+  },
+  {
+    "id": "comp_sunpharma",
+    "type": "company",
+    "order": 32,
+    "title": "Sun Pharma: Dilip Shanghvi's Chronic Therapy & Global Specialty Play",
+    "short_title": "Sun Pharma Specialty Moat",
+    "focus": "Starting with 5 psychiatric drugs in 1983, acquiring distressed pharma assets, shifting from generics to high-margin specialty."
+  },
+  {
+    "id": "comp_kotak",
+    "type": "company",
+    "order": 33,
+    "title": "Kotak Mahindra Bank: From Bill Discounting to High-Margin Banking",
+    "short_title": "Kotak Bank Capital Discipline",
+    "focus": "Uday Kotak's 1985 NBFC start, winning India's first NBFC-to-bank license, industry-leading net interest margins."
+  },
+  {
+    "id": "comp_tesla",
+    "type": "company",
+    "order": 34,
+    "title": "Tesla: Vertical Integration, Gigafactories & The EV Margin Battle",
+    "short_title": "Tesla Business Model & Risks",
+    "focus": "Direct-to-consumer sales, Supercharger moat, Gigafactory manufacturing scale, and fierce Chinese EV competition."
+  },
+  {
+    "id": "comp_netflix",
+    "type": "company",
+    "order": 35,
+    "title": "Netflix: Killing Its Own DVD Business to Win Global Streaming",
+    "short_title": "Netflix Disruption & Scale Moat",
+    "focus": "DVD-by-mail vs Blockbuster, bold 2007 streaming pivot, global content amortization scale & ad-tier monetization."
+  }
+]

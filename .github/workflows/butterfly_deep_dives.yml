@@ -1,0 +1,62 @@
+name: Butterfly Daily Deep-Dives (Crash Reports -> Company Analysis)
+
+on:
+  schedule:
+    # Daily 11:30 AM IST (06:00 UTC) — 2.5 hrs after 09:00 AM IST Academy Lessons batch
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'How many Deep-Dives to render (1 = recommended daily)'
+        required: false
+        default: '1'
+
+permissions:
+  contents: write
+
+jobs:
+  deep-dive-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-noto-color-emoji
+
+      - name: Install Python Dependencies
+        run: |
+          pip install -q -r requirements.txt
+          pip install -q playwright huggingface_hub edge-tts pillow numpy scipy
+          playwright install chromium
+
+      - name: Run Butterfly Dual-Language Deep-Dive (EN -> YT + App, HI -> App + CH-08 Vault)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BUTTERFLY_YT_CLIENT_ID: ${{ secrets.BUTTERFLY_YT_CLIENT_ID }}
+          BUTTERFLY_YT_CLIENT_SECRET: ${{ secrets.BUTTERFLY_YT_CLIENT_SECRET }}
+          BUTTERFLY_YT_REFRESH_TOKEN: ${{ secrets.BUTTERFLY_YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 scripts/butterfly_autopilot.py             --mode deep_dives             --short-batch "${{ github.event.inputs.batch_size || '1' }}"
+
+      - name: Commit Local Manifest Mirror (Fallback for Studio OS CH-07 & CH-08 Vaults)
+        run: |
+          git config user.name "AIRA Cinema Bot"
+          git config user.email "bot@aira-cinema.local"
+          git add data/butterfly_videos.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore(cdn): sync butterfly_videos.json mirror [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push || true

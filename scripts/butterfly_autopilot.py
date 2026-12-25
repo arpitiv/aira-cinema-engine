@@ -27,8 +27,10 @@ HF_REPO = os.getenv("HF_BUTTERFLY_REPO", "airastudieo/butterfly-academy-cdn").st
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 LESSONS_CAT = ROOT / "data" / "butterfly_121_catalog.json"
 SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
+DEEP_DIVES_CAT = ROOT / "data" / "butterfly_deep_dives_catalog.json"
+LOCAL_MANIFEST_MIRROR = ROOT / "data" / "butterfly_videos.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.6"
+ENGINE_VER = "2.9.7"
 
 
 def _send_telegram(text: str) -> None:
@@ -91,6 +93,11 @@ def _save_manifest(manifest: dict, work_dir: Path, msg: str) -> None:
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
     tmp = work_dir / "butterfly_videos.json"
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        LOCAL_MANIFEST_MIRROR.parent.mkdir(parents=True, exist_ok=True)
+        LOCAL_MANIFEST_MIRROR.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
     _upload_to_hf(tmp, "butterfly_videos.json", msg)
 
 
@@ -429,9 +436,119 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
     )
 
 
+
+def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
+    """Phase 2 Daily Deep-Dives (2:30-3:00 min): 10 Crash Reports first -> then 25 Giant Company Analyses.
+    Dual-language EN + HI on HuggingFace CDN (Butterfly App + CH-08 Vault), English auto-uploaded to Butterfly Official YT.
+    """
+    from engine.cinema_renderer import render_storyboard, probe_duration
+    from engine.voice_engine import QuotaPauseError
+    from engine.director import generate_storyboard
+    from engine.topic_forge import build_creative_dna
+
+    catalog = json.loads(DEEP_DIVES_CAT.read_text(encoding="utf-8"))
+    manifest = _load_manifest()
+    done_list = manifest.setdefault("deep_dives", [])
+    done_ids = {d.get("id") for d in done_list if isinstance(d, dict)}
+
+    pending = [item for item in catalog if item["id"] not in done_ids]
+    print(f"[Deep-Dives v{ENGINE_VER}] Done: {len(done_ids)}/{len(catalog)} | Pending: {len(pending)}", flush=True)
+
+    rendered = 0
+    yt_uploaded = 0
+    for item in pending[:batch]:
+        did = item["id"]
+        dtype = item.get("type", "crash")
+        badge = "Historical Market Crash Report" if dtype == "crash" else "Company Rise & Business Model Analysis"
+        prompt_en = (
+            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 14 to 16 crisp scenes, 360 to 420 words total): "
+            f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
+            f"Explain clearly in sharp, engaging English like an elite Apple-editorial finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
+            f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
+            f"'You can explore this full interactive report, 121 free market chapters in English and Hindi, and daily AI News Ripple analysis inside Butterfly — 100% free with zero login or paywall. Link is in the description.' "
+            f"NEVER speak any raw .pages.dev URL aloud. Strictly SEBI-safe educational content."
+        )
+        prompt_hi = (
+            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 14 to 16 crisp scenes, 360 to 420 words total): "
+            f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
+            f"Explain clearly in natural, conversational Indian Hinglish like an elite finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
+            f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
+            f"'Iska poora interactive report, 121 free stock market chapters English aur Hindi dono me, aur daily AI News Ripple analysis aapko Butterfly app pe mil jayega — 100% free, bina login aur bina paywall. Link bio ya description me hai.' "
+            f"NEVER speak any raw .pages.dev URL aloud. Strictly SEBI-safe educational content."
+        )
+
+        print(f"\n[Deep-Dives v{ENGINE_VER}] Rendering Dual-Language Deep-Dive {did}: {item['title']}...", flush=True)
+        try:
+            dna = build_creative_dna(topic=item["title"], preset="butterfly_academy", category="finance")
+
+            sb_en = generate_storyboard(topic=prompt_en, preset="butterfly_academy", language="en-US", dna=dna)
+            out_en = work_dir / f"deepdive_{did}_en.mp4"
+            render_storyboard(storyboard=sb_en, out_mp4=out_en, fps=30, allow_dynamic_art=False)
+            dur_en = round(probe_duration(out_en), 1)
+            url_en = _upload_to_hf(out_en, f"deep_dives/{did}_en.mp4", f"Add Butterfly EN Deep-Dive {did} (v{ENGINE_VER})")
+
+            sb_hi = generate_storyboard(topic=prompt_hi, preset="butterfly_academy", language="hi-IN", dna=dna)
+            out_hi = work_dir / f"deepdive_{did}_hi.mp4"
+            render_storyboard(storyboard=sb_hi, out_mp4=out_hi, fps=30, allow_dynamic_art=False)
+            dur_hi = round(probe_duration(out_hi), 1)
+            url_hi = _upload_to_hf(out_hi, f"deep_dives/{did}_hi.mp4", f"Add Butterfly HI Deep-Dive {did} (v{ENGINE_VER})")
+
+            yt_id = ""
+            if yt_uploaded < yt_limit:
+                yt_title = f"{item['title']}"[:95]
+                yt_desc = (
+                    f"{item['title']}\n\n"
+                    f"Learn the stock market from zero with 121 free chapters (English & Hindi), Historical Crash Replays, Company Analysis, and AI News Ripple — 100% free, zero login, zero paywall.\n\n"
+                    f"Open Butterfly App: https://butterfly-apk.pages.dev/\n"
+                    f"Open 121-Chapter Syllabus: https://arpitiv.github.io/butterfly-free-stock-market-course/\n\n"
+                    f"Educational content only. Not SEBI-registered investment advice.\n"
+                    f"#Butterfly #StockMarket #Finance #MarketCrash #CompanyAnalysis"
+                )
+                yt_id = _maybe_upload_butterfly_yt(out_en, yt_title, yt_desc)
+                if yt_id:
+                    yt_uploaded += 1
+
+            done_list.append({
+                "id": did,
+                "type": dtype,
+                "order": item.get("order", len(done_list) + 1),
+                "year": item.get("year", ""),
+                "title": item["title"],
+                "short_title": item.get("short_title", item["title"]),
+                "video_url": url_en,
+                "video_url_en": url_en,
+                "video_url_hi": url_hi,
+                "yt_id": yt_id,
+                "duration": dur_en,
+                "duration_en": dur_en,
+                "duration_hi": dur_hi,
+                "engine": f"v{ENGINE_VER}",
+                "approved": True,
+                "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            })
+            _save_manifest(manifest, work_dir, f"Update manifest with Dual EN+HI Deep-Dive {did}")
+            rendered += 1
+        except QuotaPauseError as qe:
+            print(f"[Deep-Dives v{ENGINE_VER}] PAUSED cleanly at {did}: {qe}", flush=True)
+            _send_telegram(
+                f"⏸️ *Butterfly Deep-Dive Paused Cleanly (v{ENGINE_VER})*\n"
+                f"• Stopped at {item['short_title']} due to Gemini TTS quota (zero robotic fallback).\n"
+                f"• Will auto-resume cleanly on next run."
+            )
+            break
+        except Exception as e:
+            print(f"[Deep-Dives] {did} failed: {e}", flush=True)
+
+    _send_telegram(
+        f"📊 *Butterfly Deep-Dive Complete (v{ENGINE_VER})*\n"
+        f"• Rendered now: *{rendered}* Dual-Language (EN + HI) Deep-Dive (YT English uploaded: {yt_uploaded})\n"
+        f"• Total Deep-Dives Archive: *{len(done_list)} / {len(catalog)}* (CH-08 Vault + App Ready)"
+    )
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "shorts", "yt_sync", "yt_sync_hi", "reset_legacy", "reset-legacy"], default="daily_batch")
+    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "deep_dives", "shorts", "yt_sync", "yt_sync_hi", "reset_legacy", "reset-legacy"], default="daily_batch")
     p.add_argument("--lesson-batch", type=int, default=4)
     p.add_argument("--short-batch", type=int, default=1)
     p.add_argument("--lang", type=str, default="en-US")
@@ -448,6 +565,8 @@ def main():
         run_yt_sync(work_dir, yt_lang="hi", max_uploads=args.lesson_batch)
     elif args.mode == "lessons":
         run_lessons_batch(args.lesson_batch, args.lang, work_dir)
+    elif args.mode == "deep_dives":
+        run_deep_dives_batch(args.short_batch, work_dir, yt_limit=args.short_batch)
     elif args.mode == "shorts":
         run_shorts_batch(args.short_batch, args.lang, work_dir)
     else:
