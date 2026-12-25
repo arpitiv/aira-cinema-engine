@@ -453,7 +453,10 @@ def build_creative_dna(
         palette = _pick_non_repeating(rng, dark_palettes, hist.get("palettes", []), key_fn=lambda p: p["id"])
 
     # 4. Pick non-repeating Voice + Atmosphere + Shuffled Transitions
-    voice_prof = _pick_non_repeating(rng, VOICE_PROFILES, hist.get("voices", []), key_fn=lambda v: v["voice"])
+    if (preset or "").lower() == "butterfly_academy":
+        voice_prof = {"voice": "Aoede", "style": "Warm, crystal-clear, empathetic female financial mentor speaking directly to a beginner"}
+    else:
+        voice_prof = _pick_non_repeating(rng, VOICE_PROFILES, hist.get("voices", []), key_fn=lambda v: v["voice"])
     atmosphere = rng.choice(WORLD_ATMOSPHERES.get(visual_world, ["none"]))
     metaphor_variant = rng.choice(METAPHOR_VARIANTS)
 

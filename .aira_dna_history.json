@@ -1,0 +1,23 @@
+{
+  "topics": [],
+  "worlds": [
+    "apple_editorial",
+    "apple_editorial",
+    "apple_editorial"
+  ],
+  "archetypes": [
+    "mystery_unfold",
+    "mechanism_deep_dive",
+    "apple_keynote_decode"
+  ],
+  "palettes": [
+    "amethyst_mint",
+    "antique_parchment_gold",
+    "coral_teal_studio"
+  ],
+  "voices": [
+    "Aoede",
+    "Aoede",
+    "Aoede"
+  ]
+}

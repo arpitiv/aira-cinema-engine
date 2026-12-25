@@ -221,19 +221,20 @@ async def _edge_tts_synth(text: str, voice: str, out_mp3: Path, rate: str = "+3%
     return words
 
 
-def _master_voice(raw_in: Path, mastered_out: Path, tempo: float = 1.15, pad_tail: float = 0.30):
-    """Apply crisp tempo boost + broadcast condenser EQ + compression + silence trim."""
-    tempo = max(0.95, min(1.30, float(tempo)))
-    af = (
-        f"aresample=44100,"
-        f"atempo={tempo:.3f},"
-        f"highpass=f=85,"
-        f"equalizer=f=165:width_type=o:width=1.2:g=2.5,"
-        f"equalizer=f=3400:width_type=o:width=1.3:g=3.0,"
-        f"acompressor=threshold=-17dB:ratio=3.2:attack=6:release=110:makeup=2.2,"
-        f"silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,"
-        f"apad=pad_dur={pad_tail}"
-    )
+def _master_voice(raw_in: Path, mastered_out: Path, tempo: float = 1.00, pad_tail: float = 0.30):
+    """Apply natural studio warmth without robotic metallic EQ or phase-vocoder artifacts."""
+    tempo = max(0.95, min(1.25, float(tempo)))
+    parts = ["aresample=44100"]
+    if abs(tempo - 1.0) > 0.015:
+        parts.append(f"atempo={tempo:.3f}")
+    parts.extend([
+        "highpass=f=75",
+        "equalizer=f=180:width_type=o:width=1.2:g=1.2",
+        "equalizer=f=2800:width_type=o:width=1.4:g=1.0",
+        "acompressor=threshold=-20dB:ratio=2.0:attack=12:release=160:makeup=1.0",
+        f"apad=pad_dur={pad_tail}",
+    ])
+    af = ",".join(parts)
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", str(raw_in), "-af", af, "-ac", "1", str(mastered_out)],
         check=True,
@@ -266,52 +267,42 @@ def synthesize_scene_narration(
         scenes, total_dur = _align_scenes_to_whole_audio(scenes, combined_wav)
         return combined_wav, scenes, total_dur
 
-    # Mode B: Per-Scene Gemini Native TTS (100% exact scene-locked sync, zero drift, zero long-audio repetition!)
+    # Mode B: 1-Call Whole-Video Gemini Native TTS
+    # - Uses 7x LESS API quota (1 call per video instead of 7)
+    # - 100% consistent single human voice & natural cadence from start to finish (ZERO mid-video voice mix!)
     keys = get_gemini_keys() if prefer_gemini_tts else []
     if keys:
-        import time as _time
-        concat_list = work_dir / "concat_gemini.txt"
-        seg_files: List[Path] = []
-        cursor = 0.0
-        gemini_hits = 0
-        for idx, sc in enumerate(scenes):
+        scene_texts = []
+        for sc in scenes:
             cap = (sc.get("narration") or sc.get("headline") or "Key insight.").strip()
             tts = (sc.get("narration_tts") or cap).strip()
-            # Rotate starting key per scene to spread RPM smoothly
-            rot_keys = keys[idx % len(keys):] + keys[:idx % len(keys)]
-            raw_wav = work_dir / f"scene_{idx:02d}_gem_raw.wav"
-            wav_path = work_dir / f"scene_{idx:02d}.wav"
-            ok = _gemini_tts_whole_video(tts, raw_wav, keys=rot_keys, voice_name=gemini_voice, style=gemini_style)
-            if ok:
-                gemini_hits += 1
-                _master_voice(raw_wav, wav_path, tempo=voice_tempo, pad_tail=0.28)
-                dur = probe_duration(wav_path)
-                sc["start"] = round(cursor, 3)
-                sc["end"] = round(cursor + dur, 3)
-                sc["word_timings"] = _align_caption_words(cap, cursor + 0.04, max(0.45, dur - 0.30))
-                cursor += dur
-                seg_files.append(wav_path)
-                if idx < len(scenes) - 1:
-                    _time.sleep(0.8)
-            else:
-                # Per-scene Edge-TTS fallback if Gemini quota hit on this scene
-                raw_mp3 = work_dir / f"scene_{idx:02d}_edge_raw.mp3"
-                edge_words = asyncio.run(_edge_tts_synth(tts, voice=voice, out_mp3=raw_mp3, rate="+3%"))
-                _master_voice(raw_mp3, wav_path, tempo=1.00, pad_tail=0.30)
-                dur = probe_duration(wav_path)
-                sc["start"] = round(cursor, 3)
-                sc["end"] = round(cursor + dur, 3)
-                sc["word_timings"] = _align_caption_words(cap, cursor + 0.04, max(0.45, dur - 0.30))
-                cursor += dur
-                seg_files.append(wav_path)
-
-        print(f"[Voice] Per-Scene Sync Complete: {gemini_hits}/{len(scenes)} Gemini ({gemini_voice}) scenes, total={cursor:.1f}s", flush=True)
-        concat_list.write_text("\n".join(f"file '{p.resolve()}'" for p in seg_files), encoding="utf-8")
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(combined_wav)],
-            check=True,
+            if tts and tts[-1] not in ".!?।":
+                tts += "."
+            scene_texts.append(tts)
+        full_script = "\n\n".join(scene_texts)
+        whole_raw = work_dir / "gemini_whole_raw.wav"
+        ok = _gemini_tts_whole_video(
+            full_script,
+            whole_raw,
+            keys=keys,
+            voice_name=gemini_voice,
+            style=gemini_style,
         )
-        return combined_wav, scenes, round(cursor + 0.45, 3)
+        if ok:
+            raw_dur = probe_duration(whole_raw)
+            # Sanity check: ensure Gemini returned full narration (not truncated < 15s for multi-scene video)
+            if raw_dur >= max(12.0, len(scenes) * 2.5):
+                _master_voice(whole_raw, combined_wav, tempo=voice_tempo, pad_tail=0.35)
+                scenes, total_dur = _align_scenes_to_whole_audio(scenes, combined_wav)
+                print(
+                    f"[Voice] 1-Call Whole-Video Gemini TTS Complete ({gemini_voice}, {len(scenes)} scenes, {total_dur:.1f}s)",
+                    flush=True,
+                )
+                return combined_wav, scenes, total_dur
+            else:
+                print(f"[Voice] Whole-video Gemini audio too short ({raw_dur:.1f}s) — falling back cleanly to 100% single-voice Edge-TTS", flush=True)
+        else:
+            print("[Voice] Gemini TTS quota unavailable across all keys — falling back cleanly to 100% single-voice Edge-TTS (no mixed voices)", flush=True)
 
     # Mode C: Unlimited Devanagari Edge-TTS fallback (per-scene for exact timing)
     print("[Voice] Using Devanagari Edge-TTS fallback (+14% crisp pace)...", flush=True)
