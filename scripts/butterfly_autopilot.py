@@ -11,6 +11,8 @@ Butterfly Academy Autonomous Masterclass & Shorts Autopilot v2.8.0
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -30,7 +32,9 @@ SHORTS_CAT = ROOT / "data" / "butterfly_60_shorts.json"
 DEEP_DIVES_CAT = ROOT / "data" / "butterfly_deep_dives_catalog.json"
 LOCAL_MANIFEST_MIRROR = ROOT / "data" / "butterfly_videos.json"
 HEARTBEAT_FILE = ROOT / "data" / "autopilot_heartbeat.json"
-ENGINE_VER = "2.9.8"
+ENGINE_VER = "2.9.9"
+GH_MIRROR_TAG = "butterfly-vault-mp4"
+GH_REPO = os.getenv("GITHUB_REPOSITORY", "arpitiv/aira-cinema-engine").strip()
 
 
 def _send_telegram(text: str) -> None:
@@ -85,6 +89,121 @@ def _upload_to_hf(local_path: Path, path_in_repo: str, commit_msg: str) -> str:
         commit_message=commit_msg,
     )
     return f"https://huggingface.co/datasets/{HF_REPO}/resolve/main/{path_in_repo}"
+
+
+
+def _delete_from_hf(path_in_repo: str, commit_msg: str) -> bool:
+    if not HF_TOKEN:
+        return False
+    try:
+        from huggingface_hub import HfApi
+        api = HfApi(token=HF_TOKEN)
+        api.delete_file(
+            path_in_repo=path_in_repo,
+            repo_id=HF_REPO,
+            repo_type="dataset",
+            commit_message=commit_msg,
+        )
+        print(f"[HF] Deleted {path_in_repo}", flush=True)
+        return True
+    except Exception as e:
+        msg = str(e)
+        if "404" in msg or "Not Found" in msg or "does not exist" in msg.lower():
+            print(f"[HF] Already absent: {path_in_repo}", flush=True)
+            return True
+        print(f"[HF] Delete warning ({path_in_repo}): {e}", flush=True)
+        return False
+
+
+def _ensure_gh_release() -> bool:
+    if not (shutil.which("gh") and (os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN"))):
+        return False
+    chk = subprocess.run(
+        ["gh", "release", "view", GH_MIRROR_TAG, "--repo", GH_REPO],
+        capture_output=True, text=True,
+    )
+    if chk.returncode == 0:
+        return True
+    crt = subprocess.run(
+        [
+            "gh", "release", "create", GH_MIRROR_TAG,
+            "--repo", GH_REPO,
+            "--title", "Butterfly Vault MP4 Mirror",
+            "--notes", "Jio-proof direct MP4 download mirror for AIRA Studio OS CH-07 & CH-08.",
+        ],
+        capture_output=True, text=True,
+    )
+    return crt.returncode == 0
+
+
+def _upload_to_gh_release(local_path: Path, asset_name: str) -> str:
+    """Uploads MP4 to GitHub Release for instant, Jio-proof direct Android downloads."""
+    if not _ensure_gh_release():
+        return ""
+    res = subprocess.run(
+        ["gh", "release", "upload", GH_MIRROR_TAG, f"{local_path}#{asset_name}", "--repo", GH_REPO, "--clobber"],
+        capture_output=True, text=True,
+    )
+    if res.returncode == 0:
+        url = f"https://github.com/{GH_REPO}/releases/download/{GH_MIRROR_TAG}/{asset_name}"
+        print(f"[GH Mirror] Uploaded -> {url}", flush=True)
+        return url
+    print(f"[GH Mirror] Upload skipped ({asset_name}): {res.stderr.strip()[:200]}", flush=True)
+    return ""
+
+
+def _delete_from_gh_release(asset_name: str) -> bool:
+    if not (shutil.which("gh") and (os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN"))):
+        return False
+    res = subprocess.run(
+        ["gh", "release", "delete-asset", GH_MIRROR_TAG, asset_name, "--repo", GH_REPO, "--yes"],
+        capture_output=True, text=True,
+    )
+    return res.returncode == 0
+
+
+def _delete_butterfly_yt(video_id: str) -> bool:
+    """Deletes a specific video from Butterfly Official YouTube using OAuth refresh token."""
+    vid = (video_id or "").strip()
+    if not vid:
+        return True
+    cid = os.getenv("BUTTERFLY_YT_CLIENT_ID", "").strip()
+    csec = os.getenv("BUTTERFLY_YT_CLIENT_SECRET", "").strip()
+    rtok = os.getenv("BUTTERFLY_YT_REFRESH_TOKEN", "").strip()
+    if not (cid and csec and rtok):
+        print("[Butterfly YT] Missing OAuth secrets for delete.", flush=True)
+        return False
+    try:
+        tok_data = urllib.parse.urlencode({
+            "client_id": cid,
+            "client_secret": csec,
+            "refresh_token": rtok,
+            "grant_type": "refresh_token",
+        }).encode("utf-8")
+        req = urllib.request.Request("https://oauth2.googleapis.com/token", data=tok_data, method="POST")
+        access_token = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))["access_token"]
+        del_req = urllib.request.Request(
+            f"https://www.googleapis.com/youtube/v3/videos?id={urllib.parse.quote(vid)}",
+            headers={"Authorization": f"Bearer {access_token}"},
+            method="DELETE",
+        )
+        with urllib.request.urlopen(del_req, timeout=20) as resp:
+            print(f"[Butterfly YT] Deleted video {vid} (HTTP {resp.status})", flush=True)
+            return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print(f"[Butterfly YT] Video {vid} already deleted on YouTube (404).", flush=True)
+            return True
+        body = ""
+        try:
+            body = e.read().decode("utf-8", errors="ignore")[:300]
+        except Exception:
+            pass
+        print(f"[Butterfly YT] Delete HTTP {e.code}: {body or e.reason}", flush=True)
+        return False
+    except Exception as e:
+        print(f"[Butterfly YT] Delete error ({vid}): {e}", flush=True)
+        return False
 
 
 def _save_manifest(manifest: dict, work_dir: Path, msg: str) -> None:
@@ -331,12 +450,14 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
             render_storyboard(storyboard=sb_en, out_mp4=out_en, fps=30, allow_dynamic_art=False)
             dur_en = round(probe_duration(out_en), 1)
             url_en = _upload_to_hf(out_en, f"lessons/{lid}_en.mp4", f"Add Butterfly EN Lesson {lid} (v{ENGINE_VER})")
+            dl_en = _upload_to_gh_release(out_en, f"lesson_{lid}_en.mp4")
 
             sb_hi = generate_storyboard(topic=prompt_hi, preset="butterfly_academy", language="hi-IN", dna=dna)
             out_hi = work_dir / f"lesson_{lid}_hi.mp4"
             render_storyboard(storyboard=sb_hi, out_mp4=out_hi, fps=30, allow_dynamic_art=False)
             dur_hi = round(probe_duration(out_hi), 1)
             url_hi = _upload_to_hf(out_hi, f"lessons/{lid}_hi.mp4", f"Add Butterfly HI Lesson {lid} (v{ENGINE_VER})")
+            dl_hi = _upload_to_gh_release(out_hi, f"lesson_{lid}_hi.mp4")
 
             done_lessons[lid] = {
                 "id": lid,
@@ -349,6 +470,8 @@ def run_lessons_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 4) 
                 "video_url": url_en,
                 "video_url_en": url_en,
                 "video_url_hi": url_hi,
+                "dl_url_en": dl_en,
+                "dl_url_hi": dl_hi,
                 "yt_id": "",
                 "yt_id_hi": "",
                 "duration": dur_en,
@@ -437,9 +560,111 @@ def run_shorts_batch(batch: int, lang: str, work_dir: Path, yt_limit: int = 1) -
 
 
 
-def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
+def run_sync_mirrors(work_dir: Path) -> None:
+    """Backfills Jio-proof GitHub Release MP4 download mirrors for all existing lessons & deep-dives."""
+    manifest = _load_manifest()
+    changed = 0
+
+    def _mirror_url(src_url: str, asset_name: str) -> str:
+        if not src_url:
+            return ""
+        tmp = work_dir / asset_name
+        try:
+            req = urllib.request.Request(src_url, headers={"User-Agent": "AIRA-Cinema-Engine/2.9.9"})
+            if HF_TOKEN and "huggingface.co" in src_url:
+                req.add_header("Authorization", f"Bearer {HF_TOKEN}")
+            with urllib.request.urlopen(req, timeout=180) as r:
+                tmp.write_bytes(r.read())
+            return _upload_to_gh_release(tmp, asset_name)
+        except Exception as e:
+            print(f"[GH Mirror] Failed downloading {src_url}: {e}", flush=True)
+            return ""
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except Exception:
+                    pass
+
+    for cid, ls in (manifest.get("lessons") or {}).items():
+        if not isinstance(ls, dict):
+            continue
+        if not ls.get("dl_url_en") and (ls.get("video_url_en") or ls.get("video_url")):
+            u = _mirror_url(ls.get("video_url_en") or ls.get("video_url"), f"lesson_{cid}_en.mp4")
+            if u:
+                ls["dl_url_en"] = u
+                changed += 1
+        if not ls.get("dl_url_hi") and ls.get("video_url_hi"):
+            u = _mirror_url(ls.get("video_url_hi"), f"lesson_{cid}_hi.mp4")
+            if u:
+                ls["dl_url_hi"] = u
+                changed += 1
+
+    for it in (manifest.get("deep_dives") or []):
+        if not isinstance(it, dict):
+            continue
+        did = it.get("id", "item")
+        if not it.get("dl_url_en") and (it.get("video_url_en") or it.get("video_url")):
+            u = _mirror_url(it.get("video_url_en") or it.get("video_url"), f"deepdive_{did}_en.mp4")
+            if u:
+                it["dl_url_en"] = u
+                changed += 1
+        if not it.get("dl_url_hi") and it.get("video_url_hi"):
+            u = _mirror_url(it.get("video_url_hi"), f"deepdive_{did}_hi.mp4")
+            if u:
+                it["dl_url_hi"] = u
+                changed += 1
+
+    if changed:
+        _save_manifest(manifest, work_dir, f"Sync {changed} Jio-proof GitHub Release MP4 mirrors (v{ENGINE_VER})")
+        print(f"[GH Mirror] Synced {changed} MP4 mirrors cleanly.", flush=True)
+    else:
+        print("[GH Mirror] All existing videos already have direct mirrors.", flush=True)
+
+
+def run_delete_deep_dive(target_id: str, work_dir: Path) -> None:
+    """Deletes a specific Deep-Dive from Butterfly App/Manifest, HuggingFace CDN, GitHub Mirror, AND YouTube."""
+    tid = (target_id or "").strip()
+    if not tid:
+        raise ValueError("--target-id is required for delete_deep_dive")
+    manifest = _load_manifest()
+    done_list = manifest.setdefault("deep_dives", [])
+    match = next((d for d in done_list if isinstance(d, dict) and d.get("id") == tid), None)
+
+    yt_id = (match or {}).get("yt_id", "")
+    title = (match or {}).get("short_title") or (match or {}).get("title") or tid
+
+    yt_ok = _delete_butterfly_yt(yt_id) if yt_id else True
+    hf_en_ok = _delete_from_hf(f"deep_dives/{tid}_en.mp4", f"Delete Butterfly EN Deep-Dive {tid}")
+    hf_hi_ok = _delete_from_hf(f"deep_dives/{tid}_hi.mp4", f"Delete Butterfly HI Deep-Dive {tid}")
+    _delete_from_gh_release(f"deepdive_{tid}_en.mp4")
+    _delete_from_gh_release(f"deepdive_{tid}_hi.mp4")
+
+    new_list = [d for d in done_list if not (isinstance(d, dict) and d.get("id") == tid)]
+    manifest["deep_dives"] = new_list
+    _save_manifest(manifest, work_dir, f"Delete Deep-Dive {tid} from Butterfly App & CDN (v{ENGINE_VER})")
+
+    print(f"[Delete Deep-Dive] Removed {tid} | YT={yt_ok} | HF_EN={hf_en_ok} | HF_HI={hf_hi_ok}", flush=True)
+    _send_telegram(
+        f"🗑️ *Butterfly Deep-Dive Deleted (v{ENGINE_VER})*\n"
+        f"• Item: *{title}* (`{tid}`)\n"
+        f"• YouTube: {'Deleted' if (yt_id and yt_ok) else ('Not on YT' if not yt_id else 'Delete failed')}\n"
+        f"• Butterfly App & HF CDN: Removed cleanly"
+    )
+
+
+def run_deep_dives_batch(
+    batch: int,
+    work_dir: Path,
+    yt_limit: int = 1,
+    target_id: str = "",
+    custom_title: str = "",
+    custom_focus: str = "",
+    custom_type: str = "crash",
+) -> None:
     """Phase 2 Daily Deep-Dives (2:30-3:00 min): 10 Crash Reports first -> then 25 Giant Company Analyses.
-    Dual-language EN + HI on HuggingFace CDN (Butterfly App + CH-08 Vault), English auto-uploaded to Butterfly Official YT.
+    Supports: (1) Daily auto next-in-queue, (2) Specific catalog target_id, (3) Special-case custom topic.
+    Dual-language EN + HI on HF CDN + GitHub Release Mirror (Butterfly App + CH-08 Vault), EN auto-uploaded to Butterfly Official YT.
     """
     from engine.compositor import render_storyboard
     from engine.director import generate_storyboard
@@ -450,17 +675,46 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
     done_list = manifest.setdefault("deep_dives", [])
     done_ids = {d.get("id") for d in done_list if isinstance(d, dict)}
 
-    pending = [item for item in catalog if item["id"] not in done_ids]
-    print(f"[Deep-Dives v{ENGINE_VER}] Done: {len(done_ids)}/{len(catalog)} | Pending: {len(pending)}", flush=True)
+    selected_items = []
+    if (custom_title or "").strip():
+        ctitle = custom_title.strip()
+        ctype = "company" if (custom_type or "").strip().lower() == "company" else "crash"
+        slug = re.sub(r"[^a-z0-9]+", "_", ctitle.lower()).strip("_")[:36] or "special"
+        cid = (target_id or "").strip() or f"custom_{ctype}_{slug}"
+        cfocus = (custom_focus or "").strip() or (
+            f"Cover the complete rise, peak, turning point, exact numbers, real-world impact, and lasting investor lessons of {ctitle}."
+        )
+        selected_items = [{
+            "id": cid,
+            "type": ctype,
+            "order": 99,
+            "year": str(datetime.now(timezone.utc).year),
+            "title": ctitle,
+            "short_title": ctitle[:48],
+            "focus": cfocus,
+        }]
+    elif (target_id or "").strip():
+        tid = target_id.strip()
+        found = next((c for c in catalog if c.get("id") == tid), None)
+        if not found:
+            raise ValueError(f"Unknown target_id '{tid}' in deep_dives catalog")
+        selected_items = [found]
+    else:
+        pending = [item for item in catalog if item["id"] not in done_ids]
+        selected_items = pending[:batch]
+
+    print(f"[Deep-Dives v{ENGINE_VER}] Done: {len(done_ids)}/{len(catalog)} | Selected now: {len(selected_items)}", flush=True)
 
     rendered = 0
     yt_uploaded = 0
-    for item in pending[:batch]:
+    last_err = ""
+    paused_quota = False
+    for item in selected_items:
         did = item["id"]
         dtype = item.get("type", "crash")
         badge = "Historical Market Crash Report" if dtype == "crash" else "Company Rise & Business Model Analysis"
         prompt_en = (
-            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 14 to 16 crisp scenes, 360 to 420 words total): "
+            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 9 to 11 crisp kinetic scenes, 340 to 420 words total): "
             f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
             f"Explain clearly in sharp, engaging English like an elite Apple-editorial finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
             f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
@@ -468,7 +722,7 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
             f"NEVER speak any raw .pages.dev URL aloud. Strictly SEBI-safe educational content."
         )
         prompt_hi = (
-            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 14 to 16 crisp scenes, 360 to 420 words total): "
+            f"Butterfly {badge} Deep-Dive (2:30 to 3:00 minutes, 9 to 11 crisp kinetic scenes, 340 to 420 words total): "
             f"{item['title']}. Core analytical arc to cover from start to finish: {item['focus']} "
             f"Explain clearly in natural, conversational Indian Hinglish like an elite finance documentary — exact numbers, timeline, root cause, and lasting investor lesson. "
             f"For the final 2 scenes (clean Butterfly App detailing outro), calmly explain: "
@@ -485,12 +739,14 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
             render_storyboard(storyboard=sb_en, out_mp4=out_en, fps=30, allow_dynamic_art=False)
             dur_en = round(probe_duration(out_en), 1)
             url_en = _upload_to_hf(out_en, f"deep_dives/{did}_en.mp4", f"Add Butterfly EN Deep-Dive {did} (v{ENGINE_VER})")
+            dl_en = _upload_to_gh_release(out_en, f"deepdive_{did}_en.mp4")
 
             sb_hi = generate_storyboard(topic=prompt_hi, preset="butterfly_academy", language="hi-IN", dna=dna)
             out_hi = work_dir / f"deepdive_{did}_hi.mp4"
             render_storyboard(storyboard=sb_hi, out_mp4=out_hi, fps=30, allow_dynamic_art=False)
             dur_hi = round(probe_duration(out_hi), 1)
             url_hi = _upload_to_hf(out_hi, f"deep_dives/{did}_hi.mp4", f"Add Butterfly HI Deep-Dive {did} (v{ENGINE_VER})")
+            dl_hi = _upload_to_gh_release(out_hi, f"deepdive_{did}_hi.mp4")
 
             yt_id = ""
             if yt_uploaded < yt_limit:
@@ -507,16 +763,20 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
                 if yt_id:
                     yt_uploaded += 1
 
-            done_list.append({
+            # Replace existing entry if re-rendering same ID
+            manifest["deep_dives"] = [d for d in manifest.get("deep_dives", []) if not (isinstance(d, dict) and d.get("id") == did)]
+            manifest["deep_dives"].append({
                 "id": did,
                 "type": dtype,
-                "order": item.get("order", len(done_list) + 1),
+                "order": item.get("order", len(manifest["deep_dives"]) + 1),
                 "year": item.get("year", ""),
                 "title": item["title"],
                 "short_title": item.get("short_title", item["title"]),
                 "video_url": url_en,
                 "video_url_en": url_en,
                 "video_url_hi": url_hi,
+                "dl_url_en": dl_en,
+                "dl_url_hi": dl_hi,
                 "yt_id": yt_id,
                 "duration": dur_en,
                 "duration_en": dur_en,
@@ -528,6 +788,7 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
             _save_manifest(manifest, work_dir, f"Update manifest with Dual EN+HI Deep-Dive {did}")
             rendered += 1
         except QuotaPauseError as qe:
+            paused_quota = True
             print(f"[Deep-Dives v{ENGINE_VER}] PAUSED cleanly at {did}: {qe}", flush=True)
             _send_telegram(
                 f"⏸️ *Butterfly Deep-Dive Paused Cleanly (v{ENGINE_VER})*\n"
@@ -536,21 +797,43 @@ def run_deep_dives_batch(batch: int, work_dir: Path, yt_limit: int = 1) -> None:
             )
             break
         except Exception as e:
+            import traceback
+            last_err = str(e)[:260]
             print(f"[Deep-Dives] {did} failed: {e}", flush=True)
+            traceback.print_exc()
+
+    if rendered == 0 and selected_items and not paused_quota:
+        _send_telegram(
+            f"❌ *Butterfly Deep-Dive Failed (v{ENGINE_VER})*\n"
+            f"• Reason: `{last_err or 'Unknown render error'}`\n"
+            f"• Total Deep-Dives Archive: *{len(manifest.get('deep_dives', []))} / {len(catalog)}*"
+        )
+        sys.exit(1)
 
     _send_telegram(
         f"📊 *Butterfly Deep-Dive Complete (v{ENGINE_VER})*\n"
         f"• Rendered now: *{rendered}* Dual-Language (EN + HI) Deep-Dive (YT English uploaded: {yt_uploaded})\n"
-        f"• Total Deep-Dives Archive: *{len(done_list)} / {len(catalog)}* (CH-08 Vault + App Ready)"
+        f"• Total Deep-Dives Archive: *{len(manifest.get('deep_dives', []))} / {len(catalog)}* (CH-08 Vault + App Ready)"
     )
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["daily_batch", "both", "lessons", "deep_dives", "shorts", "yt_sync", "yt_sync_hi", "reset_legacy", "reset-legacy"], default="daily_batch")
+    p.add_argument(
+        "--mode",
+        choices=[
+            "daily_batch", "both", "lessons", "deep_dives", "delete_deep_dive",
+            "sync_mirrors", "shorts", "yt_sync", "yt_sync_hi", "reset_legacy", "reset-legacy",
+        ],
+        default="daily_batch",
+    )
     p.add_argument("--lesson-batch", type=int, default=4)
     p.add_argument("--short-batch", type=int, default=1)
     p.add_argument("--lang", type=str, default="en-US")
+    p.add_argument("--target-id", type=str, default="")
+    p.add_argument("--custom-title", type=str, default="")
+    p.add_argument("--custom-focus", type=str, default="")
+    p.add_argument("--custom-type", type=str, default="crash")
     args = p.parse_args()
 
     work_dir = ROOT / "_work_autopilot"
@@ -558,6 +841,10 @@ def main():
 
     if args.mode in ("reset_legacy", "reset-legacy"):
         run_reset_legacy(work_dir)
+    elif args.mode == "sync_mirrors":
+        run_sync_mirrors(work_dir)
+    elif args.mode == "delete_deep_dive":
+        run_delete_deep_dive(args.target_id, work_dir)
     elif args.mode == "yt_sync":
         run_yt_sync(work_dir, yt_lang="en", max_uploads=args.lesson_batch)
     elif args.mode == "yt_sync_hi":
@@ -565,7 +852,15 @@ def main():
     elif args.mode == "lessons":
         run_lessons_batch(args.lesson_batch, args.lang, work_dir)
     elif args.mode == "deep_dives":
-        run_deep_dives_batch(args.short_batch, work_dir, yt_limit=args.short_batch)
+        run_deep_dives_batch(
+            args.short_batch,
+            work_dir,
+            yt_limit=max(1, args.short_batch),
+            target_id=args.target_id,
+            custom_title=args.custom_title,
+            custom_focus=args.custom_focus,
+            custom_type=args.custom_type,
+        )
     elif args.mode == "shorts":
         run_shorts_batch(args.short_batch, args.lang, work_dir)
     else:

@@ -76,6 +76,7 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_ASSET_VAULT_REPO: ${{ secrets.HF_ASSET_VAULT_REPO }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUTTERFLY_YT_CLIENT_ID: ${{ secrets.BUTTERFLY_YT_CLIENT_ID }}
           BUTTERFLY_YT_CLIENT_SECRET: ${{ secrets.BUTTERFLY_YT_CLIENT_SECRET }}
           BUTTERFLY_YT_REFRESH_TOKEN: ${{ secrets.BUTTERFLY_YT_REFRESH_TOKEN }}

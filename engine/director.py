@@ -354,7 +354,7 @@ def _call_gemini(model: str, key: str, payload: bytes) -> Dict:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=55) as resp:
+    with urllib.request.urlopen(req, timeout=95) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
