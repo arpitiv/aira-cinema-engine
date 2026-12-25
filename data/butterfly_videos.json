@@ -1,7 +1,7 @@
 {
   "version": "2.9.9",
   "engine": "AIRA Cinema Engine v2.9.9",
-  "updated_at": "2026-12-25T17:53:11.839734+00:00",
+  "updated_at": "2026-12-25T18:25:48.642682+00:00",
   "lessons": {
     "m0_1": {
       "id": "m0_1",
@@ -93,5 +93,26 @@
     }
   },
   "shorts": [],
-  "deep_dives": []
+  "deep_dives": [
+    {
+      "id": "crash_1929",
+      "type": "crash",
+      "order": 1,
+      "year": "1929",
+      "title": "The 1929 Great Depression: How -89% Wiped Out Wall Street",
+      "short_title": "1929 Great Depression (-89%)",
+      "video_url": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1929_en.mp4",
+      "video_url_en": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1929_en.mp4",
+      "video_url_hi": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1929_hi.mp4",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/deepdive_crash_1929_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/deepdive_crash_1929_hi.mp4",
+      "yt_id": "QtvRe-Q2u14",
+      "duration": 115.9,
+      "duration_en": 115.9,
+      "duration_hi": 73.0,
+      "engine": "v2.9.9",
+      "approved": true,
+      "date": "2026-12-25"
+    }
+  ]
 }
