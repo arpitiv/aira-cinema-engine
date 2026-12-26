@@ -1,7 +1,7 @@
 {
   "version": "2.9.12",
   "engine": "AIRA Cinema Engine v2.9.12",
-  "updated_at": "2026-12-26T03:20:07.261091+00:00",
+  "updated_at": "2026-12-26T06:59:09.003542+00:00",
   "lessons": {
     "m0_1": {
       "id": "m0_1",
@@ -201,6 +201,26 @@
       "engine": "v2.9.12",
       "approved": true,
       "date": "2026-12-25"
+    },
+    {
+      "id": "crash_1987",
+      "type": "crash",
+      "order": 2,
+      "year": "1987",
+      "title": "Black Monday 1987: The Day Markets Dropped -22.6% in Hours",
+      "short_title": "1987 Black Monday (-22.6%/1d)",
+      "video_url": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1987_en.mp4",
+      "video_url_en": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1987_en.mp4",
+      "video_url_hi": "https://huggingface.co/datasets/airastudieo/butterfly-academy-cdn/resolve/main/deep_dives/crash_1987_hi.mp4",
+      "dl_url_en": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/deepdive_crash_1987_en.mp4",
+      "dl_url_hi": "https://github.com/arpitiv/aira-cinema-engine/releases/download/butterfly-vault-mp4/deepdive_crash_1987_hi.mp4",
+      "yt_id": "WoY7c-bo4Ls",
+      "duration": 135.5,
+      "duration_en": 135.5,
+      "duration_hi": 104.9,
+      "engine": "v2.9.12",
+      "approved": true,
+      "date": "2026-12-26"
     }
   ]
 }
