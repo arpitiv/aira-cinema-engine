@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-31",
+  "remote_base": "https://raw.githubusercontent.com/arpitiv/aira-cinema-engine/main/lab_feed/",
+  "labs": {
+    "m01_1": {
+      "file": "m01_1.json",
+      "title": "Why Money Silently Shrinks",
+      "engine": "curve_slider_lab",
+      "beats": 3,
+      "mins": 4,
+      "last_verified": "2026-12"
+    }
+  }
+}

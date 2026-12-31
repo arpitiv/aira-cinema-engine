@@ -1,0 +1,79 @@
+name: Butterfly Interactive Lab Autopilot
+
+on:
+  schedule:
+    # Runs daily at 08:00 AM IST (02:30 UTC)
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      chapter_id:
+        description: "Optional specific chapter ID (e.g. m01_2). Leave blank for next queued."
+        required: false
+        default: ""
+      count:
+        description: "Chapters to generate in this run (1 or 2)"
+        required: false
+        default: "1"
+      publish_mode:
+        description: "auto_publish (commit to main) or draft_review (open PR)"
+        required: false
+        type: choice
+        options:
+          - auto_publish
+          - draft_review
+        default: "auto_publish"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-butterfly-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight dependencies
+        run: pip install --quiet requests edge-tts
+
+      - name: Generate & Audit Chapter Lab(s)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: "gemini-2.5-flash"
+        run: |
+          python3 butterfly_lab_engine.py \
+            --chapter "${{ github.event.inputs.chapter_id }}" \
+            --count "${{ github.event.inputs.count || '1' }}"
+
+      - name: Commit & Publish to Live Butterfly Feed (auto_publish)
+        if: ${{ (github.event.inputs.publish_mode || 'auto_publish') == 'auto_publish' }}
+        run: |
+          git config user.name "AIRA Lab Autopilot"
+          git config user.email "aira-bot@users.noreply.github.com"
+          git add lab_feed/
+          if git diff --cached --quiet; then
+            echo "No new lab changes to commit."
+          else
+            git commit -m "feat(lab): publish next Butterfly Interactive Lab episode(s)"
+            git push
+          fi
+
+      - name: Open Draft Review PR (draft_review)
+        if: ${{ github.event.inputs.publish_mode == 'draft_review' }}
+        run: |
+          BRANCH="lab-draft-$(date +%Y%m%d-%H%M)"
+          git config user.name "AIRA Lab Autopilot"
+          git config user.email "aira-bot@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add lab_feed/
+          if ! git diff --cached --quiet; then
+            git commit -m "draft(lab): review Butterfly Interactive Lab episode(s)"
+            git push origin "$BRANCH"
+          fi

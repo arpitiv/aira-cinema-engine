@@ -1,0 +1,191 @@
+{
+  "chapter_id": "m01_1",
+  "mod_id": "m01",
+  "title": "Why Money Silently Shrinks",
+  "title_hi": "पैसा चुपचाप क्यों सिकुड़ता है",
+  "engine": "curve_slider_lab",
+  "last_verified": "2026-12",
+  "country_pack": true,
+  "disclaimer": "Educational simulation only — not investment advice.",
+  "beats": [
+    {
+      "id": "b1",
+      "label": "Almirah Crisis",
+      "aira_caption": "Imagine ₹1,00,000 cash locked in a steel almirah for 20 years. Note bilkul naya hai — par real buying power kitni bachegi?",
+      "aira_caption_gl": "Imagine $1,000 cash locked in a safe for 20 years. The bills stay crisp — how much buying power survives?",
+      "audio_url": "./lab_feed/audio/m01_1_b1.mp3",
+      "engine": "curve_slider_lab",
+      "diagram": {
+        "mode": "almirah_melt",
+        "base_in": 100000,
+        "base_gl": 1000,
+        "inflation": 6,
+        "years": 20,
+        "fd_rate_in": 7.0,
+        "fd_rate_gl": 4.5,
+        "tax": 30,
+        "show_sliders": false
+      },
+      "prompt": "Where would you park ₹1,00,000 for 20 years?",
+      "prompt_gl": "Where would you park $1,000 for 20 years?",
+      "options": [
+        {
+          "id": "cash",
+          "label": "Cash in Almirah (0%)",
+          "sub": "Zero market ups & downs",
+          "points": 10,
+          "correct": false,
+          "feedback": "At 6% inflation, idle cash loses ~69% buying power in 20 years — ₹1,00,000 buys only ₹31,180 worth of goods!"
+        },
+        {
+          "id": "fd",
+          "label": "Safe Bank FD (7% pre-tax)",
+          "label_gl": "High-Yield CD (4.5% pre-tax)",
+          "sub": "Taxed at 30% slab",
+          "points": 15,
+          "correct": false,
+          "feedback": "After 30% tax, a 7% FD gives 4.9% — which is LESS than 6% inflation. Real buying power still shrinks!"
+        },
+        {
+          "id": "gold",
+          "label": "Gold (~8.5% hist.)",
+          "sub": "Inflation hedge over decades",
+          "points": 20,
+          "correct": false,
+          "feedback": "Gold protects purchasing power well, though it does not compound business earnings like equities."
+        },
+        {
+          "id": "equity",
+          "label": "Broad Index (Nifty 50)",
+          "label_gl": "Broad Index (S&P 500)",
+          "sub": "Businesses that raise prices with inflation",
+          "points": 30,
+          "correct": true,
+          "feedback": "Spot on! Productive businesses pass inflation on — compounding real wealth over 20-year horizons."
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "label": "Rule of 72 Lab",
+      "aira_caption": "Sliders drag karke dekho: 6% vs 8% inflation par cash aur FD kaise pighalte hain. Rule of 72 = 72 ÷ rate!",
+      "aira_caption_gl": "Drag the sliders to watch inflation melt cash & post-tax CDs. Rule of 72: 72 ÷ rate = halving years!",
+      "audio_url": "./lab_feed/audio/m01_1_b2.mp3",
+      "engine": "curve_slider_lab",
+      "diagram": {
+        "mode": "interactive_4bucket",
+        "base_in": 100000,
+        "base_gl": 1000,
+        "inflation": 6,
+        "years": 20,
+        "fd_rate_in": 7.0,
+        "fd_rate_gl": 4.5,
+        "tax": 30,
+        "show_sliders": true
+      },
+      "prompt": "At 8% personal inflation, how many years to halve cash buying power? (72 ÷ 8)",
+      "prompt_gl": "At 8% personal inflation, how many years to halve cash buying power? (72 ÷ 8)",
+      "options": [
+        {
+          "id": "6",
+          "label": "6 Years",
+          "sub": "72 ÷ 12",
+          "points": 10,
+          "correct": false,
+          "feedback": "Close! Divide 72 by 8% inflation: 72 ÷ 8 = 9 years."
+        },
+        {
+          "id": "9",
+          "label": "9 Years",
+          "sub": "72 ÷ 8 = 9",
+          "points": 30,
+          "correct": true,
+          "feedback": "Exact! 72 ÷ 8 = 9 years. Every 9 years at 8% personal inflation, cash loses half its buying power."
+        },
+        {
+          "id": "12",
+          "label": "12 Years",
+          "sub": "That is for 6% inflation",
+          "points": 10,
+          "correct": false,
+          "feedback": "12 years is for 6% inflation (72 ÷ 6). For 8%, it is 72 ÷ 8 = 9 years."
+        },
+        {
+          "id": "18",
+          "label": "18 Years",
+          "sub": "That is for 4% inflation",
+          "points": 10,
+          "correct": false,
+          "feedback": "18 years is for 4% inflation (72 ÷ 4). At 8%, prices double in just 9 years!"
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "label": "14-Mo Decision",
+      "aira_caption": "Real-life test: 14 mahine mein college fees ke ₹1,00,000 chahiye. Equity long-term jeet-ti hai — par 14 mahine mein kya karoge?",
+      "aira_caption_gl": "Real-life test: You need $1,000 in 14 months for tuition. Equity wins long-term — where do you park 14-month money?",
+      "audio_url": "./lab_feed/audio/m01_1_b3.mp3",
+      "engine": "scenario_visual_card",
+      "diagram": {
+        "badge": "TIME HORIZON TEST · 14 MONTHS",
+        "headline_in": "Goal: College Tuition (₹1,00,000)",
+        "headline_gl": "Goal: College Tuition ($1,000)",
+        "cards": [
+          {
+            "k": "Horizon",
+            "v": "14 Months",
+            "tone": "amber"
+          },
+          {
+            "k": "Max Loss Allowed",
+            "v": "0% (Must Pay)",
+            "tone": "rose"
+          },
+          {
+            "k": "Golden Rule",
+            "v": "< 3 Yrs = Safety First",
+            "tone": "emerald"
+          }
+        ]
+      },
+      "prompt": "Where is the smartest place to keep 14-month tuition money?",
+      "prompt_gl": "Where is the smartest place to keep 14-month tuition money?",
+      "options": [
+        {
+          "id": "equity",
+          "label": "100% Index / Mid-cap Stocks",
+          "sub": "Chase 12% return quickly",
+          "points": 10,
+          "correct": false,
+          "feedback": "Risk mismatch! Over 14 months, stocks can drop 20–30% right before tuition is due."
+        },
+        {
+          "id": "liquid",
+          "label": "Liquid Fund or 1-Year Bank FD",
+          "label_gl": "Treasury Bills / High-Yield Savings",
+          "sub": "Capital safety first (< 3 yr goal)",
+          "points": 40,
+          "correct": true,
+          "feedback": "Discipline passed! Never put money needed within 3 years into stocks or crypto — safety beats return on short deadlines."
+        },
+        {
+          "id": "cash",
+          "label": "Cash in Almirah",
+          "sub": "0% interest + theft risk",
+          "points": 15,
+          "correct": false,
+          "feedback": "Safe from market crashes, but you give up 6–7% safe interest unnecessarily."
+        },
+        {
+          "id": "crypto",
+          "label": "Crypto / F&O Trade",
+          "sub": "Try to double it fast",
+          "points": 0,
+          "correct": false,
+          "feedback": "Never gamble essential tuition money in high-volatility instruments!"
+        }
+      ]
+    }
+  ]
+}
