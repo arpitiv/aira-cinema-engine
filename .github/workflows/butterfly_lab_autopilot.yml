@@ -1,9 +1,9 @@
 name: Butterfly Interactive Lab Autopilot
 
 on:
-  schedule:
+#   schedule:
     # Runs daily at 08:00 AM IST (02:30 UTC)
-    - cron: "30 2 * * *"
+#     - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
       chapter_id:
